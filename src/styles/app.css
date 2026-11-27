@@ -417,6 +417,31 @@ input:-webkit-autofill:focus {
 .social-counts a:hover { color: var(--xj-accent); }
 .social-counts strong { font-size: var(--xj-font-body-strong); }
 .social-counts span { color: var(--xj-muted); font-size: var(--xj-font-caption); }
+/* 个人主页的勋章墙与收到的感谢（06 §4）。淡绿 #EEF3DF 只做已获得勋章的圆点底，
+   卡片本身仍是 .content-card 的白底。圆点视觉 40，点按区 44（00 §3.4）。 */
+.badge-wall, .thanks-card { margin: 0 12px 10px; }
+.badge-wall h2, .thanks-card h2 { margin: 0 0 12px; font-size: var(--xj-font-body); font-weight: 720; line-height: 1.2; }
+.badge-row { min-width: 0; display: flex; gap: 12px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.badge-row::-webkit-scrollbar { display: none; }
+.badge-dot { width: 44px; height: 44px; flex: 0 0 auto; padding: 0; border: 0; display: inline-flex; align-items: center; justify-content: center; background: none; color: inherit; cursor: pointer; }
+.badge-dot > span { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: var(--xj-surface-tint); color: var(--xj-accent); font-size: var(--xj-font-small); font-weight: 720; line-height: 1; }
+.badge-dot > span > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.badge-dot--locked { opacity: .55; cursor: default; }
+.badge-dot--locked > span { background: var(--xj-surface-soft); color: var(--xj-text-soft); }
+.badge-wall-skeleton, .thanks-skeleton { display: block; border-radius: 10px; background: var(--xj-surface-soft); }
+.badge-wall-skeleton { height: 40px; }
+.thanks-skeleton { height: 64px; }
+.badge-wall-error, .thanks-error, .badge-wall-empty, .thanks-empty { min-height: 44px; margin: 0; display: flex; align-items: center; gap: 4px; color: var(--xj-muted); font-size: var(--xj-font-small); }
+.badge-wall-error, .thanks-error { color: var(--xj-error); }
+.thanks-list { min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.thanks-item { min-width: 0; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; align-items: start; }
+.thanks-item-body { min-width: 0; }
+.thanks-item-head { min-width: 0; margin: 0; display: flex; align-items: baseline; gap: 6px; color: var(--xj-muted); font-size: var(--xj-font-caption); line-height: 1.3; }
+.thanks-item-head strong { min-width: 0; overflow: hidden; color: var(--xj-text); font-size: var(--xj-font-small); text-overflow: ellipsis; white-space: nowrap; }
+.thanks-item-line { min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
+.thanks-item-memo { min-width: 0; margin: 2px 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--xj-text-soft); font-size: var(--xj-font-small); line-height: 1.5; overflow-wrap: anywhere; }
+.thanks-item-amount { flex: 0 0 auto; margin-top: 2px; color: var(--xj-text); font-size: var(--xj-font-small); font-weight: 720; line-height: 1.5; white-space: nowrap; }
+.thanks-more { min-height: 44px; margin-top: 12px; display: inline-flex; align-items: center; color: var(--xj-accent); font-size: var(--xj-font-small); }
 .social-profile-tabs { margin: 0 12px 10px; }
 .public-profile-list, .public-profile-state { margin: 0 12px; }
 .social-loading { min-height: 50vh; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--xj-muted); font-size: var(--xj-font-body); }
@@ -682,7 +707,7 @@ button.notification-row:focus-visible { outline: 2px solid var(--xj-green, #1b60
   .profile-identity { padding: 30px 22px; border: 1px solid var(--xj-line); border-radius: 18px; background: var(--xj-surface); }
   .profile-identity h1 { font-size: 28px; }
   .grain-card { padding: 18px; }
-  .social-profile-card, .social-counts, .social-profile-tabs, .public-profile-list, .public-profile-state, .people-list { margin-inline: 0; }
+  .social-profile-card, .social-counts, .social-profile-tabs, .public-profile-list, .public-profile-state, .people-list, .badge-wall, .thanks-card { margin-inline: 0; }
   .notification-row { padding: 16px 10px; }
   .notification-body strong { font-size: var(--xj-font-body-strong); }
   .search-page, .compose-page, .post-page { width: 100%; }

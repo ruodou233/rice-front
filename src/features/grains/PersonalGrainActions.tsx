@@ -254,6 +254,7 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   return <div className="page business-panel form-stack">
       {receipt ? <>
         <strong role="status">{nodeId ? '已发放给 @' : '已送给 @'}{receipt.to.handle} {receipt.amount} 稻米</strong>
+        {!nodeId && memo.trim() ? <p className="muted">这句话会显示在对方主页。</p> : null}
         {thanks && <>
           <p className="thanks-copy">{thanks}</p>
           <div className="form-actions"><Button label={copied ? '已复制' : '复制给 TA'} variant="primary" clickAction={copyThanks} /></div>

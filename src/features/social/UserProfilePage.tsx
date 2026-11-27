@@ -13,6 +13,10 @@ import { useStoredSession } from '../session/session'
 import { getSocialProfile, toggleFollow } from './api'
 import { PublicProfileContent } from './PublicProfileContent'
 import { PersonalGrainActions } from '../grains/PersonalGrainActions'
+import { getWallet } from '../grains/api'
+import { getUserBadges, thanksFromWallet } from '../profile/api'
+import { BadgeWall, type Badge } from '../profile/BadgeWall'
+import { ThanksList, type Thanks } from '../profile/ThanksList'
 import { errorMessage } from '~/lib/util'
 
 type UserProfileProps = { actor: string; initialSend?: boolean }
@@ -30,6 +34,12 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
   const [error, setError] = useState('')
   const [followError, setFollowError] = useState('')
   const [isFollowing, setFollowing] = useState(false)
+  const [badges, setBadges] = useState<Badge[] | null>(null)
+  const [badgesError, setBadgesError] = useState('')
+  const [badgesRevision, setBadgesRevision] = useState(0)
+  const [thanks, setThanks] = useState<{ received: Thanks[]; sent: Thanks[] } | null>(null)
+  const [thanksError, setThanksError] = useState('')
+  const [thanksRevision, setThanksRevision] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -49,6 +59,34 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
   }, [initialSend, profile, navigate])
 
   const ownProfile = Boolean(profile && session?.pds.did === profile.did)
+
+  // 勋章是全公开的，别人的主页也照常拉（06 §6）。
+  const badgeOwner = profile?.handle || profile?.did || ''
+  useEffect(() => {
+    if (!badgeOwner) return
+    let active = true
+    setBadges(null)
+    setBadgesError('')
+    void getUserBadges({ data: { identifier: badgeOwner } })
+      .then((list) => { if (active) setBadges(list) })
+      .catch((reason) => { if (active) setBadgesError(errorMessage(reason, '勋章暂时无法显示')) })
+    return () => { active = false }
+  }, [badgeOwner, badgesRevision])
+
+  // 没有公开的「收到的感谢」接口，只有本人登录后能看自己的稻米流水（06 §6）。
+  const canReadThanks = ownProfile && Boolean(session)
+  const sessionToken = session?.token
+  const sessionUserId = session?.user.id
+  useEffect(() => {
+    if (!canReadThanks || !sessionToken || !sessionUserId) return
+    let active = true
+    setThanks(null)
+    setThanksError('')
+    void getWallet({ data: { token: sessionToken } })
+      .then((wallet) => { if (active) setThanks(thanksFromWallet(wallet, sessionUserId)) })
+      .catch((reason) => { if (active) setThanksError(errorMessage(reason, '稻米记录暂时无法显示')) })
+    return () => { active = false }
+  }, [canReadThanks, sessionToken, sessionUserId, thanksRevision])
 
   const changeFollow = async () => {
     if (!profile) return
@@ -120,6 +158,30 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
             {followError ? <div className="social-follow-error" role="alert">{followError}</div> : null}
             <PersonalGrainActions key={profile.did} to={profile.did} />
           </section>
+
+          <BadgeWall
+            badges={badges ?? []}
+            loading={!badges && !badgesError}
+            error={badgesError}
+            onRetry={() => setBadgesRevision((value) => value + 1)}
+          />
+
+          {ownProfile ? <>
+            <ThanksList
+              items={thanks?.received ?? []}
+              loading={!thanks && !thanksError}
+              error={thanksError}
+              moreHref="/me/grains"
+              onRetry={() => setThanksRevision((value) => value + 1)}
+            />
+            {thanks && thanks.sent.length > 0 ? <ThanksList
+              items={thanks.sent}
+              loading={false}
+              title="我送出的"
+              empty="还没送过带留言的稻米。"
+              moreHref="/me/grains"
+            /> : null}
+          </> : null}
 
           {profile.socialAvailable !== false && <nav className="social-counts" aria-label="关注关系">
             <Link to="/profile/$actor/following" params={{ actor: profile.did }}>
