@@ -10,11 +10,17 @@ import { Avatar } from '~/components/Avatar'
 import { UserIdentity } from '~/components/UserIdentity'
 import { integerInputError } from '~/lib/integer-input'
 import type { RicePublicUser, RiceSession } from '~/lib/models'
+import { publicAttachmentUrl } from '~/lib/attachments'
+import { avatarUrl } from '~/lib/pds'
 import { readStoredSession, useStoredSession } from '../session/session'
 import { LoginLink } from '../session/LoginLink'
 import { findTransferRecipients, getWallet, sendPersonalGrains, type PersonalTransfer, type TransferRecipients } from './api'
 import { GrainScannerPage } from './GrainScannerPage'
+import { exportQrPng, thanksText } from './qr-export'
 import { errorMessage, requestIdFor, sendErrorMessage } from '~/lib/util'
+
+const QR_SAVE_FAILED = '没能生成图片。长按二维码也可以保存。'
+const THANKS_COPY_FAILED = '没能复制。请手动选中上面那段文字。'
 
 export function grainReceiveLink(origin: string, did: string) {
   return `${origin}/profile/${encodeURIComponent(did)}?send=1`
@@ -50,24 +56,60 @@ export function ReceiveGrainPage() {
   const { session } = useStoredSession()
   const [copyError, setCopyError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const qrRef = useRef<HTMLDivElement>(null)
   if (!session) return <LoginLink className="primary-link">登录后接收稻米</LoginLink>
   const link = grainReceiveLink(typeof window === 'undefined' ? '' : window.location.origin, session.pds.did)
+  const nickname = session.user.nickname || session.user.handle
+  const avatarSrc = session.user.avatar?.url
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setCopyError('') }
     catch { setCopyError('未能复制，请手动复制下方链接。') }
   }
-  return <div className="page business-panel form-stack">
-        <div className="grain-receive-card">
-          <div className="grain-receive-qr"><QRCode value={link} size={180} title="收稻米码" /></div>
-          <Avatar name={session.user.nickname || session.user.handle} src={session.user.avatar?.url} />
-          <strong>{session.user.nickname || session.user.handle}</strong>
-          <span className="muted">@{session.user.handle}</span>
+  const saveImage = async () => {
+    const svg = qrRef.current?.querySelector('svg')
+    if (!svg) { setSaveError(QR_SAVE_FAILED); return }
+    setSaving(true); setSaveError('')
+    try {
+      await exportQrPng(svg, { handle: session.user.handle, nickname, avatarUrl: avatarSrc ? publicAttachmentUrl(avatarUrl(avatarSrc)) : null })
+    } catch { setSaveError(QR_SAVE_FAILED) }
+    finally { setSaving(false) }
+  }
+  return <>
+        <div className="page business-panel form-stack grain-receive-page">
+          <h1>收稻米</h1>
+          <div className="grain-receive-card">
+            <div className="grain-receive-qr" ref={qrRef}><QRCode value={link} size={180} title="收稻米码" /></div>
+            <Avatar name={nickname} src={avatarSrc} />
+            <strong>{nickname}</strong>
+            <span className="muted">@{session.user.handle}</span>
+          </div>
+          <p>请对方扫码，核对账号后送稻米。</p>
+          <div className="grain-receive-actions">
+            <Button label={saving ? '正在生成…' : '保存图片'} variant="primary" isDisabled={saving} clickAction={saveImage} />
+            <Button label="打印" variant="secondary" onClick={() => window.print()} />
+          </div>
+          {saveError && <p className="inline-error" role="alert">{saveError}</p>}
+          <div className="form-actions"><Button label={copied ? '已复制' : '复制接收链接'} variant="ghost" clickAction={copy} /></div>
+          <a href={link} style={{ overflowWrap: 'anywhere' }}>{link}</a>
+          {copyError && <p className="inline-error" role="alert">{copyError}</p>}
         </div>
-        <p>请对方扫描收稻米码，核对一下账号后送稻米。</p>
-        <a href={link} style={{ overflowWrap: 'anywhere' }}>{link}</a>
-        {copyError && <p className="inline-error" role="alert">{copyError}</p>}
-        <div className="form-actions"><Button label={copied ? '已复制' : '复制接收链接'} variant="primary" clickAction={copy} /></div>
-      </div>
+        <PrintSheet link={link} nickname={nickname} handle={session.user.handle} avatarSrc={avatarSrc} />
+      </>
+}
+
+/** A4 一页四张 6cm × 9cm 收款卡，只在打印时显示（样式在 app.css 的 @media print 里）。 */
+function PrintSheet({ link, nickname, handle, avatarSrc }: { link: string; nickname: string; handle: string; avatarSrc?: string | null }) {
+  return <div className="print-sheet" aria-hidden="true">
+    {[0, 1, 2, 3].map((index) => <article className="print-card" key={index}>
+      <strong className="print-card-title">扫码送我稻米</strong>
+      <div className="print-card-qr"><QRCode value={link} size={180} /></div>
+      <div className="print-card-person"><Avatar name={nickname} src={avatarSrc} /><span>{nickname}</span></div>
+      <span className="print-card-handle">@{handle}</span>
+      <span className="print-card-footer">乡建 DAO · xjdao.xyz</span>
+    </article>)}
+  </div>
 }
 
 /** 不带 nodeId 是个人送稻米;带上就是节点管理员从节点账户发放 */
@@ -103,6 +145,9 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   const [receipt, setReceipt] = useState<PersonalTransfer | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState('')
+  const copyTimer = useRef<number | null>(null)
   const pending = useRef(false)
   // 重试标识跟着送出的内容走:内容不变就复用,超时后再点确认也只会扣一次
   const requestIds = useRef(new Map<string, string>())
@@ -113,6 +158,22 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const current = () => mounted.current && readStoredSession()?.token === session.token
   const amountError = amount ? integerInputError(amount, '稻米数量', 1) : null
+  // 个人转账的回执可以复制一句感谢发回微信群；节点发放不涉及「我送的」，不提供
+  const thanks = receipt && !nodeId ? thanksText({
+    recipientName: receipt.to.nickname || receipt.to.handle,
+    amount: receipt.amount,
+    memo,
+    senderName: session.user.nickname || session.user.handle,
+    senderHandle: session.user.handle,
+  }) : ''
+  const copyThanks = async () => {
+    try {
+      await navigator.clipboard.writeText(thanks)
+      setCopyError(''); setCopied(true)
+      if (copyTimer.current) window.clearTimeout(copyTimer.current)
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2000)
+    } catch { setCopied(false); setCopyError(THANKS_COPY_FAILED) }
+  }
   const changeIdentifier = (value: string) => {
     lookupVersion.current++
     autoChecked.current = ''
@@ -191,7 +252,16 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   }
   if (scanning) return <GrainScannerPage onRead={receiveCode} />
   return <div className="page business-panel form-stack">
-      {receipt ? <><strong role="status">{nodeId ? '已发放给 @' : '已送给 @'}{receipt.to.handle} {receipt.amount} 稻米</strong>{nodeId ? <Link to="/nodes/$nodeId/grains" params={{ nodeId }}>查看节点稻米记录</Link> : <Link to="/me/grains">查看稻米记录</Link>}<div className="form-actions"><Button label="完成" variant="primary" onClick={() => void (nodeId ? navigate({ to: '/nodes/$nodeId/grains', params: { nodeId } }) : navigate({ to: '/me/grains' }))} /></div></> : <>
+      {receipt ? <>
+        <strong role="status">{nodeId ? '已发放给 @' : '已送给 @'}{receipt.to.handle} {receipt.amount} 稻米</strong>
+        {thanks && <>
+          <p className="thanks-copy">{thanks}</p>
+          <div className="form-actions"><Button label={copied ? '已复制' : '复制给 TA'} variant="primary" clickAction={copyThanks} /></div>
+          {copyError && <p className="inline-error" role="alert">{copyError}</p>}
+        </>}
+        {nodeId ? <Link to="/nodes/$nodeId/grains" params={{ nodeId }}>查看节点稻米记录</Link> : <Link to="/me/grains">查看稻米记录</Link>}
+        <div className="form-actions"><Button label="完成" variant="secondary" onClick={() => void (nodeId ? navigate({ to: '/nodes/$nodeId/grains', params: { nodeId } }) : navigate({ to: '/me/grains' }))} /></div>
+      </> : <>
         <GrainBalance token={session.token} nodeId={nodeId} />
         <div className="grain-recipient-field">
           <TextInput label="送给谁" value={identifier} onChange={changeIdentifier} onBlur={() => autoCheck(identifier)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) autoCheck(identifier) }} description="填写手机号、邮箱、用户名、昵称或 DID。" isDisabled={busy || confirming } width="100%" />
