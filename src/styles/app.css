@@ -163,6 +163,21 @@ input:-webkit-autofill:focus {
   background: var(--xj-surface);
   box-shadow: 0 3px 12px rgba(21, 54, 41, .06);
 }
+/* 首页「今日乡建」折叠卡：两行 32px，整卡可点（03b §4）。只覆盖 .content-card 的 padding 与高度。
+   76 高 = 上下边框 2 + 上下内边距 10 + 两行 64。 */
+.today-rural-card { height: 76px; padding: 5px 18px; display: grid; grid-template-rows: 32px 32px; align-content: center; gap: 0; overflow: hidden; color: var(--xj-text); }
+.today-rural-card.is-loading { background: var(--xj-surface-soft); }
+.today-rural-line { min-width: 0; display: flex; align-items: center; gap: var(--xj-form-inline-gap); color: var(--xj-muted); font-size: var(--xj-font-small); line-height: 1.2; }
+.today-rural-line--daily { color: var(--xj-text); font-size: var(--xj-font-body); font-weight: 720; }
+.today-rural-text { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-rural-chevron { width: 20px; height: 20px; flex: 0 0 auto; color: var(--xj-muted); }
+.today-rural-avatars { flex: 0 0 auto; display: flex; align-items: center; }
+.today-rural-avatar { width: 24px; height: 24px; margin-inline-start: -8px; border: 2px solid var(--xj-surface); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: var(--xj-surface-soft); color: var(--xj-text-soft); font-size: var(--xj-font-caption); line-height: 1; }
+.today-rural-avatar:first-child { margin-inline-start: 0; }
+.today-rural-avatar > img { width: 100%; height: 100%; object-fit: cover; }
+.today-rural-avatar--more { color: var(--xj-muted); }
+/* 连续两页过滤后为空时的出口（03b §10），只替换自动加载，不叠在它上面。 */
+.plaza-more-hint { min-height: 44px; margin-top: var(--xj-card-gap); display: flex; align-items: center; justify-content: center; color: var(--xj-accent); font-size: var(--xj-font-small); }
 .content-card-header { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px; }
 .content-card-author { min-width: 0; display: flex; align-items: center; gap: 9px; }
 .content-card-author button { padding: 0; border: 0; background: transparent; color: inherit; text-align: left; }
