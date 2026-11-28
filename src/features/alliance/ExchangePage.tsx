@@ -1,0 +1,418 @@
+import { EmptyState } from '@astryxdesign/core/EmptyState'
+import { createServerFn } from '@tanstack/react-start'
+import { Link } from '@tanstack/react-router'
+import { CalendarDays, ChevronRight, CloudOff, Gift, HandHelping, Info, Store, Wheat, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+
+import { PriceTag } from '~/components/PriceTag'
+import { SampleTag } from '~/components/SampleTag'
+import { useToast } from '~/components/Toast'
+import { loadVendors, type Vendor } from '~/features/content/api'
+import { fetchEventPage, type RiceEvent } from '~/features/events/api'
+import { loadPostPage } from '~/features/feed/api'
+import { fetchTaskPage } from '~/features/tasks/api'
+import type { RiceTask } from '~/features/tasks/types'
+import { attachmentImages } from '~/lib/attachments'
+import { beijingDateTimeValue } from '~/lib/date-time'
+import { authorDisplayName } from '~/lib/format'
+import type { PostView } from '~/lib/models'
+
+// 稻米能换什么（12 §4.2⑤、D §1–3）：活动 / 商品 / 任务走线上真实数据，摊位读 vendors.json。
+// 筛选与价格解析照 05（demo/05-稻米兑换目录）的 filterEvents / filterTasks / parsePrice，不重新发明规则。
+// 四栏互相独立：一栏接口失败只影响自己（D §6.1）。
+
+export type ExchangeTab = 'events' | 'goods' | 'tasks' | 'stalls'
+
+/** 栏位顺序：胶囊左右排、切栏动画方向都用它。 */
+export const EXCHANGE_TAB_ORDER: readonly ExchangeTab[] = ['events', 'goods', 'tasks', 'stalls']
+
+type TabMeta = { key: ExchangeTab; label: string; go: string; icon: LucideIcon; empty: string }
+
+export const EXCHANGE_TABS: readonly TabMeta[] = [
+  { key: 'events', label: '活动', go: '去报名', icon: CalendarDays, empty: '节点办活动时会出现在这里' },
+  { key: 'goods', label: '商品', go: '去换', icon: Gift, empty: '节点在广场发带 #商品 的帖子就会出现' },
+  { key: 'tasks', label: '任务', go: '去做', icon: HandHelping, empty: '节点发任务时会出现在这里' },
+  { key: 'stalls', label: '摊位', go: '去换', icon: Store, empty: '摊位名单还在收集' },
+]
+
+const TAB_META: Record<ExchangeTab, TabMeta> = {
+  events: EXCHANGE_TABS[0], goods: EXCHANGE_TABS[1], tasks: EXCHANGE_TABS[2], stalls: EXCHANGE_TABS[3],
+}
+
+/** 「去换」的站内目标（12 §3.3、D §3.3）。摊位示例条目没有目标，点了只弹 toast。 */
+export type ExchangeTarget =
+  | { kind: 'event'; id: string }
+  | { kind: 'task'; id: string }
+  | { kind: 'post'; id: string }
+  | { kind: 'send'; id: string }
+
+export type ExchangeItem = {
+  id: string
+  title: string
+  meta: string
+  /** 稻米数额：活动 / 商品 / 摊位是价格，任务是用稻米数额。解析不出的商品价格为 null。 */
+  price: number | null
+  cover: string
+  note: string
+  sample: boolean
+  target: ExchangeTarget | null
+}
+
+export type ExchangeList = { items: ExchangeItem[]; error: string }
+export type ExchangeData = { events: ExchangeList; goods: ExchangeList; tasks: ExchangeList; stalls: ExchangeList }
+
+/** 乡建页入口卡用的摘要：最便宜的四样（手机显示三样）+ 四栏总数。 */
+export type ExchangePileItem = { name: string; price: number }
+export type ExchangeSummary = { pile: ExchangePileItem[]; total: number; cheapest: number | null }
+
+// ---------- 价格解析与排序（05 §6、05 index.html parsePrice） ----------
+
+/** 商品帖没有结构化价格，只有正文里的「参考稻米：N」或「N 稻米」；解析不出返回 null（显示「价格面议」）。 */
+export function parseExchangePrice(text: string | null | undefined): number | null {
+  const value = String(text ?? '')
+  const reference = value.match(/参考稻米\s*[:：]\s*(\d{1,7})/)
+  if (reference) return Number(reference[1])
+  const amounts = (value.match(/(\d{1,7})\s*个?\s*(?:乡建)?稻米/g) ?? []).map((item) => Number(item.replace(/[^\d]/g, '')))
+  const unique = [...new Set(amounts)]
+  return unique.length === 1 ? unique[0] : null
+}
+
+/** 按稻米数额从小到大；面议（null）排最后（D §3.1）。 */
+export function sortExchangeItems(items: ExchangeItem[]): ExchangeItem[] {
+  const key = (item: ExchangeItem) => item.price == null ? Number.POSITIVE_INFINITY : item.price
+  return [...items].sort((a, b) => {
+    const left = key(a)
+    const right = key(b)
+    if (left === right) return 0
+    return left < right ? -1 : 1
+  })
+}
+
+/** 入口卡签堆的名字：超过 6 个字截断加「…」（D §2）。 */
+export function cutExchangeName(name: string): string {
+  const chars = Array.from(name)
+  return chars.length > 6 ? `${chars.slice(0, 6).join('')}…` : name
+}
+
+// ---------- 线上筛选规则（05 §2、12 §4.2⑤） ----------
+
+/** 活动：收费、且报名中 / 已开始（05 §2）。 */
+export function isExchangeEvent(event: Pick<RiceEvent, 'fee_amount' | 'status'>) {
+  return event.fee_amount > 0 && (event.status === 'open' || event.status === 'in_progress')
+}
+
+/** 任务：只要进行中（05 §2）。 */
+export function isExchangeTask(task: Pick<RiceTask, 'status'>) {
+  return task.status === 'open'
+}
+
+/** 摊位：active: false 的不显示（05 §10、D §3.4）。 */
+export function isActiveVendor(vendor: Pick<Vendor, 'active'>) {
+  return vendor.active
+}
+
+function monthDay(value: string | null | undefined) {
+  if (!value || !Number.isFinite(Date.parse(value))) return ''
+  const text = beijingDateTimeValue(value)
+  return `${Number(text.slice(5, 7))}月${Number(text.slice(8, 10))}日`
+}
+
+function joined(parts: Array<string | null | undefined>) {
+  return parts.filter((part): part is string => Boolean(part && part.trim())).join(' · ')
+}
+
+/** 商品标题：正文第一行，去掉 #话题（05 index.html firstLine）。 */
+export function productTitle(text: string | null | undefined) {
+  const line = String(text ?? '').split('\n').map((part) => part.replace(/#\S+/g, '').trim()).find(Boolean)
+  return line || '商品帖'
+}
+
+export function eventExchangeItem(event: RiceEvent): ExchangeItem {
+  const cover = attachmentImages(event.attachments)[0]?.src ?? ''
+  return {
+    id: event.id,
+    title: event.title,
+    meta: joined([event.node?.name, monthDay(event.starts_at), event.location]),
+    price: event.fee_amount,
+    cover,
+    note: '',
+    sample: false,
+    target: { kind: 'event', id: event.id },
+  }
+}
+
+export function taskExchangeItem(task: RiceTask): ExchangeItem {
+  const cover = attachmentImages(task.attachments)[0]?.src ?? ''
+  return {
+    id: task.id,
+    title: task.title,
+    meta: joined([task.node?.name, task.capacity ? `招 ${task.capacity} 人` : '', task.application_deadline ? `${monthDay(task.application_deadline)}截止` : '']),
+    price: task.reward_amount,
+    cover,
+    note: '',
+    sample: false,
+    target: { kind: 'task', id: task.id },
+  }
+}
+
+export function productExchangeItem(post: PostView): ExchangeItem {
+  return {
+    id: post.uri,
+    title: productTitle(post.record.text),
+    meta: `${authorDisplayName(post.author)} · 广场商品帖`,
+    price: parseExchangePrice(post.record.text),
+    cover: post.images?.[0]?.src ?? '',
+    note: '',
+    sample: false,
+    target: { kind: 'post', id: post.uri },
+  }
+}
+
+export function vendorExchangeItem(vendor: Vendor): ExchangeItem {
+  return {
+    id: `${vendor.handle}:${vendor.item}`,
+    title: vendor.item,
+    meta: joined([vendor.name, vendor.spot]),
+    price: vendor.price,
+    cover: '',
+    note: vendor.note ?? '',
+    sample: vendor.sample,
+    // 摊位条目（目前全是示例）点了不跳转（12 §4.2⑤）；真实摊位照 D §3.3 去送稻米页。
+    target: vendor.sample ? null : { kind: 'send', id: vendor.handle },
+  }
+}
+
+// ---------- 取数（服务端函数；四栏各自兜错） ----------
+
+type Settled<T> = { value: T | null; error: string }
+
+function settled<T>(result: PromiseSettledResult<T>): Settled<T> {
+  if (result.status === 'fulfilled') return { value: result.value, error: '' }
+  return { value: null, error: result.reason instanceof Error ? result.reason.message : '没加载出来' }
+}
+
+export async function loadExchangeData(): Promise<ExchangeData> {
+  const [events, tasks, goods] = await Promise.allSettled([
+    fetchEventPage({}),
+    fetchTaskPage({ limit: 50 }),
+    loadPostPage({ tag: '商品', limit: 100 }),
+  ])
+  const eventPage = settled(events)
+  const taskPage = settled(tasks)
+  const postPage = settled(goods)
+  return {
+    events: {
+      items: eventPage.value ? sortExchangeItems(eventPage.value.data.filter(isExchangeEvent).map(eventExchangeItem)) : [],
+      error: eventPage.error,
+    },
+    tasks: {
+      items: taskPage.value ? sortExchangeItems(taskPage.value.data.filter(isExchangeTask).map(taskExchangeItem)) : [],
+      error: taskPage.error,
+    },
+    goods: {
+      items: postPage.value ? sortExchangeItems(postPage.value.posts.map(productExchangeItem)) : [],
+      error: postPage.error,
+    },
+    stalls: { items: sortExchangeItems(loadVendors().filter(isActiveVendor).map(vendorExchangeItem)), error: '' },
+  }
+}
+
+export const getExchangeData = createServerFn({ method: 'POST' }).handler(() => loadExchangeData())
+
+export function buildExchangeSummary(data: ExchangeData): ExchangeSummary {
+  const priced = sortExchangeItems([...data.events.items, ...data.goods.items, ...data.stalls.items].filter((item) => item.price != null))
+  const pile = priced.slice(0, 4).map((item) => ({ name: cutExchangeName(item.title), price: item.price as number }))
+  return {
+    pile,
+    total: data.events.items.length + data.goods.items.length + data.tasks.items.length + data.stalls.items.length,
+    cheapest: pile.length ? pile[0].price : null,
+  }
+}
+
+export async function loadExchangeSummary(): Promise<ExchangeSummary> {
+  return buildExchangeSummary(await loadExchangeData())
+}
+
+export const getExchangeSummary = createServerFn({ method: 'POST' }).handler(() => loadExchangeSummary())
+
+// ---------- 页面 ----------
+
+export type ExchangePageProps = {
+  data: ExchangeData
+  tab: ExchangeTab
+  onTabChange: (tab: ExchangeTab) => void
+  onRetry?: () => void
+}
+
+export function ExchangePage({ data, tab, onTabChange, onRetry }: ExchangePageProps) {
+  const { toast, toastNode } = useToast()
+  // 新列表从胶囊所在方向进来 8px（D §7 M4）；首次进入只淡入。
+  const [dir, setDir] = useState<'' | 'left' | 'right'>('')
+  const list = data[tab]
+  const meta = TAB_META[tab]
+  const EmptyIcon = meta.icon
+
+  const changeTab = (next: ExchangeTab) => {
+    if (next === tab) return
+    setDir(EXCHANGE_TAB_ORDER.indexOf(next) > EXCHANGE_TAB_ORDER.indexOf(tab) ? 'right' : 'left')
+    onTabChange(next)
+  }
+  // 「看看别的」：切到下一个有内容的栏；全空时不放按钮。
+  const nextWithItems = EXCHANGE_TAB_ORDER
+    .slice(EXCHANGE_TAB_ORDER.indexOf(tab) + 1)
+    .concat(EXCHANGE_TAB_ORDER.slice(0, EXCHANGE_TAB_ORDER.indexOf(tab)))
+    .find((key) => data[key].items.length > 0)
+
+  const notice = tab === 'stalls'
+    ? <p className="xj-vendor-notice"><Info size={18} strokeWidth={1.75} aria-hidden="true" /><span>摊位由节点自己填，路演现场以实际为准。</span></p>
+    : null
+
+  return <div className="page xj-exchange-page">
+    <header className="xj-exchange-head">
+      <h1>稻米能换什么</h1>
+      <p>用稻米能换到的活动、东西和帮忙</p>
+    </header>
+    <div className="xj-chip-row xj-exchange-tabs" role="group" aria-label="兑换分类">
+      {EXCHANGE_TABS.map(({ key, label }) => {
+        const column = data[key]
+        return <button key={key} type="button" className="xj-chip" aria-pressed={tab === key} onClick={() => changeTab(key)}>
+          {label}
+          {column.error ? null : <small>{column.items.length}</small>}
+        </button>
+      })}
+    </div>
+    <div key={tab} className="xj-exchange-list" data-dir={dir || undefined}>
+      {notice}
+      {list.error
+        ? <div className="xj-exchange-fail">
+          <EmptyState
+            className="xj-empty"
+            icon={<span className="xj-empty__icon"><CloudOff size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
+            title="没加载出来"
+            description="网络不太好，再试一次"
+            actions={<button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={onRetry}>重试</button>}
+          />
+        </div>
+        : list.items.length
+          ? <div className="xj-card-stack">{list.items.map((item) => <TradeCard key={item.id} tab={tab} item={item} onSample={() => toast('这是示例，不会真的转出')} />)}</div>
+          : <EmptyState
+            className="xj-empty xj-exchange-empty"
+            icon={<span className="xj-empty__icon"><EmptyIcon size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
+            title="这一栏暂时没有"
+            description={meta.empty}
+            actions={nextWithItems ? <button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={() => changeTab(nextWithItems)}>看看别的</button> : undefined}
+          />}
+    </div>
+    {toastNode}
+  </div>
+}
+
+// ---------- 加载骨架（D §6.1）：页面头与胶囊行照常，列表放 3 张卡片骨架 ----------
+
+/** 兑换页骨架：点入口卡后立刻有反馈，不等旧页面停留（D §6.1）。胶囊条数位置空着；卡片只留轮廓 + 两行文字条 + 底部按钮条，不放封面大灰块。 */
+export function ExchangeSkeleton() {
+  return <div className="page xj-exchange-page" aria-busy="true" aria-label="正在加载稻米能换什么">
+    <header className="xj-exchange-head">
+      <h1>稻米能换什么</h1>
+      <p>用稻米能换到的活动、东西和帮忙</p>
+    </header>
+    <div className="xj-chip-row xj-exchange-tabs" role="group" aria-label="兑换分类">
+      {EXCHANGE_TABS.map(({ key, label }) => <span key={key} className="xj-chip" aria-hidden="true">{label}</span>)}
+    </div>
+    <div className="xj-card-stack" aria-hidden="true">
+      {[0, 1, 2].map((index) => <div key={index} className="xj-card xj-exchange-skeleton">
+        <span className="xj-exchange-skeleton__bar" />
+        <span className="xj-exchange-skeleton__bar xj-exchange-skeleton__bar--short" />
+        <span className="xj-exchange-skeleton__foot">
+          <span className="xj-exchange-skeleton__price" />
+          <span className="xj-exchange-skeleton__btn" />
+        </span>
+      </div>)}
+    </div>
+  </div>
+}
+
+export function TradeCard({ tab, item, onSample }: { tab: ExchangeTab; item: ExchangeItem; onSample: () => void }) {
+  const meta = TAB_META[tab]
+  const Icon = meta.icon
+  const titles = <>
+    <span className="xj-exchange-trade__title-row">
+      <span className="xj-exchange-trade__title">{item.title}</span>
+      {item.sample ? <SampleTag /> : null}
+    </span>
+    <span className="xj-exchange-trade__meta">{item.meta}</span>
+  </>
+  const foot = <span className="xj-exchange-trade__foot">
+    {tab === 'tasks'
+      ? <span className="xj-exchange-earn">得 <GrainAmountInline value={item.price ?? 0} /></span>
+      : <PriceTag amount={item.price} />}
+    <span className="xj-btn xj-btn--secondary xj-btn--sm">{meta.go}<ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" /></span>
+  </span>
+  const note = item.note ? <span className="xj-exchange-trade__note">{item.note}</span> : null
+  const content = item.cover
+    ? <>
+      <span className="xj-image-placeholder xj-exchange-trade__cover">
+        <Wheat className="xj-wheat" strokeWidth={1.75} aria-hidden="true" />
+        <img src={item.cover} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none' }} />
+      </span>
+      <span className="xj-exchange-trade__body">{titles}{foot}{note}</span>
+    </>
+    : <span className="xj-exchange-trade__body xj-exchange-trade__body--figure">
+      <span className="xj-exchange-trade__head">
+        <span className="xj-exchange-trade__icon"><Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
+        <span className="xj-exchange-trade__titles">{titles}</span>
+      </span>
+      {foot}
+      {note}
+    </span>
+
+  const className = 'xj-card xj-card--press xj-exchange-trade'
+  if (item.sample || !item.target) return <button type="button" className={className} onClick={onSample}>{content}</button>
+  const target = item.target
+  if (target.kind === 'event') return <Link to="/events/$eventId" params={{ eventId: target.id }} className={className}>{content}</Link>
+  if (target.kind === 'task') return <Link to="/tasks/$taskId" params={{ taskId: target.id }} className={className}>{content}</Link>
+  if (target.kind === 'send') return <Link to="/me/grains/send" search={{ to: target.id }} className={className}>{content}</Link>
+  return <Link to="/posts" search={{ uri: target.id }} className={className}>{content}</Link>
+}
+
+/** 任务栏「得 N」用 A 稿的稻米数额（D §8.1）：不是价格签，因为任务是挣稻米。 */
+export function GrainAmountInline({ value }: { value: number }) {
+  return <span className="xj-grain-amount" role="img" aria-label={`${value} 稻米`}>
+    <span className="xj-grain-amount__num">{value.toLocaleString('en-US')}</span>
+    <Wheat className="xj-wheat" strokeWidth={1.75} aria-hidden="true" />
+  </span>
+}
+
+// ---------- 乡建页入口卡（D §2） ----------
+
+export function ExchangeEntry() {
+  const [summary, setSummary] = useState<ExchangeSummary | null>(null)
+  // 兑换数据没到 / 取不到：只显示标题和副行，不骨架、不报错，入口照样能点（D §2）。
+  useEffect(() => {
+    let active = true
+    getExchangeSummary().then((value) => { if (active) setSummary(value) }).catch(() => { /* 入口不报错，进去再重试 */ })
+    return () => { active = false }
+  }, [])
+  return <ExchangeEntryView summary={summary} />
+}
+
+export function ExchangeEntryView({ summary }: { summary: ExchangeSummary | null }) {
+  const total = summary?.total ?? 0
+  const pile = summary?.pile ?? []
+  const hint = summary && total === 0
+    ? '节点正在上架，过几天再来看看'
+    : pile.length
+      ? `最少 ${pile[0].price} 稻米起，活动、商品、摊位都有`
+      : '看看稻米能换到的东西'
+  return <Link to="/alliance/exchange" className="xj-card xj-card--tint xj-card--press xj-exchange-entry">
+    <span className="xj-exchange-entry__head">
+      <Wheat size={24} strokeWidth={1.75} aria-hidden="true" className="xj-exchange-entry__wheat" />
+      <span className="xj-exchange-entry__title">稻米能换什么</span>
+      {total > 0 ? <span className="xj-exchange-entry__more">{total} 样<ChevronRight size={20} strokeWidth={1.75} aria-hidden="true" /></span> : null}
+    </span>
+    {pile.length ? <span className="xj-exchange-entry__pile">
+      {pile.map((item) => <span key={`${item.name}:${item.price}`}><PriceTag amount={item.price} size="sm" /><em>{item.name}</em></span>)}
+    </span> : null}
+    <span className="xj-exchange-entry__hint">{hint}</span>
+  </Link>
+}

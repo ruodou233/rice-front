@@ -10,13 +10,17 @@ vi.mock('@tanstack/react-router', async (original) => ({
   },
 }))
 
+// 「能换什么」的数走兑换页同一个服务端函数；测试里替换掉，不连后端。
+const mockExchange = vi.hoisted(() => ({ getExchangeSummary: vi.fn() }))
+vi.mock('~/features/alliance/ExchangePage', () => ({ getExchangeSummary: mockExchange.getExchangeSummary }))
+
 import { thanksStore } from '~/features/thanks/store'
 
-import TodayRuralCard, { dailySummary, latestTodayDaily, todayCells } from './TodayRuralCard'
+import TodayRuralCard, { dailySummary, latestTodayDaily, loadExchangeTodayCount, TodayRuralCardView, todayCells } from './TodayRuralCard'
 
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
-beforeEach(() => { thanksStore.resetLocal() })
+beforeEach(() => { thanksStore.resetLocal(); mockExchange.getExchangeSummary.mockReset() })
 
 it('renders one daily cell and three small cells with numbers or 去看看, never 0', () => {
   const html = renderToStaticMarkup(<TodayRuralCard />)
@@ -28,7 +32,7 @@ it('renders one daily cell and three small cells with numbers or 去看看, neve
   expect(body).toContain('2 个节点有动态 · 8 条')
   expect(body).toContain('云南第九届永续大会在大理，参会参展协办报名可用稻米兑换')
   expect(html).toContain('href="/daily/2026-11-27"')
-  // 三小格：谢谢卡 12 张（JSON 12 张，含示例）、求助 4 条、能换什么 去看看（批 3 接数）
+  // 三小格：谢谢卡 12 张（JSON 12 张，含示例）、求助 4 条、能换什么 还没取到数 → 去看看
   expect(body).toContain('谢谢卡')
   expect(body).toContain('12')
   expect(body).toContain('张')
@@ -58,6 +62,30 @@ it('writes the right fallback for each cell: 还没有 / 都帮完了 / 去看�
   const html = renderToStaticMarkup(<TodayRuralCard />)
   expect(html).not.toContain('xj-today-num">0<')
   expect(text(html)).toContain('去看看')
+})
+
+it('shows the exchange count when the server fn returns a number', async () => {
+  mockExchange.getExchangeSummary.mockResolvedValueOnce({ pile: [], total: 40, cheapest: null })
+  const count = await loadExchangeTodayCount()
+  expect(count).toBe(40)
+  expect(mockExchange.getExchangeSummary).toHaveBeenCalledTimes(1)
+  const html = renderToStaticMarkup(<TodayRuralCardView exchangeCount={count} />)
+  const body = text(html)
+  // 能换什么：数字 40 + 单位「样」，aria-label 写全句
+  expect(body).toContain('能换什么')
+  expect(body).toContain('40')
+  expect(body).toContain('样')
+  expect(body).not.toContain('能换什么 去看看')
+  expect(html).toContain('aria-label="能换什么 40 样"')
+})
+
+it('keeps 去看看 when the server fn fails', async () => {
+  mockExchange.getExchangeSummary.mockRejectedValueOnce(new Error('网络不太好'))
+  expect(await loadExchangeTodayCount()).toBeNull()
+  const html = renderToStaticMarkup(<TodayRuralCardView exchangeCount={null} />)
+  expect(text(html)).toContain('能换什么 去看看')
+  expect(html).toContain('aria-label="能换什么，去看看"')
+  expect(html).toContain('href="/alliance/exchange"')
 })
 
 it('summarises the latest issue and falls back to counts when stats are missing', () => {

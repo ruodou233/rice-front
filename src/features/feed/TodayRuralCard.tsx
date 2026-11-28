@@ -1,15 +1,26 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronRight, HandHelping, HeartHandshake, Newspaper, Wheat } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 import { loadDaily, loadDailyDates, loadHelp, type Daily } from '~/features/content/api'
 import { latestDailyDate, stampLabel, todayLabel } from '~/features/daily/format'
 import { useThanksCount } from '~/features/thanks/store'
 
-// 12 §4.2 ①、B §1：首页「今日乡建」一大三小。日报通栏（左日期印、右头条）+ 三小格（谢谢卡 / 求助 / 能换什么）。
-// 数据是打包进来的 JSON：日报、求助同步读；谢谢卡数走 store（JSON + 本机新建 − 本机删除）；「能换什么」的数在批 3。
-// 批 3 接入时：从兑换页同一个服务端函数取 countExchangeItems() 传进来或在这里调用，拿不到时仍显示「去看看」。
+import { getExchangeSummary } from '~/features/alliance/ExchangePage'
 
-const EXCHANGE_COUNT: number | null = null
+// 12 §4.2 ①、B §1：首页「今日乡建」一大三小。日报通栏（左日期印、右头条）+ 三小格（谢谢卡 / 求助 / 能换什么）。
+// 数据是打包进来的 JSON：日报、求助同步读；谢谢卡数走 store（JSON + 本机新建 − 本机删除）；
+// 「能换什么」的数和兑换页用同一个服务端函数，挂载后取，取不到仍显示「去看看」（B §1.3、§5.1）。
+
+/** 首页「能换什么」的条数：与 /alliance/exchange 同一个服务端函数（B §1.3）；失败静默返回 null，格子写「去看看」。 */
+export async function loadExchangeTodayCount(): Promise<number | null> {
+  try {
+    const summary = await getExchangeSummary()
+    return typeof summary?.total === 'number' && Number.isFinite(summary.total) ? summary.total : null
+  } catch {
+    return null
+  }
+}
 
 export type TodayCell = { key: 'thanks' | 'help' | 'exchange'; label: string; unit: string; count: number | null; zero: string }
 export type TodayDaily = { date: string; stamp: { day: string; label: string }; meta: string; headline: string | null }
@@ -38,7 +49,7 @@ export function dailySummary(day: Daily): TodayDaily {
 }
 
 /** 三小格的数：有数就显示「数字 + 单位」；0 显示各自的空话（谢谢卡「还没有」、求助「都帮完了」）；拿不到显示「去看看」。 */
-export function todayCells(thanksCount: number | null, helpCount: number | null, exchangeCount: number | null = EXCHANGE_COUNT): TodayCell[] {
+export function todayCells(thanksCount: number | null, helpCount: number | null, exchangeCount: number | null = null): TodayCell[] {
   return [
     { key: 'thanks', label: '谢谢卡', unit: '张', count: thanksCount, zero: '还没有' },
     { key: 'help', label: '求助', unit: '条', count: helpCount, zero: '都帮完了' },
@@ -54,11 +65,12 @@ function CellText({ cell }: { cell: TodayCell }) {
 
 const CELL_ICONS = { thanks: HeartHandshake, help: HandHelping, exchange: Wheat } as const
 
-export default function TodayRuralCard() {
+/** 纯展示：容器的数由 TodayRuralCard 取好后传进来，测试直接渲染这一层。 */
+export function TodayRuralCardView({ exchangeCount }: { exchangeCount: number | null }) {
   const thanksCount = useThanksCount()
   const day = latestTodayDaily()
   const helpCount = loadHelp().length
-  const cells = todayCells(thanksCount, helpCount)
+  const cells = todayCells(thanksCount, helpCount, exchangeCount)
   const summary = day ? dailySummary(day) : null
 
   return <section className="xj-today xj-rise-in" aria-labelledby="today-title">
@@ -99,4 +111,15 @@ export default function TodayRuralCard() {
       })}
     </div>
   </section>
+}
+
+/** 容器：挂载后取「能换什么」的条数（服务端函数），失败保持 null——格子写「去看看」，入口照样能点（B §5.1）。 */
+export default function TodayRuralCard() {
+  const [exchangeCount, setExchangeCount] = useState<number | null>(null)
+  useEffect(() => {
+    let active = true
+    void loadExchangeTodayCount().then((count) => { if (active) setExchangeCount(count) })
+    return () => { active = false }
+  }, [])
+  return <TodayRuralCardView exchangeCount={exchangeCount} />
 }

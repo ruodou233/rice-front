@@ -1532,3 +1532,144 @@ button:disabled { cursor: not-allowed; }
    xj-rise-in 的 transform 会让 <main> 成为 fixed 子元素（toast、谢谢卡弹层）的包含块：它们会相对 main 定位、跟着页面长度跑。
    页面内各区块自己的 xj-rise-in 不受影响（它们里面没有 fixed 元素）。 */
 @keyframes xj-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ============================================================
+   12 批 3 任务页「求助」标签（12 §4.2④、C §4、§6、§7.5）。
+   分段控件复用批 2 的 .xj-seg / .xj-seg__item / .xj-seg__num；这里只写 xj-tasks-* / xj-help-*。
+   ============================================================ */
+
+/* 分段控件与下表之间 20（C §4.2）；手机上两项等宽由 .xj-seg__item 的 flex:1 给出 */
+.xj-tasks-seg { margin: 0 0 20px; }
+
+.xj-help-list { display: grid; gap: var(--xj-card-gap); }
+.xj-help-card { padding: 20px; }
+.xj-help-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.xj-help-quote-mark { display: block; width: 32px; height: 24px; flex: none; color: var(--xj-line-strong); }
+/* 原话是卡面主角：20/400，行高 1.6，手机 4 行折叠、桌面 6 行（C §4.3、§4.6） */
+.xj-help-ask {
+  margin: 6px 0 0; font-size: var(--xj-font-body); line-height: 1.6; color: var(--xj-text); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+}
+.xj-help-ask.is-open { display: block; overflow: visible; }
+.xj-help-more { min-height: var(--xj-tap); padding: 0 6px; margin-left: -6px; border: 0; background: transparent; color: var(--xj-accent); font-family: inherit; font-size: var(--xj-font-small); font-weight: 600; }
+.xj-help-by { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.xj-help-by .avatar { width: 32px; height: 32px; font-size: 15px; }
+.xj-help-by b { display: block; font-size: var(--xj-font-small); font-weight: 600; line-height: 1.35; }
+.xj-help-by div span { display: block; font-size: var(--xj-font-small); color: var(--xj-muted); line-height: 1.35; }
+/* 动作区：上面一条分隔线；「我能帮」整宽（52 高，C §4.3），两个文字链左右分开 */
+.xj-help-actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--xj-line); }
+.xj-help-actions .xj-btn--primary { width: 100%; }
+.xj-help-actions .xj-btn--primary svg { width: 22px; height: 22px; }
+.xj-help-links { display: flex; justify-content: space-between; margin-top: 6px; }
+.xj-help-links .xj-btn--text { gap: 2px; padding: 0 6px; font-size: var(--xj-font-small); font-weight: 600; }
+.xj-help-links .xj-btn--text:first-child { margin-left: -6px; }
+.xj-help-links .xj-btn--text:last-child { margin-right: -6px; }
+.xj-help-links svg { width: 18px; height: 18px; }
+/* 页脚一行：求助是群里挑出来的（C §4.3） */
+.xj-help-foot { margin: 24px 0 0; font-size: var(--xj-font-caption); color: var(--xj-muted); text-align: center; }
+/* 空状态：组件库 EmptyState 外包 .xj-empty（批 1 §3.6）；C §6 要求上下留 48 */
+.xj-help-empty { padding: 48px 16px 24px; }
+
+@media (min-width: 960px) {
+  .xj-help-actions { display: flex; align-items: center; gap: 24px; }
+  .xj-help-actions .xj-btn--primary { width: auto; min-width: 180px; }
+  .xj-help-links { gap: 24px; margin: 0; }
+  .xj-help-ask { -webkit-line-clamp: 6; }
+}
+
+/* ============================================================
+   12 批 3「稻米能换什么」+ 乡建页入口卡（12 §4.2⑤、D §1–3、§7、§8）。
+   价格签、卡片、按钮、胶囊都用批 1/2 的公共类（PriceTag / .xj-card / .xj-btn / .xj-chip / .xj-image-placeholder / .xj-empty），
+   这里只写本块专用的 xj-exchange-* / xj-vendor-*。
+   ============================================================ */
+
+/* 页面头：标题 26/720，副句 17 soft（D §3.1） */
+.xj-exchange-head { margin: 0 0 24px; }
+.xj-exchange-head h1 { margin: 0; font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-exchange-head p { margin: 4px 0 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+
+/* 四栏胶囊：复用 .xj-chip-row / .xj-chip；条数 <small> 17px，未选 muted、选中白 80%（D §3.1） */
+.xj-exchange-tabs { margin: 0 0 12px; }
+.xj-exchange-tabs .xj-chip { padding: 0 16px; }
+.xj-exchange-tabs .xj-chip small { font-size: var(--xj-font-small); color: var(--xj-muted); font-variant-numeric: tabular-nums; transition: color var(--xj-dur-micro) var(--xj-ease-in-out); }
+.xj-exchange-tabs .xj-chip[aria-pressed="true"] small { color: inherit; opacity: .8; }
+/* 手机：胶囊行全宽 bleed（横滑贴边），四栏等分铺满，390 宽下四栏完整显示、不横向撑破页面（D §3.1）。≥ 960 保持原样。 */
+@media (max-width: 959.98px) {
+  .xj-exchange-tabs { margin-inline: calc(var(--xj-page-gutter) * -1); padding-inline: var(--xj-page-gutter); scroll-padding-inline: var(--xj-page-gutter); }
+  .xj-exchange-tabs > .xj-chip { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
+}
+
+/* 切栏：新列表从胶囊所在方向进来 8px（D §7 M4）；首次进入只淡入 */
+@keyframes xj-exchange-slide-in {
+  from { opacity: 0; transform: translateX(var(--_from, 0)); }
+  to { opacity: 1; transform: none; }
+}
+.xj-exchange-list { animation: xj-exchange-slide-in var(--xj-dur-state) var(--xj-ease-out) both; }
+.xj-exchange-list[data-dir="right"] { --_from: 8px; }
+.xj-exchange-list[data-dir="left"] { --_from: -8px; }
+
+/* 兑换卡片（D §3.2 有封面、§3.3 无封面）：白卡内边距 0，封面贴边；整张卡可点 */
+.xj-exchange-trade {
+  display: block; width: 100%; padding: 0; overflow: hidden; text-align: left;
+  font-family: inherit; font-size: var(--xj-font-body); color: inherit; text-decoration: none;
+}
+.xj-exchange-trade__cover { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--xj-radius-md) var(--xj-radius-md) 0 0; }
+.xj-exchange-trade__body { display: block; padding: 16px 20px 20px; }
+.xj-exchange-trade__body--figure { padding: 20px; }
+.xj-exchange-trade__head { display: flex; align-items: flex-start; gap: 12px; }
+.xj-exchange-trade__icon { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--xj-surface-tint); color: var(--xj-accent); }
+.xj-exchange-trade__icon svg { width: 22px; height: 22px; }
+.xj-exchange-trade__titles { flex: 1; min-width: 0; display: block; }
+.xj-exchange-trade__title-row { display: flex; align-items: flex-start; gap: 8px; }
+/* 标题最多两行（D §3.2） */
+.xj-exchange-trade__title {
+  flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font-size: var(--xj-font-body); font-weight: 600; line-height: 1.4; color: var(--xj-text);
+}
+.xj-exchange-trade__meta { display: block; margin-top: 4px; font-size: var(--xj-font-small); color: var(--xj-muted); }
+.xj-exchange-trade__note { display: block; margin-top: 12px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+/* 价格签（左）+ 去换（右）垂直居中（D §8.1） */
+.xj-exchange-trade__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.xj-exchange-trade__foot .xj-btn svg { width: 18px; height: 18px; }
+/* 任务栏「得 N」：不是价格签，任务是挣稻米（D §1、§8.1） */
+.xj-exchange-earn { display: inline-flex; align-items: center; gap: 6px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+
+/* 加载骨架（D §6.1）：卡片轮廓 + 两行文字条 + 底部价格签/按钮条，不放封面大灰块 */
+.xj-exchange-skeleton { display: grid; gap: 10px; }
+.xj-exchange-skeleton__bar { display: block; height: 22px; width: 70%; border-radius: var(--xj-radius-sm); background: var(--xj-surface-soft); animation: xj-exchange-skeleton-pulse 1.6s var(--xj-ease-in-out) infinite; }
+.xj-exchange-skeleton__bar--short { height: 17px; width: 45%; animation-delay: .18s; }
+.xj-exchange-skeleton__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.xj-exchange-skeleton__price { width: 116px; height: 44px; border-radius: var(--xj-radius-sm); background: var(--xj-surface-soft); animation: xj-exchange-skeleton-pulse 1.6s var(--xj-ease-in-out) infinite; }
+.xj-exchange-skeleton__btn { width: 88px; height: 44px; border-radius: var(--xj-radius-pill); background: var(--xj-surface-soft); animation: xj-exchange-skeleton-pulse 1.6s var(--xj-ease-in-out) infinite; }
+@keyframes xj-exchange-skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+/* 摊位栏顶提示（D §3.4） */
+.xj-vendor-notice {
+  margin: 0 0 12px; padding: 14px 16px; border-radius: var(--xj-radius-sm);
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--xj-surface-tint); color: var(--xj-text-soft); font-size: var(--xj-font-small); line-height: 1.5;
+}
+.xj-vendor-notice svg { width: 18px; height: 18px; margin-top: 3px; flex: none; color: var(--xj-accent); }
+
+/* 空 / 出错：组件库 EmptyState 外套 .xj-empty（批 1 §3.6、D §6.1） */
+.xj-exchange-empty { padding: 48px 16px 24px; }
+.xj-exchange-fail { padding-top: 20px; }
+
+/* 乡建页入口卡（D §2）：强调区、无阴影，整张卡是一个链接 */
+.xj-exchange-entry { margin-top: 12px; display: grid; gap: 14px; color: inherit; text-decoration: none; }
+.xj-exchange-entry__head { display: flex; align-items: center; gap: 8px; }
+.xj-exchange-entry__wheat { flex: none; color: var(--xj-grain); }
+.xj-exchange-entry__title { flex: 1; min-width: 0; font-size: var(--xj-font-lead); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-exchange-entry__more { display: inline-flex; align-items: center; gap: 2px; color: var(--xj-text-soft); font-size: var(--xj-font-small); white-space: nowrap; }
+/* 手机三等分放三样；桌面 ≥ 960 能放四样（D §2） */
+.xj-exchange-entry__pile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.xj-exchange-entry__pile > span { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); white-space: nowrap; }
+.xj-exchange-entry__pile em { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+.xj-exchange-entry__pile > span:nth-child(4) { display: none; }
+.xj-exchange-entry__hint { font-size: var(--xj-font-small); color: var(--xj-muted); }
+
+@media (min-width: 960px) {
+  .xj-exchange-tabs { margin-bottom: 16px; }
+  .xj-exchange-entry__pile { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .xj-exchange-entry__pile > span:nth-child(4) { display: flex; }
+}
