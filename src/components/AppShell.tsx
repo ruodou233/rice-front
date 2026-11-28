@@ -44,6 +44,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     previousSession.current = { accountId: session?.user.id, token: session?.token }
   }, [router, isReady, session?.user.id, session?.token])
   const isMainPage = ['/', '/tasks', '/events', '/alliance', '/me'].includes(pathname)
+  // 子页顶栏标题（B §3.2、D §5.1）：日报详情「乡建日报」，共创详情「共创活动」；其它子页照旧只有返回箭头。
+  const childTitle = pathname.startsWith('/daily/')
+    ? '乡建日报'
+    : /^\/events\/coop\/[^/]+$/.test(pathname) ? '共创活动' : null
   const isGrainPage = pathname === '/me/grains' || pathname.startsWith('/me/grains/')
   const nodeChild = pathname.match(/^\/nodes\/([^/]+)\/(?:tasks|events|grains)$/)
   const nodeGrainScan = pathname.match(/^\/nodes\/([^/]+)\/grains\/send\/scan$/)
@@ -110,6 +114,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           {isMainPage ? <Link to="/" className="brand" aria-label="返回乡建 DAO 广场">
             <img src="/site-icon.png" alt="乡建 DAO" />
           </Link> : <button type="button" className="child-back" aria-label="返回上一页" onClick={goBack}><ArrowLeft size={24} aria-hidden="true" /></button>}
+          {!isMainPage && childTitle && <>
+            <span className="child-title">{childTitle}</span>
+            <span className="child-back-spacer" aria-hidden="true" />
+          </>}
           {isMainPage && <div className="topbar-actions">
             {!isReady && <span className="session-placeholder" aria-hidden="true" />}
             {isReady && session && <Link to="/compose" search={{ kind: pathname === '/tasks' ? 'task' : pathname === '/events' ? 'activity' : 'post' }} className="header-publish">发布</Link>}

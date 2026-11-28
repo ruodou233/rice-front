@@ -312,8 +312,8 @@ function SendGrainForm({ session, to, nodeId, card }: { session: RiceSession; to
           <span className="xj-sr-only" aria-live="polite">{copied ? '已复制' : ''}</span>
         </div>}
         {card && !nodeId
-          // /thanks 路由在批 2 才建，先用普通链接；路由建好后换成 <Link>
-          ? <a className="xj-btn xj-btn--secondary xj-btn--block" href={`/thanks?sent=${encodeURIComponent(card)}`}>回到谢谢卡</a>
+          // 回执「回到谢谢卡」走站内跳转，不整页刷新（A §5.6）
+          ? <Link className="xj-btn xj-btn--secondary xj-btn--block" to="/thanks" search={{ sent: card }}>回到谢谢卡</Link>
           : <div className="xj-receipt__foot">
               {nodeId ? <Link className="xj-link" to="/nodes/$nodeId/grains" params={{ nodeId }}>查看节点稻米记录 ›</Link> : <Link className="xj-link" to="/me/grains">查看稻米记录 ›</Link>}
               <button type="button" className="xj-btn xj-btn--text" onClick={done}>完成</button>

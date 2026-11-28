@@ -28,7 +28,7 @@ import type { RiceEvent } from '~/features/events/api'
 import type { RiceTask } from '~/features/tasks/types'
 import type { PostView } from '~/lib/models'
 import {
-  buildExchangeSummary, cutExchangeName, eventExchangeItem, ExchangeEntryView, ExchangePage, GrainAmountInline, isActiveVendor,
+  buildExchangeSummary, cutExchangeName, eventExchangeItem, ExchangeEntryView, ExchangePage, firstExchangeTabWithItems, GrainAmountInline, isActiveVendor,
   isExchangeEvent, isExchangeTask, parseExchangePrice, productExchangeItem, productTitle, sortExchangeItems, taskExchangeItem,
   TradeCard, vendorExchangeItem, type ExchangeData, type ExchangeItem, type ExchangeTab,
 } from './ExchangePage'
@@ -212,6 +212,27 @@ it('出错状态：只影响本栏，胶囊条数空着，点「重试」回到 
   expect(mock.onRetry).toHaveBeenCalledTimes(1)
   // 出错栏的条数位置空着，其余栏照常（D §6.1）
   expect(chips(all).map((node) => textOf(node))).toEqual(['活动', '商品0', '任务0', '摊位1'])
+})
+
+it('默认栏兜底：按活动 → 商品 → 任务 → 摊位取第一个有内容的栏，四栏全空返回 null 仍显示活动', () => {
+  const tabs = (filled: ExchangeTab[]): ExchangeData => ({
+    events: { items: filled.includes('events') ? [item({ id: 'e1' })] : [], error: '' },
+    goods: { items: filled.includes('goods') ? [item({ id: 'g1', target: { kind: 'post', id: 'at://g1' } })] : [], error: '' },
+    tasks: { items: filled.includes('tasks') ? [item({ id: 't1', target: { kind: 'task', id: 't1' } })] : [], error: '' },
+    stalls: { items: filled.includes('stalls') ? [item({ id: 's1', sample: true, target: null })] : [], error: '' },
+  })
+  // 活动有内容
+  expect(firstExchangeTabWithItems(tabs(['events', 'goods']))).toBe('events')
+  // 活动空、商品有内容
+  expect(firstExchangeTabWithItems(tabs(['goods', 'tasks']))).toBe('goods')
+  // 活动商品都空、任务有内容
+  expect(firstExchangeTabWithItems(tabs(['tasks', 'stalls']))).toBe('tasks')
+  // 只剩摊位也照顺序兜底
+  expect(firstExchangeTabWithItems(tabs(['stalls']))).toBe('stalls')
+  // 四栏全空：兜底返回 null，页面仍停在活动栏
+  const allEmpty = tabs([])
+  expect(firstExchangeTabWithItems(allEmpty)).toBeNull()
+  expect(chipFor(renderPage('events', allEmpty).all, '活动').props['aria-pressed']).toBe(true)
 })
 
 it('入口卡：摆出最便宜的三样、总数和「最少 N 稻米起」，整卡链到兑换页', () => {

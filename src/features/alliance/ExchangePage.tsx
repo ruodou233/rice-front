@@ -235,6 +235,11 @@ export async function loadExchangeSummary(): Promise<ExchangeSummary> {
 
 export const getExchangeSummary = createServerFn({ method: 'POST' }).handler(() => loadExchangeSummary())
 
+/** 地址不带 tab 时的兜底栏：按活动 → 商品 → 任务 → 摊位的顺序取第一个有内容的栏；四栏全空返回 null。 */
+export function firstExchangeTabWithItems(data: ExchangeData): ExchangeTab | null {
+  return EXCHANGE_TAB_ORDER.find((key) => data[key].items.length > 0) ?? null
+}
+
 // ---------- 页面 ----------
 
 export type ExchangePageProps = {

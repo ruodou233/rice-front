@@ -192,7 +192,7 @@ it('出资行：还没转 → 等确认 → 已到账，三种状态各有图标
   // 示例条目：「去转」是按钮，点了只弹提示不跳转（12 §3.3、D §5.3）
   const transfer = grainButtons.find((node) => textOf(node) === '去转')!
   expect(transfer.type).toBe('button')
-  expect(transfer.props['aria-label']).toBe('替 广州国仁绿洲农场 去转 1,000 稻米给 示例用户')
+  expect(transfer.props['aria-label']).toBe('替 广州国仁绿洲农场 去转 1,600 稻米给 示例用户')
   transfer.props.onClick()
   expect(mock.toast).toHaveBeenCalledWith(COOP_SAMPLE_TOAST)
   expect(links(all).filter((node) => node.props.to === '/me/grains/send')).toHaveLength(0)
@@ -265,8 +265,8 @@ it('详情找不到 id：一行字「没找到这个共创活动」+「回首页
 
 it('「复制给群里」：复制待转清单（D §5.6）成功 toast；失败提示长按复制', async () => {
   const expected = [
-    '大理冬集 · 还差 1,000 稻米',
-    '广州国仁绿洲农场：1,000 → 转给 @sample-shiyonghu，转完回一句「转了」',
+    '大理冬集 · 还差 1,600 稻米',
+    '广州国仁绿洲农场：1,600 → 转给 @sample-shiyonghu，转完回一句「转了」',
     '目标 3,000，已确认 800',
     `${COOP_SITE}/events/coop/sample-coop-dongji`,
   ].join('\n')

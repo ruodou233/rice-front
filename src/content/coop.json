@@ -12,7 +12,7 @@
       "pledges": [
         { "name": "云丰耕乡", "handle": "sample-yunfenggengxiang", "amount": 800, "state": "confirmed" },
         { "name": "绿手指份额农园", "handle": "sample-lvshouzhi", "amount": 600, "state": "pending" },
-        { "name": "广州国仁绿洲农场", "handle": "sample-guorenlvzhou", "amount": 1000, "state": "to_send" }
+        { "name": "广州国仁绿洲农场", "handle": "sample-guorenlvzhou", "amount": 1600, "state": "to_send" }
       ],
       "uses": [
         { "item": "场地", "amount": 500 },

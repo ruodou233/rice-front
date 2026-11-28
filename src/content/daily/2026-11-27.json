@@ -3,13 +3,13 @@
   "empty": false,
   "nodes": 31,
   "headline": "云南第九届永续大会在大理，参会参展协办报名可用稻米兑换",
-  "stats": { "active_nodes": 2, "total": 8 },
-  "counts": { "segments": 3, "items": 8 },
+  "stats": { "active_nodes": 2, "total": 9 },
+  "counts": { "segments": 3, "items": 9 },
   "ledger": [
     { "label": "有动态节点", "value": 2, "of": 31 },
     { "label": "活动", "value": 3 },
     { "label": "任务", "value": 1 },
-    { "label": "群里说", "value": 4 }
+    { "label": "谢谢卡", "value": 1 }
   ],
   "overview": {
     "intro": "今天 2 个节点有动态，3 条：",
@@ -17,9 +17,9 @@
       "云南云丰耕乡：云南第九届永续大会在大理",
       "广州国仁绿洲农场：面饼换稻米"
     ],
-    "outro": "广场今天 0 条新帖，谢谢卡 0 张。其余 29 个节点本次无素材。"
+    "outro": "广场今天 0 条新帖，谢谢卡 1 张。其余 29 个节点本次无素材。"
   },
-  "share_text": "📮 乡建日报 · 11月27日  #乡建日报\n今天 2 个节点有动态，3 条：\n· 云南云丰耕乡：云南第九届永续大会在大理\n· 广州国仁绿洲农场：面饼换稻米\n广场今天 0 条新帖，谢谢卡 0 张。其余 29 个节点本次无素材。",
+  "share_text": "📮 乡建日报 · 11月27日  #乡建日报\n今天 2 个节点有动态，3 条：\n· 云南云丰耕乡：云南第九届永续大会在大理\n· 广州国仁绿洲农场：面饼换稻米\n广场今天 0 条新帖，谢谢卡 1 张。其余 29 个节点本次无素材。",
   "segments": [
     {
       "node": { "id": "3mtluovtv2er5", "name": "云南云丰耕乡" },
@@ -73,7 +73,19 @@
     },
     {
       "node": { "name": "黑客松现场" },
-      "items": [],
+      "items": [
+        {
+          "text": "Qijin 提醒住宿 1 号退房",
+          "ref": {
+            "type": "thanks",
+            "id": "c-af6e3c25",
+            "from": "Qijin",
+            "to": "CFCZ-YD Trinlé Chödron",
+            "meta": ["提醒住宿 1 号退房"],
+            "sample": false
+          }
+        }
+      ],
       "chats": [
         "要是6 7点到签到处，签到处还在工作吗，怎么领房间号呀",
         "大概6:30到，玩场能签到吗",
@@ -91,6 +103,8 @@
     "tasks": [
       { "id": "3n37ajtiye2ae", "title": "摊主注册并接受稻米兑换产品活动", "segment": "云南云丰耕乡" }
     ],
-    "thanks": []
+    "thanks": [
+      { "id": "c-af6e3c25", "title": "Qijin 提醒住宿 1 号退房", "segment": "黑客松现场" }
+    ]
   }
 }

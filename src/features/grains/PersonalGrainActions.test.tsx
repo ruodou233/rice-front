@@ -1,7 +1,7 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { RiceSession } from '~/lib/models'
-import { defaultParseSearch } from '@tanstack/react-router'
+import { defaultParseSearch, Link } from '@tanstack/react-router'
 
 const mock = vi.hoisted(() => ({
   recipient: vi.fn(), send: vi.fn(), session: null as RiceSession | null,
@@ -385,7 +385,11 @@ it('offers 回到谢谢卡 instead of the record link and 完成 when the send c
   await confirmRecipient()
   mock.send.mockResolvedValueOnce({ ...receipt, inserted_at: '2026-11-28T06:32:00Z' })
   await confirmSend()
-  expect(render().find((node) => node.type === 'a' && node.props.href === '/thanks?sent=card-1')?.props.children).toBe('回到谢谢卡')
+  // A §5.6：回执「回到谢谢卡」是站内 Link，不是整页刷新的 <a href>
+  const back = render().find((node) => node.type === Link)!
+  expect(back.props.to).toBe('/thanks')
+  expect(back.props.search).toEqual({ sent: 'card-1' })
+  expect(back.props.children).toBe('回到谢谢卡')
   expect(button('完成')).toBeUndefined()
   expect(render().some((node) => node.props.to === '/me/grains')).toBe(false)
   expect(Children.toArray(elements(receiptCard()!.props.children as ReactNode).find((node) => node.props.className === 'xj-receipt__meta xj-rise-in')!.props.children as ReactNode).join('')).toBe('已记在 TA 的账上 · 11月28日 14:32')
@@ -398,7 +402,7 @@ it('keeps 查看稻米记录 and 完成 on a plain send, and no 复制给 TA on 
   await confirmRecipient()
   mock.send.mockResolvedValueOnce(receipt)
   await confirmSend()
-  expect(render().some((node) => node.type === 'a' && String(node.props.href ?? '').startsWith('/thanks'))).toBe(false)
+  expect(render().some((node) => node.props.to === '/thanks')).toBe(false)
   expect(render().some((node) => node.props.to === '/me/grains')).toBe(true)
   expect(button('完成')).toBeDefined()
   expect(text(button('完成')!)).toBe('完成')

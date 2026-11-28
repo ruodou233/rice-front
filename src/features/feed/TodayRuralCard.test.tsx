@@ -29,7 +29,7 @@ it('renders one daily cell and three small cells with numbers or 去看看, neve
   expect(body).toContain('今日乡建')
   expect(body).toContain('27')
   expect(body).toContain('11月 周五')
-  expect(body).toContain('2 个节点有动态 · 8 条')
+  expect(body).toContain('2 个节点有动态 · 9 条')
   expect(body).toContain('云南第九届永续大会在大理，参会参展协办报名可用稻米兑换')
   expect(html).toContain('href="/daily/2026-11-27"')
   // 三小格：谢谢卡 12 张（JSON 12 张，含示例）、求助 4 条、能换什么 还没取到数 → 去看看
@@ -48,7 +48,7 @@ it('renders one daily cell and three small cells with numbers or 去看看, neve
   expect(html).toContain('aria-label="谢谢卡 12 张"')
   expect(html).toContain('aria-label="求助 4 条"')
   expect(html).toContain('aria-label="能换什么，去看看"')
-  expect(html).toContain('aria-label="乡建日报，11月27日，2 个节点有动态 · 8 条，')
+  expect(html).toContain('aria-label="乡建日报，11月27日，2 个节点有动态 · 9 条，')
   // 没有 emoji，没有 0
   expect(html).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u)
   expect(html).not.toMatch(/xj-today-num">0</)
@@ -91,8 +91,8 @@ it('keeps 去看看 when the server fn fails', async () => {
 it('summarises the latest issue and falls back to counts when stats are missing', () => {
   const latest = latestTodayDaily()
   expect(latest?.date).toBe('2026-11-27')
-  expect(dailySummary(latest!)).toMatchObject({ stamp: { day: '27', label: '11月 周五' }, meta: '2 个节点有动态 · 8 条' })
-  expect(dailySummary({ ...latest!, stats: undefined })).toMatchObject({ meta: '3 个节点有动态 · 8 条' })
+  expect(dailySummary(latest!)).toMatchObject({ stamp: { day: '27', label: '11月 周五' }, meta: '2 个节点有动态 · 9 条' })
+  expect(dailySummary({ ...latest!, stats: undefined })).toMatchObject({ meta: '3 个节点有动态 · 9 条' })
   // 空日报：日期印照常，第二行「这天没有新动态」，没有头条
   const empty = dailySummary({ ...latest!, empty: true, headline: undefined })
   expect(empty.meta).toBe('这天没有新动态')

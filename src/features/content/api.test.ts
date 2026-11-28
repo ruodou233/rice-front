@@ -18,11 +18,12 @@ it('lists daily dates newest first and reads one day with refs and counts', () =
   expect(daily).not.toBeNull()
   expect(daily!.overview.intro).toContain('2 个节点有动态')
   expect(daily!.segments.map((segment) => segment.node.name)).toEqual(['云南云丰耕乡', '广州国仁绿洲农场', '黑客松现场'])
-  expect(daily!.counts).toEqual({ segments: 3, items: 8 })
+  expect(daily!.counts).toEqual({ segments: 3, items: 9 })
   expect(daily!.refs.events.map((event) => event.id)).toEqual(['3mxxknqqt7ox3', '3n2ugixk4kvae', '3myfc7ugvozap'])
   expect(daily!.refs.tasks[0].id).toBe('3n37ajtiye2ae')
   const itemsWithRef = daily!.segments.flatMap((segment) => segment.items).filter((item) => item.ref)
-  expect(itemsWithRef.every((item) => daily!.refs.events.concat(daily!.refs.tasks).some((ref) => ref.id === item.ref!.id))).toBe(true)
+  expect(daily!.refs.thanks[0].id).toBe('c-af6e3c25')
+  expect(itemsWithRef.every((item) => [...daily!.refs.events, ...daily!.refs.tasks, ...daily!.refs.thanks].some((ref) => ref.id === item.ref!.id))).toBe(true)
 })
 
 it('returns an empty daily for 10-31 and null for a missing or malformed date', () => {
