@@ -161,3 +161,21 @@ it('loads wallet history for the current route instead of reusing the profile ba
   expect(html).toContain('正在加载记录')
   expect(html).not.toContain('<strong>130</strong>')
 })
+
+// 12 §4.2 ⑨：菜单最上面两行——我的收款码、我的主页（勋章、收到的谢谢）
+it('puts 收款码 and 我的主页 as the first two menu rows above the existing menu', () => {
+  const html = renderToStaticMarkup(<ProfilePage initialData={initialData} />)
+  const menu = html.indexOf('<nav class="profile-menu"')
+  const card = html.slice(html.indexOf('xj-menu-card'), menu)
+  expect(card).toContain('href="/me/grains/receive"')
+  expect(card.indexOf('我的收款码')).toBeLessThan(card.indexOf('我的主页'))
+  expect(card).toContain('href="/profile/did:example:member"')
+  expect(card).toContain('勋章、收到的谢谢')
+  expect(card).toContain('lucide-qr-code')
+  expect(card).toContain('lucide-user-round')
+  expect(html.indexOf('xj-menu-card')).toBeGreaterThan(html.indexOf('grain-card'))
+  expect(html.indexOf('xj-menu-card')).toBeLessThan(menu)
+  // 原菜单还在，且另起一张卡
+  expect(html).toContain('href="/me/tasks"')
+  expect(html).not.toContain('查看主页')
+})

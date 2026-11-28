@@ -12,7 +12,7 @@ vi.mock('@tanstack/react-router', async original => ({
 }))
 vi.mock('../session/session', () => ({ useStoredSession: () => ({ session: { token: 'token', user: sessionState.user as unknown as RiceSession['user'], pds: { did: 'did:example:account' } } as RiceSession, isReady: true }) }))
 
-import { ComposePanel, type ComposeInitialData } from './ComposePanel'
+import { ComposePanel, hasTopic, insertTopic, POST_TOPICS, type ComposeInitialData } from './ComposePanel'
 
 it.each([['task', 'taskDraft', '任务'], ['activity', 'eventDraft', '活动']] as const)('blocks direct edits of completed %s records', (kind, draftKey, label) => {
   const initialData = {
@@ -45,4 +45,32 @@ it('发任务入口给节点用户、平台授权的人和后台超管，发活�
 
   sessionState.user = { id: 'account', superuser: true }
   expect(render()).toContain('发任务')
+})
+
+// 12 §4.2 ⑧：输入框下一行话题胶囊，点击在光标处插入「话题 + 空格」，已有的不重复插
+it('发帖框下面有四个话题胶囊，正文里已有的话题显示为「已加」', () => {
+  const base = {
+    token: 'token', kind: 'post', managedNodes: [], nodesError: '', taskDraft: null, taskDraftError: null, eventDraft: null, eventDraftError: null,
+  } as unknown as ComposeInitialData
+  sessionState.user = { id: 'account' }
+  const html = renderToStaticMarkup(<ComposePanel initialData={{ ...base, postDraft: { text: '今天 #求助 找人', files: [], request: null } as unknown as ComposeInitialData['postDraft'], postDraftError: '' }} />)
+  expect(html).toContain('class="xj-chip-row" role="group" aria-label="话题"')
+  const chips = html.slice(html.indexOf('aria-label="话题"'), html.indexOf('compose-character-count'))
+  expect(POST_TOPICS).toEqual(['#谢谢', '#求助', '#乡建日报', '#活动'])
+  for (const topic of ['#谢谢', '#乡建日报', '#活动']) expect(chips).toContain(`>${topic}</button>`)
+  expect(chips).not.toContain('>#求助</button>')
+  expect(chips).toMatch(/aria-disabled="true"[^>]*><svg[^>]*>.*?<\/svg>求助<\/button>/)
+  expect(renderToStaticMarkup(<ComposePanel initialData={base} />)).not.toContain('aria-disabled="true"')
+})
+
+it('话题插入：在光标处插入话题加空格，光标落到插入内容之后；边界判定不把 #谢谢卡 当成 #谢谢', () => {
+  expect(insertTopic('今天 帮了人', 3, 3, '#谢谢')).toEqual({ text: '今天 #谢谢 帮了人', caret: 7 })
+  expect(insertTopic('替换这段', 0, 2, '#活动')).toEqual({ text: '#活动 这段', caret: 4 })
+  expect(insertTopic('', 0, 0, '#求助')).toEqual({ text: '#求助 ', caret: 4 })
+  expect(hasTopic('#谢谢 帮了人', '#谢谢')).toBe(true)
+  expect(hasTopic('帮了人 #谢谢', '#谢谢')).toBe(true)
+  expect(hasTopic('帮了人#谢谢', '#谢谢')).toBe(true)
+  expect(hasTopic('#谢谢卡 一队只能交一个', '#谢谢')).toBe(false)
+  expect(hasTopic('发一个#活动报名', '#活动')).toBe(false)
+  expect(hasTopic('帮了人', '#谢谢')).toBe(false)
 })

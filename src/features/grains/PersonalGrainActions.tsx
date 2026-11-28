@@ -1,13 +1,18 @@
 import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'
+import { TextArea } from '@astryxdesign/core/TextArea'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useMatch, useNavigate } from '@tanstack/react-router'
+import { Link, useMatch, useNavigate, useRouter } from '@tanstack/react-router'
 import QRCode from 'react-qr-code'
-import { QrCode, ScanLine, Send } from 'lucide-react'
+import { Check, Copy, QrCode, ScanLine, Send, Wheat } from 'lucide-react'
 import { DetailDialog } from '~/components/DetailDialog'
 import { Avatar } from '~/components/Avatar'
 import { UserIdentity } from '~/components/UserIdentity'
+import { useToast } from '~/components/Toast'
+import { COPY_FAILED } from '~/components/CopyButton'
+import { GrainBurst, originOf, type BurstOrigin } from '~/components/GrainBurst'
+import { beijingDateTimeValue } from '~/lib/date-time'
 import { integerInputError } from '~/lib/integer-input'
 import type { RicePublicUser, RiceSession } from '~/lib/models'
 import { publicAttachmentUrl } from '~/lib/attachments'
@@ -20,7 +25,6 @@ import { exportQrPng, thanksText } from './qr-export'
 import { errorMessage, requestIdFor, sendErrorMessage } from '~/lib/util'
 
 const QR_SAVE_FAILED = '没能生成图片。长按二维码也可以保存。'
-const THANKS_COPY_FAILED = '没能复制。请手动选中上面那段文字。'
 
 export function grainReceiveLink(origin: string, did: string) {
   return `${origin}/profile/${encodeURIComponent(did)}?send=1`
@@ -112,11 +116,22 @@ export function PrintSheet({ link, nickname, handle, avatarSrc }: { link: string
   </div>
 }
 
-/** 不带 nodeId 是个人送稻米;带上就是节点管理员从节点账户发放 */
-export function SendGrainPage({ to, nodeId }: { to?: string; nodeId?: string }) {
+/** 不带 nodeId 是个人送稻米;带上就是节点管理员从节点账户发放。card 是谢谢卡 id,有值时回执上多一个「回到谢谢卡」(12-A §4.0)。 */
+export function SendGrainPage({ to, nodeId, card }: { to?: string; nodeId?: string; card?: string }) {
   const { session } = useStoredSession()
   if (!session) return <LoginLink className="primary-link">登录后送稻米</LoginLink>
-  return <SendGrainForm key={session.token} session={session} to={to} nodeId={nodeId} />
+  return <SendGrainForm key={session.token} session={session} to={to} nodeId={nodeId} card={card} />
+}
+
+const QUICK_AMOUNTS = [10, 20, 50, 100]
+/** 后端转账记录带 inserted_at（接口类型里没写，回执小字用它） */
+type GrainReceipt = PersonalTransfer & { inserted_at?: string }
+
+/** 「11月28日 14:32」，北京时间；没有或解析不了就返回空串 */
+function receiptTime(value?: string) {
+  const valid = value && Number.isFinite(new Date(value).getTime()) ? value : Date.now()
+  const [, , month, day, time] = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(beijingDateTimeValue(valid)) ?? []
+  return month ? `${Number(month)}月${Number(day)}日 ${time}` : ''
 }
 
 // 送之前看一眼还剩多少；读不到就只显示「—」，不挡送稻米
@@ -127,11 +142,17 @@ function GrainBalance({ token, nodeId }: { token: string; nodeId?: string }) {
     void getWallet({ data: { token, nodeId } }).then((wallet) => { if (active) setBalance(wallet.balance) }).catch(() => undefined)
     return () => { active = false }
   }, [token, nodeId])
-  return <p className="muted">{nodeId ? '节点' : '个人'}稻米 · 可用 <strong>{balance ?? '—'}</strong></p>
+  return <p className="muted xj-send-balance">{nodeId ? '节点' : '个人'}稻米 · 可用
+    <span className="xj-grain-amount" role="img" aria-label={balance === null ? '暂未读到' : `${balance} 稻米`}>
+      <span className="xj-grain-amount__num">{balance === null ? '—' : balance.toLocaleString('zh-CN')}</span>
+      {balance !== null && <Wheat className="xj-wheat" strokeWidth={1.75} aria-hidden="true" />}
+    </span>
+  </p>
 }
 
-function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: string; nodeId?: string }) {
+function SendGrainForm({ session, to, nodeId, card }: { session: RiceSession; to?: string; nodeId?: string; card?: string }) {
   const navigate = useNavigate()
+  const router = useRouter()
   // 个人和节点共用这一页。扫码是子路由，组件不换，填过的数量和留言还在。
   const personalScan = Boolean(useMatch({ from: '/me/grains_/send/scan', shouldThrow: false }))
   const nodeScan = Boolean(useMatch({ from: '/nodes_/$nodeId/grains_/send/scan', shouldThrow: false }))
@@ -141,13 +162,17 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   const [memo, setMemo] = useState('')
   const [recipient, setRecipient] = useState<RicePublicUser | null>(null)
   const [candidates, setCandidates] = useState<RicePublicUser[]>([])
+  // 带 ?to= 进来时先显示「正在找这位伙伴…」，查完换成收件人卡片或退回输入框
+  const [looking, setLooking] = useState(Boolean(to))
   const [confirming, setConfirming] = useState(false)
-  const [receipt, setReceipt] = useState<PersonalTransfer | null>(null)
+  const [receipt, setReceipt] = useState<GrainReceipt | null>(null)
+  const [burstOrigin, setBurstOrigin] = useState<BurstOrigin | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
-  const [copyError, setCopyError] = useState('')
   const copyTimer = useRef<number | null>(null)
+  const recipientInput = useRef<HTMLInputElement>(null)
+  const { toast, toastNode } = useToast()
   const pending = useRef(false)
   // 重试标识跟着送出的内容走:内容不变就复用,超时后再点确认也只会扣一次
   const requestIds = useRef(new Map<string, string>())
@@ -156,8 +181,13 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   const pendingLookup = useRef<{ identifier: string; request: Promise<TransferRecipients> } | null>(null)
   const mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  // 回执出现时滚到顶，数额和入账动效才在视口里（12-A §4.2）
+  useEffect(() => { if (receipt) window.scrollTo({ top: 0 }) }, [receipt])
   const current = () => mounted.current && readStoredSession()?.token === session.token
   const amountError = amount ? integerInputError(amount, '稻米数量', 1) : null
+  // 填了且合法才是有效数额：按钮文案、胶囊选中都看它
+  const amountValue = amount && !amountError ? Number(amount) : null
+  const sendLabel = amountValue ? `送出 ${amountValue.toLocaleString('zh-CN')} 稻米` : '送出'
   // 个人转账的回执可以复制一句感谢发回微信群；节点发放不涉及「我送的」，不提供
   const thanks = receipt && !nodeId ? thanksText({
     recipientName: receipt.to.nickname || receipt.to.handle,
@@ -166,18 +196,26 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
     senderName: session.user.nickname || session.user.handle,
     senderHandle: session.user.handle,
   }) : ''
+  // 复制反馈在按钮上（12-A §6）：成功换字换图标，失败弹 toast
   const copyThanks = async () => {
     try {
       await navigator.clipboard.writeText(thanks)
-      setCopyError(''); setCopied(true)
+      setCopied(true)
       if (copyTimer.current) window.clearTimeout(copyTimer.current)
       copyTimer.current = window.setTimeout(() => setCopied(false), 2000)
-    } catch { setCopied(false); setCopyError(THANKS_COPY_FAILED) }
+    } catch { setCopied(false); toast(COPY_FAILED, 'error') }
   }
   const changeIdentifier = (value: string) => {
     lookupVersion.current++
     autoChecked.current = ''
     setIdentifier(value); setRecipient(null); setCandidates([]); setError('')
+  }
+  // 「换一个」：收件人卡片退回输入框并聚焦，输入框里还是刚才的账号，改了再查
+  const changeRecipient = () => {
+    lookupVersion.current++
+    autoChecked.current = identifier.trim()
+    setRecipient(null); setCandidates([]); setError('')
+    window.setTimeout(() => recipientInput.current?.focus(), 0)
   }
   // 点选候选人:输入框换成他的 handle,失焦时不再重查
   const pick = (user: RicePublicUser) => {
@@ -212,6 +250,7 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
       return null
     } finally {
       if (pendingLookup.current?.request === request) pendingLookup.current = null
+      if (current()) setLooking(false)
     }
   }
   const autoCheck = (value: string) => {
@@ -220,7 +259,7 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
     autoChecked.current = query
     void lookup(query)
   }
-  useEffect(() => { if (to) autoCheck(to) }, [to])
+  useEffect(() => { if (to) { setLooking(true); autoCheck(to) } }, [to])
   const openScan = () => {
     if (nodeId) void navigate({ to: '/nodes/$nodeId/grains/send/scan', params: { nodeId } })
     else void navigate({ to: '/me/grains/send/scan', search: {} })
@@ -250,41 +289,87 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
       if (current()) setError(confirming ? sendErrorMessage(reason, '送稻米失败。') : errorMessage(reason, '送稻米失败。'))
     } finally { pending.current = false; if (current()) setBusy(false) }
   }
+  const done = () => void (nodeId ? navigate({ to: '/nodes/$nodeId/grains', params: { nodeId } }) : navigate({ to: '/me/grains' }))
+  // 页头「‹ 送稻米」的返回：有上一页就回上一页；直接打开本页时回稻米记录（12-A §4.1）
   if (scanning) return <GrainScannerPage onRead={receiveCode} />
-  return <div className="page business-panel form-stack">
+  const recipientName = recipient?.nickname || recipient?.handle || ''
+  const showLooking = looking && !recipient && !confirming
+  return <div className="page business-panel form-stack grain-send-page">
+      {toastNode}
       {receipt ? <>
-        <strong role="status">{nodeId ? '已发放给 @' : '已送给 @'}{receipt.to.handle} {receipt.amount} 稻米</strong>
-        {!nodeId && memo.trim() ? <p className="muted">这句话会显示在对方主页。</p> : null}
-        {thanks && <>
-          <p className="thanks-copy">{thanks}</p>
-          <div className="form-actions"><Button label={copied ? '已复制' : '复制给 TA'} variant="primary" clickAction={copyThanks} /></div>
-          {copyError && <p className="inline-error" role="alert">{copyError}</p>}
-        </>}
-        {nodeId ? <Link to="/nodes/$nodeId/grains" params={{ nodeId }}>查看节点稻米记录</Link> : <Link to="/me/grains">查看稻米记录</Link>}
-        <div className="form-actions"><Button label="完成" variant="secondary" onClick={() => void (nodeId ? navigate({ to: '/nodes/$nodeId/grains', params: { nodeId } }) : navigate({ to: '/me/grains' }))} /></div>
+        <section className="xj-receipt xj-rise-in" role="status">
+          <div className="xj-receipt__to"><Avatar name={recipientName || receipt.to.handle} src={recipient?.avatar?.url} />{nodeId ? '已发放给 ' : '已送给 '}{receipt.to.nickname || receipt.to.handle}</div>
+          <GrainBurst amount={receipt.amount} origin={burstOrigin} />
+          <p className="xj-receipt__meta xj-rise-in">{nodeId ? '已从节点账户支出' : '已记在 TA 的账上'}{receiptTime(receipt.inserted_at) ? ` · ${receiptTime(receipt.inserted_at)}` : ''}</p>
+        </section>
+        {thanks && <div className="xj-receipt__share">
+          <p className="xj-field-label">发到群里，让 TA 知道：</p>
+          <pre className="xj-copy-preview" data-copied={copied || undefined}>{thanks}</pre>
+          <button type="button" className="xj-btn xj-btn--lg xj-btn--primary xj-btn--block xj-copy-btn" data-copied={copied || undefined} onClick={() => void copyThanks()}>
+            {copied ? <Check key="ok" className="xj-copy-btn__check" strokeWidth={1.75} aria-hidden="true" /> : <Copy key="copy" strokeWidth={1.75} aria-hidden="true" />}
+            {copied ? '已复制，去微信粘贴' : '复制给 TA'}
+          </button>
+          <span className="xj-sr-only" aria-live="polite">{copied ? '已复制' : ''}</span>
+        </div>}
+        {card && !nodeId
+          // /thanks 路由在批 2 才建，先用普通链接；路由建好后换成 <Link>
+          ? <a className="xj-btn xj-btn--secondary xj-btn--block" href={`/thanks?sent=${encodeURIComponent(card)}`}>回到谢谢卡</a>
+          : <div className="xj-receipt__foot">
+              {nodeId ? <Link className="xj-link" to="/nodes/$nodeId/grains" params={{ nodeId }}>查看节点稻米记录 ›</Link> : <Link className="xj-link" to="/me/grains">查看稻米记录 ›</Link>}
+              <button type="button" className="xj-btn xj-btn--text" onClick={done}>完成</button>
+            </div>}
       </> : <>
+        <div className="xj-page-head">
+          <h1>{nodeId ? '发放稻米' : '送稻米'}</h1>
+        </div>
         <GrainBalance token={session.token} nodeId={nodeId} />
-        <div className="grain-recipient-field">
-          <TextInput label="送给谁" value={identifier} onChange={changeIdentifier} onBlur={() => autoCheck(identifier)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) autoCheck(identifier) }} description="填写手机号、邮箱、用户名、昵称或 DID。" isDisabled={busy || confirming } width="100%" />
-          <IconButton label="扫一扫" icon={<ScanLine size={22} />} variant="ghost" isDisabled={busy || confirming } onClick={openScan} />
+        <div className="xj-send-field">
+          {showLooking
+            ? <><p className="xj-field-label">送给谁</p><div className="xj-recipient xj-recipient--looking" role="status">正在找这位伙伴…</div></>
+            : recipient
+              ? <><p className="xj-field-label">送给谁</p><div className="xj-recipient xj-rise-in" role="status">
+                  <span className="xj-recipient__avatar"><Avatar name={recipientName} src={recipient.avatar?.url} /></span>
+                  <span className="xj-recipient__body"><span className="xj-recipient__name">{recipientName}</span><span className="xj-recipient__handle">@{recipient.handle}</span></span>
+                  <button type="button" className="xj-btn xj-btn--text" disabled={busy} onClick={changeRecipient}>换一个</button>
+                </div></>
+              : <div className="grain-recipient-field">
+                  <TextInput ref={recipientInput} label="送给谁" value={identifier} onChange={changeIdentifier} onBlur={() => autoCheck(identifier)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) autoCheck(identifier) }} description="填写手机号、邮箱、用户名、昵称或 DID。" isDisabled={busy || confirming} width="100%" />
+                  <IconButton label="扫一扫" icon={<ScanLine size={22} />} variant="ghost" isDisabled={busy || confirming} onClick={openScan} />
+                </div>}
         </div>
         {candidates.length > 0 && !confirming && <p className="muted">找到 {candidates.length} 位伙伴，点选要送的人：</p>}
         {candidates.length > 0 && !confirming && <div className="people-list grain-recipient-candidates" role="listbox" aria-label="选择送给谁">{candidates.map((user) => <button type="button" role="option" aria-selected={false} className="person-row search-person-row" key={user.id} disabled={busy} onClick={() => pick(user)}>
           <UserIdentity user={user} detail={<small>{user.did}</small>} />
         </button>)}</div>}
-        {recipient && !confirming && <div role="status">送给：<strong>{recipient.nickname || recipient.handle}</strong>（@{recipient.handle}）</div>}
         {!confirming && error && <p className="inline-error" role="alert">{error}</p>}
-        <TextInput label="送多少稻米" value={amount} onChange={setAmount} status={amountError ? { type: 'error', message: amountError } : undefined} isDisabled={busy || confirming } width="100%" />
-        <TextInput label="留言" value={memo} onChange={setMemo} isDisabled={busy || confirming } width="100%" isOptional />
-        {!confirming && <div className="form-actions"><Button label="下一步" variant="primary" isLoading={busy} isDisabled={busy || !identifier.trim() || !amount || !!amountError} clickAction={run} /></div>}
+        <div className="xj-send-field">
+          <p className="xj-field-label" id="grain-amount-label">送多少稻米</p>
+          <div className="xj-chip-row xj-chip-row--fill" role="group" aria-labelledby="grain-amount-label">
+            {QUICK_AMOUNTS.map((value) => <button type="button" className="xj-chip xj-chip--amount" key={value} aria-pressed={value === amountValue} disabled={busy || confirming} onClick={() => setAmount(String(value))}>
+              <span className="xj-grain-amount" role="img" aria-label={`${value} 稻米`}><span className="xj-grain-amount__num">{value}</span><Wheat className="xj-wheat" strokeWidth={1.75} aria-hidden="true" /></span>
+            </button>)}
+          </div>
+          <input className="xj-amount-input" inputMode="numeric" placeholder="或者自己填" aria-labelledby="grain-amount-label" aria-invalid={amountError ? true : undefined} value={amount} onChange={(event) => setAmount(event.target.value)} disabled={busy || confirming} />
+          {amountError && <p className="inline-error" role="alert">{amountError}</p>}
+        </div>
+        <div className="xj-send-field">
+          <TextArea label="留言" rows={3} value={memo} onChange={setMemo} isDisabled={busy || confirming} width="100%" isOptional />
+          <p className="xj-field-note">这句话会显示在 TA 的主页。</p>
+        </div>
+        {!confirming && <button type="button" className="xj-btn xj-btn--lg xj-btn--primary xj-btn--block" disabled={busy || !identifier.trim() || !amountValue} onClick={() => run()}>{sendLabel}</button>}
       </>}
     {confirming && recipient && !receipt && <DetailDialog title="确认送稻米" className="post-dialog business-dialog compose-close-dialog" onClose={cancelConfirmation}>
       <div className="business-panel form-stack">
-        <section><Avatar name={recipient.nickname || recipient.handle} src={recipient.avatar?.url} /><strong>{recipient.nickname || recipient.handle}</strong><p>@{recipient.handle}</p><p>{nodeId ? `确认从节点账户发放 ${amount} 稻米？` : `确认送出 ${amount} 稻米？`}</p></section>
+        <div className="xj-confirm-to"><Avatar name={recipientName} src={recipient.avatar?.url} /><span className="xj-recipient__body"><span className="xj-recipient__name">{recipientName}</span><span className="xj-recipient__handle">@{recipient.handle}</span></span></div>
+        <section className="xj-card xj-card--grain xj-confirm-amount">
+          <div className="xj-confirm-amount__row"><span className="xj-confirm-amount__label">{nodeId ? '发放' : '送出'}</span><span className="xj-grain-amount xj-grain-amount--display" role="img" aria-label={`${amountValue} 稻米`}><span className="xj-grain-amount__num">{amountValue?.toLocaleString('zh-CN')}</span><Wheat className="xj-wheat" strokeWidth={1.75} aria-hidden="true" /></span></div>
+          {memo.trim() && <p className="xj-confirm-amount__memo">留言：{memo.trim()}</p>}
+        </section>
         {error && <p className="inline-error" role="alert">{error}</p>}
-        <div className="form-actions">
-          <Button label="返回修改" variant="secondary" isDisabled={busy} onClick={cancelConfirmation} />
-          <Button label="确认送出" variant="primary" isLoading={busy} isDisabled={busy} clickAction={run} />
+        <div className="form-actions xj-confirm-actions">
+          <button type="button" className="xj-btn xj-btn--lg xj-btn--secondary" disabled={busy} onClick={cancelConfirmation}>返回修改</button>
+          {/* 记下按钮位置，关掉弹层后米粒仍从这里起飞（12-A §5.3） */}
+          <button type="button" className="xj-btn xj-btn--lg xj-btn--primary" disabled={busy} onClick={(event) => { setBurstOrigin(originOf(event.currentTarget)); return run() }}>{busy ? '送出中…' : '确认送出'}</button>
         </div>
       </div>
     </DetailDialog>}

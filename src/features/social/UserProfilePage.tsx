@@ -1,11 +1,12 @@
 import { Button } from '@astryxdesign/core/Button'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { Pencil } from 'lucide-react'
+import { ChevronDown, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { authorDisplayName } from '~/lib/format'
 import { Avatar } from '~/components/Avatar'
+import { CopyButton } from '~/components/CopyButton'
 import { LoadingState } from '~/components/LoadingState'
 import type { SocialProfile } from '~/lib/models'
 
@@ -138,7 +139,7 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
             <Avatar name={authorDisplayName(profile)} src={profile.avatar} size="large" />
             <h1>{authorDisplayName(profile)}</h1>
             <p className="social-profile-handle">@{profile.handle}</p>
-            <p className="social-profile-did">{profile.did}</p>
+            {/* DID 默认不显示，放进页面底部的「更多信息」（12 §4.2 ⑩） */}
             {profile.walletAddress ? (
               <p className="social-profile-wallet">Semi ID {profile.walletAddress}</p>
             ) : null}
@@ -206,6 +207,11 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
           </nav>}
 
           <PublicProfileContent actor={profile.did} />
+
+          <details className="xj-more">
+            <summary>更多信息<ChevronDown strokeWidth={1.75} aria-hidden="true" /></summary>
+            <div className="xj-more__row"><span>DID</span><code>{profile.did}</code><CopyButton text={profile.did} /></div>
+          </details>
         </>
       ) : !error ? (
         <LoadingState label="正在加载用户主页…" className="social-loading" />

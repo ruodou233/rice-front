@@ -1,6 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronRight, LogOut, Settings } from 'lucide-react'
+import { ChevronRight, LogOut, QrCode, Settings, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Avatar } from '~/components/Avatar'
 import type { RiceUser } from '~/lib/models'
@@ -32,7 +32,7 @@ export function ProfilePage({ initialData = null, initialError = '' }: { initial
   const selectCommunity = (nodeId: string) => setCommunitySelection({ accountId: session.user.id, sessionToken: session.token, nodeId })
   return <div className="page profile-page">
     <section className="profile-identity"><Link to="/me/settings" className="profile-identity-edit" aria-label="设置"><Settings size={20} /></Link>
-      <Avatar name={profile.nickname || profile.handle} src={profile.avatar?.url} size="large" /><h1>{profile?.nickname || profile?.handle || '正在加载'}</h1><p>@{profile?.handle || '—'}</p>{profile?.bio && <p>{profile.bio}</p>}<div className="profile-public-action"><Button label="查看主页" variant="secondary" onClick={() => void navigate({ to: '/profile/$actor', params: { actor: profile.did || session.pds.did } })} /></div>
+      <Avatar name={profile.nickname || profile.handle} src={profile.avatar?.url} size="large" /><h1>{profile?.nickname || profile?.handle || '正在加载'}</h1><p>@{profile?.handle || '—'}</p>{profile?.bio && <p>{profile.bio}</p>}
     </section>
     {initialError && <p className="inline-error" role="alert">{initialError}{current && ' 目前显示上次加载的数据。'}</p>}
     <section className="grain-card">
@@ -68,6 +68,11 @@ export function ProfilePage({ initialData = null, initialError = '' }: { initial
         <div><b>{wallet?.earned ?? '—'}</b><span>累计获得</span></div>
       </div>
     </section>
+    {/* 12 §4.2 ⑨：菜单最上面两行——收款码、我的主页（勋章、收到的谢谢）。整行可点，原菜单另起一张卡。 */}
+    <div className="xj-card xj-menu-card">
+      <Link to="/me/grains/receive" className="xj-menu-row"><span className="xj-menu-row__icon"><QrCode strokeWidth={1.75} aria-hidden="true" /></span><span className="xj-menu-row__title">我的收款码</span><ChevronRight aria-hidden="true" /></Link>
+      <Link to="/profile/$actor" params={{ actor: profile.did || session.pds.did }} className="xj-menu-row"><span className="xj-menu-row__icon"><UserRound strokeWidth={1.75} aria-hidden="true" /></span><span><span className="xj-menu-row__title">我的主页</span><span className="xj-menu-row__sub">勋章、收到的谢谢</span></span><ChevronRight aria-hidden="true" /></Link>
+    </div>
     <nav className="profile-menu" aria-label="个人中心功能">{([
       ['/me/identity', '节点身份', '我在各节点的身份'],
       ['/me/tasks', '我的任务', '申请、交付、验收与历史记录'],
