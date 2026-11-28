@@ -45,6 +45,8 @@ import { Route as TasksTaskIdRouteImport } from './routes/tasks.$taskId'
 import { Route as TasksNewRouteImport } from './routes/tasks.new'
 import { Route as AllianceAnnouncementsIdRouteImport } from './routes/alliance.announcements.$id'
 import { Route as AllianceProposalsIdRouteImport } from './routes/alliance.proposals.$id'
+import { Route as EventsCoopIndexRouteImport } from './routes/events_.coop.index'
+import { Route as EventsCoopIdRouteImport } from './routes/events_.coop.$id'
 import { Route as MeGrainsReceiveRouteImport } from './routes/me.grains_.receive'
 import { Route as MeGrainsSendRouteImport } from './routes/me.grains_.send'
 import { Route as MeSettingsIndexRouteImport } from './routes/me.settings.index'
@@ -242,6 +244,16 @@ const AllianceProposalsIdRoute = AllianceProposalsIdRouteImport.update({
   path: '/proposals/$id',
   getParentRoute: () => AllianceRoute,
 } as any)
+const EventsCoopIndexRoute = EventsCoopIndexRouteImport.update({
+  id: '/events_/coop/',
+  path: '/events/coop/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsCoopIdRoute = EventsCoopIdRouteImport.update({
+  id: '/events_/coop/$id',
+  path: '/events/coop/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MeGrainsReceiveRoute = MeGrainsReceiveRouteImport.update({
   id: '/grains_/receive',
   path: '/grains/receive',
@@ -362,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
+  '/events/coop/$id': typeof EventsCoopIdRoute
   '/me/grains/receive': typeof MeGrainsReceiveRoute
   '/me/grains/send': typeof MeGrainsSendRouteWithChildren
   '/me/settings/account': typeof MeSettingsAccountRoute
@@ -372,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/nodes/$nodeId/tasks': typeof NodesNodeIdTasksRoute
   '/profile/$actor/followers': typeof ProfileActorFollowersRoute
   '/profile/$actor/following': typeof ProfileActorFollowingRoute
+  '/events/coop/': typeof EventsCoopIndexRoute
   '/me/settings/': typeof MeSettingsIndexRoute
   '/profile/$actor/': typeof ProfileActorIndexRoute
   '/me/grains/send/scan': typeof MeGrainsSendScanRoute
@@ -411,6 +425,7 @@ export interface FileRoutesByTo {
   '/tasks': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
+  '/events/coop/$id': typeof EventsCoopIdRoute
   '/me/grains/receive': typeof MeGrainsReceiveRoute
   '/me/grains/send': typeof MeGrainsSendRouteWithChildren
   '/me/settings/account': typeof MeSettingsAccountRoute
@@ -421,6 +436,7 @@ export interface FileRoutesByTo {
   '/nodes/$nodeId/tasks': typeof NodesNodeIdTasksRoute
   '/profile/$actor/followers': typeof ProfileActorFollowersRoute
   '/profile/$actor/following': typeof ProfileActorFollowingRoute
+  '/events/coop': typeof EventsCoopIndexRoute
   '/me/settings': typeof MeSettingsIndexRoute
   '/profile/$actor': typeof ProfileActorIndexRoute
   '/me/grains/send/scan': typeof MeGrainsSendScanRoute
@@ -466,6 +482,7 @@ export interface FileRoutesById {
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
+  '/events_/coop/$id': typeof EventsCoopIdRoute
   '/me/grains_/receive': typeof MeGrainsReceiveRoute
   '/me/grains_/send': typeof MeGrainsSendRouteWithChildren
   '/me/settings/account': typeof MeSettingsAccountRoute
@@ -476,6 +493,7 @@ export interface FileRoutesById {
   '/nodes_/$nodeId/tasks': typeof NodesNodeIdTasksRoute
   '/profile/$actor/followers': typeof ProfileActorFollowersRoute
   '/profile/$actor/following': typeof ProfileActorFollowingRoute
+  '/events_/coop/': typeof EventsCoopIndexRoute
   '/me/settings/': typeof MeSettingsIndexRoute
   '/profile/$actor/': typeof ProfileActorIndexRoute
   '/me/grains_/send/scan': typeof MeGrainsSendScanRoute
@@ -522,6 +540,7 @@ export interface FileRouteTypes {
     | '/tasks/'
     | '/alliance/announcements/$id'
     | '/alliance/proposals/$id'
+    | '/events/coop/$id'
     | '/me/grains/receive'
     | '/me/grains/send'
     | '/me/settings/account'
@@ -532,6 +551,7 @@ export interface FileRouteTypes {
     | '/nodes/$nodeId/tasks'
     | '/profile/$actor/followers'
     | '/profile/$actor/following'
+    | '/events/coop/'
     | '/me/settings/'
     | '/profile/$actor/'
     | '/me/grains/send/scan'
@@ -571,6 +591,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/alliance/announcements/$id'
     | '/alliance/proposals/$id'
+    | '/events/coop/$id'
     | '/me/grains/receive'
     | '/me/grains/send'
     | '/me/settings/account'
@@ -581,6 +602,7 @@ export interface FileRouteTypes {
     | '/nodes/$nodeId/tasks'
     | '/profile/$actor/followers'
     | '/profile/$actor/following'
+    | '/events/coop'
     | '/me/settings'
     | '/profile/$actor'
     | '/me/grains/send/scan'
@@ -625,6 +647,7 @@ export interface FileRouteTypes {
     | '/tasks/'
     | '/alliance/announcements/$id'
     | '/alliance/proposals/$id'
+    | '/events_/coop/$id'
     | '/me/grains_/receive'
     | '/me/grains_/send'
     | '/me/settings/account'
@@ -635,6 +658,7 @@ export interface FileRouteTypes {
     | '/nodes_/$nodeId/tasks'
     | '/profile/$actor/followers'
     | '/profile/$actor/following'
+    | '/events_/coop/'
     | '/me/settings/'
     | '/profile/$actor/'
     | '/me/grains_/send/scan'
@@ -663,10 +687,12 @@ export interface RootRouteChildren {
   NodesNodeIdRoute: typeof NodesNodeIdRoute
   ProfileActorRoute: typeof ProfileActorRouteWithChildren
   DailyIndexRoute: typeof DailyIndexRoute
+  EventsCoopIdRoute: typeof EventsCoopIdRoute
   NodesNodeIdEventsRoute: typeof NodesNodeIdEventsRoute
   NodesNodeIdFundRoute: typeof NodesNodeIdFundRoute
   NodesNodeIdGrainsRoute: typeof NodesNodeIdGrainsRoute
   NodesNodeIdTasksRoute: typeof NodesNodeIdTasksRoute
+  EventsCoopIndexRoute: typeof EventsCoopIndexRoute
   NodesNodeIdGrainsReceiveRoute: typeof NodesNodeIdGrainsReceiveRoute
   NodesNodeIdGrainsSendRoute: typeof NodesNodeIdGrainsSendRouteWithChildren
 }
@@ -925,6 +951,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AllianceProposalsIdRouteImport
       parentRoute: typeof AllianceRoute
     }
+    '/events_/coop/': {
+      id: '/events_/coop/'
+      path: '/events/coop'
+      fullPath: '/events/coop/'
+      preLoaderRoute: typeof EventsCoopIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events_/coop/$id': {
+      id: '/events_/coop/$id'
+      path: '/events/coop/$id'
+      fullPath: '/events/coop/$id'
+      preLoaderRoute: typeof EventsCoopIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/me/grains_/receive': {
       id: '/me/grains_/receive'
       path: '/grains/receive'
@@ -1181,10 +1221,12 @@ const rootRouteChildren: RootRouteChildren = {
   NodesNodeIdRoute: NodesNodeIdRoute,
   ProfileActorRoute: ProfileActorRouteWithChildren,
   DailyIndexRoute: DailyIndexRoute,
+  EventsCoopIdRoute: EventsCoopIdRoute,
   NodesNodeIdEventsRoute: NodesNodeIdEventsRoute,
   NodesNodeIdFundRoute: NodesNodeIdFundRoute,
   NodesNodeIdGrainsRoute: NodesNodeIdGrainsRoute,
   NodesNodeIdTasksRoute: NodesNodeIdTasksRoute,
+  EventsCoopIndexRoute: EventsCoopIndexRoute,
   NodesNodeIdGrainsReceiveRoute: NodesNodeIdGrainsReceiveRoute,
   NodesNodeIdGrainsSendRoute: NodesNodeIdGrainsSendRouteWithChildren,
 }
