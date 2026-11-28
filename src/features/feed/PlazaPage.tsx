@@ -198,9 +198,9 @@ function PlazaFeed({ initialFeed, banners, tag }: { initialFeed: PostFeed; banne
 
   return (
     <div className="page plaza-page">
-      <PlazaBanner banners={banners} />
-      <PlazaTags />
+      {tag ? null : <PlazaBanner banners={banners} />}
       {tag ? null : <TodayRuralCard />}
+      <PlazaTags />
       {error ? (
         <div className="inline-error" role="alert">
           <span>{error}</span>

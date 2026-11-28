@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "c-af6e3c25", "sample": false,
+      "group": "第二届乡建黑客松参赛者群",
+      "from": "Qijin", "to": "CFCZ-YD Trinlé Chödron",
+      "helper_handle": "qijin.web5.xjdao.xyz",
+      "action": "提醒住宿 1 号退房",
+      "evidence": [
+        "Qijin: 提醒一下：我们住宿提供的是1号退房，大家有30号走的提前说一声哦！",
+        "CFCZ-YD Trinlé Chödron: 哇～谢谢提醒… 机票买错了[捂脸]"
+      ],
+      "impact": null, "state": "pending", "sent": false
+    },
+    {
+      "id": "c-ffa8a6ef", "sample": false,
+      "group": "第二届乡建黑客松参赛者群",
+      "from": "Qijin", "to": "Angie",
+      "helper_handle": "qijin.web5.xjdao.xyz",
+      "action": "说明组队规则，一队只能交一个项目",
+      "evidence": [
+        "Angie: 这个比赛是几个人组队的呀？好像没看到写",
+        "Qijin: 一个人只能加入一个队伍，一个队伍只能提交一个项目",
+        "Angie: 好~"
+      ],
+      "impact": null, "state": "pending", "sent": false
+    },
+    {
+      "id": "c-da35ba3b", "sample": false,
+      "group": "第二届乡建黑客松参赛者群",
+      "from": "严晓辉，乡建dao", "to": "Freya",
+      "helper_handle": "yan.web5.xjdao.xyz",
+      "action": "说明可以到现场再组队",
+      "evidence": [
+        "Freya: 可以到现场再组队吗",
+        "严晓辉，乡建dao: 可以到了再组队"
+      ],
+      "impact": null, "state": "pending", "sent": false
+    },
+    {
+      "id": "c-6ee38cc5", "sample": false,
+      "group": "第二届乡建黑客松参赛者群",
+      "from": "鱼·丸", "to": "Swen",
+      "helper_handle": null,
+      "action": "分享昆明到大理 59 元站点巴士",
+      "evidence": [
+        "鱼·丸: 昆明到大理其实还有大巴，性价比很高~",
+        "鱼·丸: 在滴滴平台，搜滴滴巴士",
+        "Swen: 谢谢"
+      ],
+      "impact": "59 元，4 个半小时",
+      "state": "pending", "sent": false
+    },
+    {
+      "id": "c-04deeb49", "sample": false,
+      "group": "第二届乡建黑客松参赛者群",
+      "from": "南新 数智乡建屏南黑客松工作群", "to": "欣欣然然",
+      "helper_handle": "nanxin.web5.xjdao.xyz",
+      "action": "说明签到地点和领物料流程",
+      "evidence": [
+        "欣欣然然: 我们去哪里领房卡哇",
+        "南新 数智乡建屏南黑客松工作群: 活动签到地点是在玩场，大家直接定位玩场，领物料，房间号会在签到时候同步给大家"
+      ],
+      "impact": null, "state": "pending", "sent": false
+    },
+    {
+      "id": "c-a956189e", "sample": false,
+      "group": "第二届乡建黑客松参赛者群",
+      "from": "津宝小废物", "to": "云树",
+      "helper_handle": null,
+      "action": "介绍免费的生态主题放映",
+      "evidence": [
+        "津宝小废物: 今天晚上有一个免费的放映，是关于生态和土地的，是和我们这次社区申报的一些项目有关的。正好今天大家刚到嘛，有空可以过来看一看，聊一聊啥的",
+        "云树: 可以"
+      ],
+      "impact": null, "state": "pending", "sent": false
+    },
+    {
+      "id": "c-584f3cca", "sample": false,
+      "group": "第二届乡建黑客松参赛者群",
+      "from": "Wook", "to": "CFCZ-YD Trinlé Chödron",
+      "helper_handle": null,
+      "action": "推荐古城夜逛的几条街",
+      "evidence": [
+        "CFCZ-YD Trinlé Chödron: @Qijin 哈喽老师 ，这边晚上还有哪里推荐探索的呀[让我看看]",
+        "Wook: 广武路洪武路不错还有洋人街",
+        "CFCZ-YD Trinlé Chödron: 谢谢推荐[机智][机智][机智]"
+      ],
+      "impact": null, "state": "pending", "sent": false
+    },
+    {
+      "id": "c-a094903d", "sample": false,
+      "group": "第二届乡建黑客松参赛者群",
+      "from": "错误乱码", "to": "学农阿星",
+      "helper_handle": null,
+      "action": "请客吃夜宵菌子火锅",
+      "evidence": [
+        "错误乱码: 有人去吃夜宵吗？我请客",
+        "学农阿星: 我去",
+        "错误乱码: 来吃菌子，我请客"
+      ],
+      "impact": null, "state": "pending", "sent": false
+    },
+
+    {
+      "id": "sample-thanks-confirmed", "sample": true,
+      "group": "乡建互助群（示例）",
+      "from": "云丰耕乡", "to": "示例用户",
+      "helper_handle": "sample-yunfenggengxiang",
+      "action": "把交换摊位的稻米价目表发到群里",
+      "evidence": [
+        "示例用户: 请问今天摊位收稻米是按哪张价目表呀？我找不到了",
+        "云丰耕乡: 发你了，就是之前群里那张，花生油 650 一升，米 150 两斤",
+        "示例用户: 收到，谢谢！"
+      ],
+      "impact": null, "state": "confirmed", "sent": false
+    },
+    {
+      "id": "sample-thanks-no-account", "sample": true,
+      "group": "乡建互助群（示例）",
+      "from": "示例用户", "to": "屏南爱故乡合作社",
+      "helper_handle": null,
+      "action": "帮忙把两箱大米从门口搬到摊位",
+      "evidence": [
+        "屏南爱故乡合作社: 门口那两箱米有人搭把手吗，一个人搬不动",
+        "示例用户: 我在，马上过来",
+        "屏南爱故乡合作社: 太感谢了，放到 B2 就行"
+      ],
+      "impact": null, "state": "confirmed", "sent": false
+    },
+    {
+      "id": "sample-thanks-pending", "sample": true,
+      "group": "乡建互助群（示例）",
+      "from": "国仁乡建", "to": "示例用户",
+      "helper_handle": "sample-guorenxiangjian",
+      "action": "借了一根充电线",
+      "evidence": [
+        "示例用户: 有人带 Type-C 的线吗，手机快没电了",
+        "国仁乡建: 我有，在书吧茶席这边，过来拿"
+      ],
+      "impact": null, "state": "pending", "sent": false
+    },
+    {
+      "id": "sample-thanks-impact", "sample": true,
+      "group": "乡建互助群（示例）",
+      "from": "示例用户", "to": "晋土耕耘",
+      "helper_handle": "sample-shiyonghu",
+      "action": "把线上训练营的报名链接转发给三位来不及到现场的伙伴",
+      "evidence": [
+        "晋土耕耘: 这周来不了现场，训练营还能报吗",
+        "示例用户: 可以，我把链接发你了，顺便帮三位没到的朋友也报上了"
+      ],
+      "impact": "3 人报上名，每人省 200 稻米",
+      "state": "confirmed", "sent": false
+    }
+  ]
+}

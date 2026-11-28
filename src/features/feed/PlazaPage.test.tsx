@@ -213,32 +213,3 @@ it('stops auto-loading after two pages that are filtered out and offers the #谢
   expect(page.hint()).toBe(true)
   expect(page.autoLoadMore()).toBe(false)
 })
-
-it('renders no today card when neither the daily nor the thanks list has anything today', async () => {
-  const { default: TodayRuralCard } = await vi.importActual<typeof import('./TodayRuralCard')>('./TodayRuralCard')
-  const load = async () => null
-  mock.parent = false; mock.index = 0
-  // 加载中是一块 76 高的骨架，取不到数据就整张不渲染
-  expect(TodayRuralCard({ load })).not.toBeNull()
-  mock.effects.splice(0).forEach((effect) => effect())
-  await Promise.resolve(); await Promise.resolve()
-  mock.index = 0
-  expect(TodayRuralCard({ load })).toBeNull()
-})
-
-it('keeps the card on a day with thanks but no daily, and counts only today', async () => {
-  const { summarizeToday, dailyTitle } = await vi.importActual<typeof import('./TodayRuralCard')>('./TodayRuralCard')
-  const since = Date.parse('2026-11-28T00:00:00Z')
-  const thanks = {
-    hitsTotal: 8,
-    posts: [
-      { uri: 'at://a/1', record: { text: '#谢谢 老李', createdAt: '2026-11-28T02:00:00Z' }, author: { handle: 'li.example' } },
-      { uri: 'at://a/2', record: { text: '#谢谢 昨天', createdAt: '2026-11-27T02:00:00Z' }, author: { handle: 'old.example' } },
-    ],
-  }
-  // 没有日报但有感谢：整卡保留，上排走「今天还没发」
-  expect(summarizeToday({ posts: [] }, thanks, since)).toEqual({ daily: null, thanksToday: 8, thanksAvatars: [{ name: 'li' }] })
-  // 两样都没有：整卡不渲染
-  expect(summarizeToday({ posts: [] }, { posts: [] }, since)).toBeNull()
-  expect(dailyTitle('一'.repeat(30))).toBe(`${'一'.repeat(24)}…`)
-})

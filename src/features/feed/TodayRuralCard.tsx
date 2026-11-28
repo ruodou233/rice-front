@@ -1,158 +1,102 @@
 import { Link } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
-import { ChevronRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ChevronRight, HandHelping, HeartHandshake, Newspaper, Wheat } from 'lucide-react'
 
-import { BACKEND_BASE, requestJson, searchParams } from '~/lib/http'
-import { appviewImageUrl } from '~/lib/pds'
-import { object, text } from '~/lib/validation'
+import { loadDaily, loadDailyDates, loadHelp, type Daily } from '~/features/content/api'
+import { latestDailyDate, stampLabel, todayLabel } from '~/features/daily/format'
+import { useThanksCount } from '~/features/thanks/store'
 
-/** 卡片上的三样东西：当天最新一条日报、今天的感谢数、今天的感谢人头像（最多 3 个）。 */
-export type TodaySummary = {
-  daily: { uri: string; title: string } | null
-  thanksToday: number
-  thanksAvatars: { url?: string; name: string }[]
+// 12 §4.2 ①、B §1：首页「今日乡建」一大三小。日报通栏（左日期印、右头条）+ 三小格（谢谢卡 / 求助 / 能换什么）。
+// 数据是打包进来的 JSON：日报、求助同步读；谢谢卡数走 store（JSON + 本机新建 − 本机删除）；「能换什么」的数在批 3。
+// 批 3 接入时：从兑换页同一个服务端函数取 countExchangeItems() 传进来或在这里调用，拿不到时仍显示「去看看」。
+
+const EXCHANGE_COUNT: number | null = null
+
+export type TodayCell = { key: 'thanks' | 'help' | 'exchange'; label: string; unit: string; count: number | null; zero: string }
+export type TodayDaily = { date: string; stamp: { day: string; label: string }; meta: string; headline: string | null }
+
+/** 最新一期（B §1.4）：日期最大且不是空日报；全是空的取日期最大的一份。 */
+export function latestTodayDaily(dates: string[] = loadDailyDates()): Daily | null {
+  const days = dates.flatMap((date) => { const day = loadDaily(date); return day ? [day] : [] })
+  const latest = latestDailyDate(days)
+  return latest ? loadDaily(latest) : null
 }
 
-const DAILY_TAG = '乡建日报'
-const THANKS_TAG = '谢谢'
-const MAX_AVATARS = 3
-const THANKS_SAMPLE = 20
-const TITLE_MAX_CHARS = 24
-
-type TaggedPost = {
-  uri?: string
-  record?: { text?: string; createdAt?: string }
-  author?: { displayName?: string; handle?: string; avatar?: string }
-}
-type TaggedPage = { posts?: TaggedPost[]; hitsTotal?: number }
-
-/** 日报标题取正文第一行，最多 24 个汉字，超出加「…」。 */
-export function dailyTitle(value: string) {
-  const line = value.split('\n').map((item) => item.trim()).find(Boolean) ?? ''
-  const chars = Array.from(line)
-  return chars.length > TITLE_MAX_CHARS ? `${chars.slice(0, TITLE_MAX_CHARS).join('')}…` : line
-}
-
-/** 今天这一页里真正的帖子；没有 uri / 正文、或 createdAt 早于今日 00:00 的都不算。 */
-function todayPosts(page: TaggedPage, sinceMs: number) {
-  return (page.posts ?? []).flatMap((post) => {
-    const uri = post.uri
-    const body = post.record?.text
-    if (typeof uri !== 'string' || typeof body !== 'string') return []
-    const created = Date.parse(post.record?.createdAt ?? '')
-    if (!Number.isFinite(created) || created < sinceMs) return []
-    return [{ uri, text: body, author: post.author }]
-  })
-}
-
-/** 两个请求都空 → null，整张卡不渲染（03b §4 的「空」状态）。 */
-export function summarizeToday(daily: TaggedPage, thanks: TaggedPage, sinceMs: number): TodaySummary | null {
-  const dailyPosts = todayPosts(daily, sinceMs)
-  const thanksPosts = todayPosts(thanks, sinceMs)
-  // since 已经由接口过滤，hitsTotal 是今天 #谢谢 的总数；接口没给时才退回本页条数。
-  const hits = thanks.hitsTotal
-  const thanksToday = typeof hits === 'number' && Number.isFinite(hits) && hits >= thanksPosts.length ? hits : thanksPosts.length
-  const first = dailyPosts[0]
-  const summary: TodaySummary = {
-    daily: first ? { uri: first.uri, title: dailyTitle(first.text) } : null,
-    thanksToday,
-    thanksAvatars: thanksPosts.slice(0, MAX_AVATARS).map((post) => ({
-      ...(post.author?.avatar ? { url: post.author.avatar } : {}),
-      name: post.author?.displayName || post.author?.handle?.split('.')[0] || '伙伴',
-    })),
+/** 日报格的三行文字：日期印、第二行计数、头条。 */
+export function dailySummary(day: Daily): TodayDaily {
+  const dayNumber = Number(day.date.slice(8, 10))
+  const meta = day.empty
+    ? '这天没有新动态'
+    : day.stats
+      ? `${day.stats.active_nodes > 0 ? `${day.stats.active_nodes} 个节点有动态` : '群里有动态'} · ${day.stats.total} 条`
+      : `${day.counts.segments} 个节点有动态 · ${day.counts.items} 条`
+  return {
+    date: day.date,
+    stamp: { day: String(dayNumber), label: stampLabel(day.date) },
+    meta,
+    headline: day.empty ? null : (day.headline ?? null),
   }
-  return summary.daily || summary.thanksToday > 0 ? summary : null
 }
 
-function fetchTagPage(tag: string, limit: number, since: string) {
-  return requestJson<TaggedPage>(`${BACKEND_BASE}/bsky/xrpc/aerox.feed.listPosts?${searchParams({ tag, limit, since })}`)
+/** 三小格的数：有数就显示「数字 + 单位」；0 显示各自的空话（谢谢卡「还没有」、求助「都帮完了」）；拿不到显示「去看看」。 */
+export function todayCells(thanksCount: number | null, helpCount: number | null, exchangeCount: number | null = EXCHANGE_COUNT): TodayCell[] {
+  return [
+    { key: 'thanks', label: '谢谢卡', unit: '张', count: thanksCount, zero: '还没有' },
+    { key: 'help', label: '求助', unit: '条', count: helpCount, zero: '都帮完了' },
+    { key: 'exchange', label: '能换什么', unit: '样', count: exchangeCount, zero: '去看看' },
+  ]
 }
 
-/**
- * 浏览器只拿同源的 /bsky/img，其余 AppView 请求走服务端函数（见 README「构建与部署」）；
- * 所以这里不是浏览器直接打 xjdao.xyz，而是由服务端代取这两个公开接口。
- */
-const getTodayPlaza = createServerFn({ method: 'GET' })
-  .validator(object({ since: text(64, 1) }))
-  .handler(async ({ data }) => {
-    const sinceMs = Date.parse(data.since)
-    const [daily, thanks] = await Promise.all([
-      fetchTagPage(DAILY_TAG, 1, data.since),
-      fetchTagPage(THANKS_TAG, THANKS_SAMPLE, data.since),
-    ])
-    const summary = summarizeToday(daily, thanks, Number.isFinite(sinceMs) ? sinceMs : 0)
-    if (!summary) return null
-    return {
-      ...summary,
-      thanksAvatars: summary.thanksAvatars.map((avatar) => (
-        avatar.url ? { ...avatar, url: appviewImageUrl(avatar.url) } : avatar
-      )),
-    }
-  })
-
-const loadTodaySummary = (since: string) => getTodayPlaza({ data: { since } })
-
-type CardState = { status: 'loading' | 'ready' | 'error'; summary: TodaySummary | null }
-
-/** 浏览器本地时区的今天 00:00。 */
-function startOfToday() {
-  const now = new Date()
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate())
+function CellText({ cell }: { cell: TodayCell }) {
+  if (cell.count === null) return <span className="xj-today-fallback">去看看</span>
+  if (cell.count === 0) return <span className="xj-today-fallback is-zero">{cell.zero}</span>
+  return <span className="xj-today-num">{cell.count}<span className="xj-today-unit">{cell.unit}</span></span>
 }
 
-const dateLabel = (date: Date) => `${date.getMonth() + 1}月${date.getDate()}日`
+const CELL_ICONS = { thanks: HeartHandshake, help: HandHelping, exchange: Wheat } as const
 
-export default function TodayRuralCard({ load = loadTodaySummary }: { load?: (since: string) => Promise<TodaySummary | null> } = {}) {
-  const [state, setState] = useState<CardState>({ status: 'loading', summary: null })
+export default function TodayRuralCard() {
+  const thanksCount = useThanksCount()
+  const day = latestTodayDaily()
+  const helpCount = loadHelp().length
+  const cells = todayCells(thanksCount, helpCount)
+  const summary = day ? dailySummary(day) : null
 
-  useEffect(() => {
-    // 「今天」按浏览器本地时区算；跨日不自动刷新，用户刷新页面才更新（03b §5）。
-    let active = true
-    load(startOfToday().toISOString())
-      .then((summary) => { if (active) setState({ status: 'ready', summary }) })
-      .catch((reason: unknown) => {
-        if (!active) return
-        // 出错不弹提示：首页不该出现错误块（03b §4），只留一条控制台记录。
-        console.warn('今日乡建卡片加载失败', reason)
-        setState({ status: 'error', summary: null })
-      })
-    return () => { active = false }
-  }, [])
-
-  if (state.status === 'loading') return <div className="content-card today-rural-card is-loading" aria-hidden="true" />
-
-  const summary = state.summary
-  if (!summary) return null
-  const extraAvatars = summary.thanksToday - summary.thanksAvatars.length
-  const dailyLabel = summary.daily ? dateLabel(startOfToday()) : '今天还没发'
-
-  return (
-    <Link
-      className="content-card today-rural-card"
-      to="/"
-      search={{ tag: DAILY_TAG }}
-      title={summary.daily ? `乡建日报：${summary.daily.title}` : '乡建日报今天还没发'}
-    >
-      <span className="today-rural-line today-rural-line--daily">
-        <span aria-hidden="true">📮</span>
-        <span className="today-rural-text">乡建日报 · {dailyLabel}</span>
-        <ChevronRight className="today-rural-chevron" aria-hidden="true" />
-      </span>
-      <span className="today-rural-line">
-        <span aria-hidden="true">🙏</span>
-        <span className="today-rural-text">今天 {summary.thanksToday} 次感谢</span>
-        {summary.thanksAvatars.length ? (
-          <span className="today-rural-avatars">
-            {summary.thanksAvatars.map((avatar, index) => (
-              <span className="today-rural-avatar" key={`${avatar.name}-${index}`}>
-                {avatar.url ? <img src={avatar.url} alt="" loading="lazy" /> : avatar.name.slice(0, 1)}
-              </span>
-            ))}
-            {extraAvatars > 0 ? <span className="today-rural-avatar today-rural-avatar--more">+{extraAvatars}</span> : null}
+  return <section className="xj-today xj-rise-in" aria-labelledby="today-title">
+    <div className="xj-today-head">
+      <h2 className="xj-today-title" id="today-title">今日乡建</h2>
+      <span className="xj-today-date">{todayLabel()}</span>
+    </div>
+    <div className="xj-today-grid">
+      {summary ? (
+        <Link className="xj-today-cell xj-today-daily" to="/daily/$date" params={{ date: summary.date }}
+          aria-label={`乡建日报，${summary.stamp.label.split(' ')[0]}${summary.stamp.day}日，${summary.meta}${summary.headline ? `，${summary.headline}` : ''}`}>
+          <span className="xj-today-stamp" aria-hidden="true"><b>{summary.stamp.day}</b><small>{summary.stamp.label}</small></span>
+          <span className="xj-today-daily-body">
+            <span className="xj-today-name"><Newspaper strokeWidth={1.75} aria-hidden="true" />乡建日报</span>
+            <span className="xj-today-daily-meta">{summary.meta}</span>
+            {summary.headline ? <span className="xj-today-headline">{summary.headline}</span> : null}
           </span>
-        ) : null}
-      </span>
-    </Link>
-  )
+          <ChevronRight className="xj-today-chevron" strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      ) : (
+        // 一份日报都没有：日报格仍在，写「去看看」，保证四格位置固定
+        <span className="xj-today-cell xj-today-daily" aria-disabled="true">
+          <span className="xj-today-stamp" aria-hidden="true"><b>—</b><small>日报</small></span>
+          <span className="xj-today-daily-body">
+            <span className="xj-today-name"><Newspaper strokeWidth={1.75} aria-hidden="true" />乡建日报</span>
+            <span className="xj-today-daily-meta xj-today-fallback">去看看</span>
+          </span>
+        </span>
+      )}
+      {cells.map((cell) => {
+        const Icon = CELL_ICONS[cell.key]
+        const ariaLabel = cell.count === null || cell.count === 0 ? `${cell.label}，${cell.count === null ? '去看看' : cell.zero}` : `${cell.label} ${cell.count} ${cell.unit}`
+        const className = `xj-today-cell${cell.key === 'exchange' ? ' xj-today-cell--grain' : ''}`
+        const body = <><Icon strokeWidth={1.75} aria-hidden="true" /><span className="xj-today-name">{cell.label}</span><CellText cell={cell} /></>
+        if (cell.key === 'thanks') return <Link key={cell.key} className={className} to="/thanks" aria-label={ariaLabel}>{body}</Link>
+        // 批 3 建好 /tasks?tab=help（search 参数）后换成 <Link>；/alliance/exchange 路由批 3 才有，先 <a>
+        return <a key={cell.key} className={className} href={cell.key === 'help' ? '/tasks?tab=help' : '/alliance/exchange'} aria-label={ariaLabel}>{body}</a>
+      })}
+    </div>
+  </section>
 }

@@ -120,7 +120,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main key={session?.user.id ?? 'guest'} className={pathname === '/compose' ? 'page-frame compose-frame' : 'page-frame'}>{recoveryError && <p className="inline-error" role="alert">{recoveryError}</p>}{isReady ? children : <LoadingState label="正在恢复登录状态" className="page initial-loading loading-line" />}<SiteFooter /></main>
+      {/* key 带上 pathname：换页面时内容重新挂载，整页播一次 xj-rise-in（12-A §8.2）；带用户 id 是为了登录态变化时也重挂 */}
+      <main key={`${session?.user.id ?? 'guest'}:${pathname}`} className={pathname === '/compose' ? 'page-frame compose-frame xj-rise-in' : 'page-frame xj-rise-in'}>{recoveryError && <p className="inline-error" role="alert">{recoveryError}</p>}{isReady ? children : <LoadingState label="正在恢复登录状态" className="page initial-loading loading-line" />}<SiteFooter /></main>
       {navigating && <LoadingProgress label="正在加载页面…" />}
 
       <nav className="bottom-nav" aria-label="主要导航">

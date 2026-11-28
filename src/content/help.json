@@ -1,0 +1,82 @@
+{
+  "items": [
+    {
+      "id": "h-1739902105520240014", "sample": false,
+      "group": "第二届乡建黑客松参赛者群",
+      "speaker": "Hui", "handle": "",
+      "at": "2026-11-27T17:59:20+08:00",
+      "ask": "想问一下 https://rice.xjdao.net/ 是咋们的网页吗？好像有点问题，点击 github 好像跳转到另一个项目去了",
+      "evidence": [
+        "Hui: 想问一下 https://rice.xjdao.net/ 是咋们的网页吗？好像有点问题，点击 github 好像跳转到另一个项目去了"
+      ],
+      "draft": {
+        "title": "排查 rice.xjdao.net 的链接跳转",
+        "description": "Hui 在参赛者群反馈：rice.xjdao.net 点 github 会跳到别的项目，怀疑这不是我们的站。",
+        "requirement": "打开 https://rice.xjdao.net/ 复现一次，说清点了哪个链接、跳到了哪里，回群里给 Hui 一个结论。",
+        "capacity": 1, "rewardAmount": 50,
+        "deadline": "2026-11-30T12:00:00+08:00",
+        "contact": "微信群里 @Hui"
+      },
+      "state": "open"
+    },
+    {
+      "id": "h-9000175887083044978", "sample": false,
+      "group": "乡建黑客松参赛者群",
+      "speaker": "水木星河", "handle": "water666.web5.xjdao.xyz",
+      "at": "2026-11-17T21:15:07+08:00",
+      "ask": "想请教一下  稻米机制未来有没有和有机农场及其农产品接轨的计划 [嘿哈][嘿哈]",
+      "evidence": [
+        "水木星河: 想请教一下  稻米机制未来有没有和有机农场及其农产品接轨的计划 [嘿哈][嘿哈]",
+        "枫丝语: 应该是可以谈的doge"
+      ],
+      "draft": {
+        "title": "想请教一下稻米机制未来有没有和有机农",
+        "description": "乡建黑客松参赛者群里，水木星河说：想请教一下  稻米机制未来有没有和有机农场及其农产品接轨的计划 [嘿哈][嘿哈]",
+        "requirement": "能联系上水木星河，把这件事对接完即可。",
+        "capacity": 1, "rewardAmount": 50,
+        "deadline": "2026-11-30T12:00:00+08:00",
+        "contact": "微信群里 @水木星河"
+      },
+      "state": "open"
+    },
+    {
+      "id": "sample-help-1", "sample": true,
+      "group": "乡建互助群（示例）",
+      "speaker": "示例用户", "handle": "sample-shiyonghu",
+      "at": "2026-11-26T20:12:40+08:00",
+      "ask": "有人会修打印机吗？签到表打不出来，明天早上要用",
+      "evidence": [
+        "示例用户: 有人会修打印机吗？签到表打不出来，明天早上要用",
+        "示例用户: 纸卡在里面了，我不敢硬拽"
+      ],
+      "draft": {
+        "title": "修好玩场的打印机，打出签到表",
+        "description": "示例用户在群里说玩场的打印机卡纸，签到表打不出来，明早签到要用。",
+        "requirement": "今晚或明早 9 点前把卡纸取出来、打出 100 份签到表，拍一张照片回群里。",
+        "capacity": 1, "rewardAmount": 30,
+        "deadline": "2026-11-28T09:00:00+08:00",
+        "contact": "微信群里 @示例用户"
+      },
+      "state": "open"
+    },
+    {
+      "id": "sample-help-2", "sample": true,
+      "group": "乡建互助群（示例）",
+      "speaker": "云丰耕乡", "handle": "sample-yunfenggengxiang",
+      "at": "2026-11-27T09:40:05+08:00",
+      "ask": "下午的冬集还缺两个帮忙看摊的，两点到五点，谁有空",
+      "evidence": [
+        "云丰耕乡: 下午的冬集还缺两个帮忙看摊的，两点到五点，谁有空"
+      ],
+      "draft": {
+        "title": "冬集看摊两小时",
+        "description": "云丰耕乡在群里找两个人，下午 14:00–17:00 在大理才村冬集帮忙看摊。",
+        "requirement": "两点前到市集 A1 摊位，看摊三小时，收摊时和摊主交接稻米收款记录。",
+        "capacity": 2, "rewardAmount": 100,
+        "deadline": "2026-11-27T14:00:00+08:00",
+        "contact": "微信群里 @云丰耕乡"
+      },
+      "state": "open"
+    }
+  ]
+}
