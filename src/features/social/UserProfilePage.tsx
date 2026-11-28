@@ -12,7 +12,8 @@ import type { SocialProfile } from '~/lib/models'
 import { useStoredSession } from '../session/session'
 import { getSocialProfile, toggleFollow } from './api'
 import { PublicProfileContent } from './PublicProfileContent'
-import { PersonalGrainActions } from '../grains/PersonalGrainActions'
+import { PersonalGrainActions, grainReceiveLink, PrintSheet } from '../grains/PersonalGrainActions'
+import { ProfileQrCard } from '../grains/ProfileQrCard'
 import { getWallet } from '../grains/api'
 import { getUserBadges, thanksFromWallet } from '../profile/api'
 import { BadgeWall, type Badge } from '../profile/BadgeWall'
@@ -59,6 +60,10 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
   }, [initialSend, profile, navigate])
 
   const ownProfile = Boolean(profile && session?.pds.did === profile.did)
+  // 自己的主页才有收款码；打印用的四张小卡和屏幕上的卡片共用同一个链接。
+  const qrLink = profile && ownProfile
+    ? grainReceiveLink(typeof window === 'undefined' ? '' : window.location.origin, profile.did)
+    : ''
 
   // 勋章是全公开的，别人的主页也照常拉（06 §6）。
   const badgeOwner = profile?.handle || profile?.did || ''
@@ -158,6 +163,12 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
             {followError ? <div className="social-follow-error" role="alert">{followError}</div> : null}
             <PersonalGrainActions key={profile.did} to={profile.did} />
           </section>
+
+          {/* 11 §4.A：资料区下方、勋章墙上方。PrintSheet 与卡片同级，打印时只有它能显示。 */}
+          {ownProfile && qrLink ? <>
+            <ProfileQrCard profile={profile} />
+            <PrintSheet link={qrLink} nickname={authorDisplayName(profile)} handle={profile.handle} avatarSrc={profile.avatar ?? null} />
+          </> : null}
 
           <BadgeWall
             badges={badges ?? []}

@@ -211,7 +211,22 @@ input:-webkit-autofill:focus {
 .grain-card-links :is(button, a) { min-height: 44px; }
 .grain-history-actions { margin: 0 0 14px; }
 .grain-history-actions :is(button, a) { min-height: 44px; }
+/* 主页收款码卡（11 §4.A）：稻米卡底 #F0F2DF，二维码 140，二维码与文字两列，窄屏改上下排。 */
+.profile-qr-card { display: grid; gap: 14px; background: #f0f2df; }
+.profile-qr-title { margin: 0; color: var(--xj-text); font-size: var(--xj-font-lead); font-weight: 720; line-height: 1.3; }
+.profile-qr-body { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 16px; }
+.profile-qr-code { width: 160px; height: 160px; padding: 10px; border-radius: 10px; display: grid; place-items: center; background: #fff; }
+.profile-qr-code svg { display: block; width: 140px; height: 140px; }
+.profile-qr-copy { min-width: 0; display: grid; gap: 4px; align-content: center; }
+.profile-qr-copy strong { color: var(--xj-text); font-size: var(--xj-font-body); font-weight: 720; line-height: 1.3; }
+.profile-qr-handle { color: var(--xj-muted); font-size: var(--xj-font-small); overflow-wrap: anywhere; }
+.profile-qr-tip { margin: 0; color: var(--xj-text-soft); font-size: var(--xj-font-small); line-height: 1.65; }
+.profile-qr-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--xj-form-inline-gap); }
+.profile-qr-actions :is(button, a) { width: 100%; height: 60px; min-height: 60px; justify-content: center; }
+.profile-qr-copy-link { height: 44px; min-height: 44px; padding: 0; justify-content: flex-start; font-size: var(--xj-font-small); }
 @media (max-width: 419px) {
+  .profile-qr-body { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .profile-qr-actions { grid-template-columns: minmax(0, 1fr); }
   .grain-receive-actions { grid-template-columns: minmax(0, 1fr); }
 }
 .post-tag-link { color: var(--xj-accent); font-weight: 650; }
@@ -859,6 +874,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
   .topbar, .bottom-nav, .site-info, .loading-progress { display: none !important; }
   .page-frame { max-width: none; padding: 0; }
   .grain-receive-page { display: none !important; }
+  /* 主页打印（11 §4.A）：主页只留 PrintSheet 那四张小卡，其余区块全部隐藏。 */
+  .social-profile-page > *:not(.print-sheet) { display: none !important; }
   .print-sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
   .print-card {
     width: 6cm;

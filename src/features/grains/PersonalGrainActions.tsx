@@ -100,7 +100,7 @@ export function ReceiveGrainPage() {
 }
 
 /** A4 一页四张 6cm × 9cm 收款卡，只在打印时显示（样式在 app.css 的 @media print 里）。 */
-function PrintSheet({ link, nickname, handle, avatarSrc }: { link: string; nickname: string; handle: string; avatarSrc?: string | null }) {
+export function PrintSheet({ link, nickname, handle, avatarSrc }: { link: string; nickname: string; handle: string; avatarSrc?: string | null }) {
   return <div className="print-sheet" aria-hidden="true">
     {[0, 1, 2, 3].map((index) => <article className="print-card" key={index}>
       <strong className="print-card-title">扫码送我稻米</strong>
