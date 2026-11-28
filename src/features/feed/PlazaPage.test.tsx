@@ -45,7 +45,7 @@ vi.mock('react', async (original) => ({
   },
 }))
 
-import { PlazaPage } from './PlazaPage'
+import { homeArchivedTags, PlazaPage, THANKS_FOLD_THRESHOLD } from './PlazaPage'
 
 function feed(id: string, tagged = true, cursor: string | null = '2'): PostFeed {
   return { posts: [{
@@ -55,12 +55,12 @@ function feed(id: string, tagged = true, cursor: string | null = '2'): PostFeed 
     indexedAt: '2026-10-13T00:00:00Z', likeCount: 0, repostCount: 0, replyCount: 0,
   } as PostView], cursor }
 }
-function postsOf(texts: string[], cursor: string | null = null): PostFeed {
+function postsOf(texts: string[], cursor: string | null = null, createdAt = new Date().toISOString()): PostFeed {
   return { posts: texts.map((text, index) => ({
     uri: `at://did:alice/app.bsky.feed.post/t${index}`, cid: `t${index}`,
     author: { did: 'did:alice', handle: 'alice.example' },
-    record: { text, createdAt: '2026-11-28T01:00:00Z', xjdaoCategory: 'post' },
-    indexedAt: '2026-11-28T01:00:00Z', likeCount: 0, repostCount: 0, replyCount: 0,
+    record: { text, createdAt, xjdaoCategory: 'post' },
+    indexedAt: createdAt, likeCount: 0, repostCount: 0, replyCount: 0,
   } as PostView)), cursor }
 }
 function elements(node: ReactNode): Array<ReactElement<Record<string, unknown>>> {
@@ -155,12 +155,41 @@ it('continues to reuse the full-home cache for the ordinary plaza, including pos
   expect(mock.getPosts).not.toHaveBeenCalled(); expect(mock.writeCache).not.toHaveBeenCalled()
 })
 
-it('keeps #谢谢 and #乡建日报 posts out of the home feed and shows the today card there', async () => {
-  mock.readCache.mockReturnValue(postsOf(['普通帖子', '#谢谢 谢谢老李', '#乡建日报 11月28日工作安排']))
+it('keeps today’s #谢谢 posts in the home feed while there are fewer than five, and always hides #乡建日报', async () => {
+  mock.readCache.mockReturnValue(postsOf([
+    '普通帖子',
+    '#谢谢 谢谢老李', '#谢谢 谢谢老王', '#谢谢 谢谢小李', '#谢谢 谢谢老张',
+    '#乡建日报 11月28日工作安排',
+  ]))
+  const page = visit({ initialFeed: postsOf([]), banners: [] })
+  page.render(); await page.settle()
+  expect(page.posts().map((post) => post.record.text)).toEqual([
+    '普通帖子',
+    '#谢谢 谢谢老李', '#谢谢 谢谢老王', '#谢谢 谢谢小李', '#谢谢 谢谢老张',
+  ])
+  expect(page.hasTodayCard()).toBe(true)
+})
+
+it('folds today’s #谢谢 posts away once five of them are pulled in', async () => {
+  mock.readCache.mockReturnValue(postsOf([
+    '普通帖子',
+    '#谢谢 谢谢老李', '#谢谢 谢谢老王', '#谢谢 谢谢小李', '#谢谢 谢谢老张', '#谢谢 谢谢小赵',
+    '#乡建日报 11月28日工作安排',
+  ]))
   const page = visit({ initialFeed: postsOf([]), banners: [] })
   page.render(); await page.settle()
   expect(page.posts().map((post) => post.record.text)).toEqual(['普通帖子'])
-  expect(page.hasTodayCard()).toBe(true)
+})
+
+it('counts only today’s #谢谢 posts towards the fold threshold', async () => {
+  expect(THANKS_FOLD_THRESHOLD).toBe(5)
+  const today = new Date(); today.setHours(1, 0, 0, 0)
+  const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1)
+  const todayPosts = postsOf(Array.from({ length: THANKS_FOLD_THRESHOLD - 1 }, (_, index) => `#谢谢 今天${index}`), null, today.toISOString()).posts
+  const oldPosts = postsOf(['#谢谢 昨天一', '#谢谢 昨天二'], null, yesterday.toISOString()).posts
+  expect(homeArchivedTags([...todayPosts, ...oldPosts])).toEqual(['乡建日报'])
+  const fifth = postsOf(['#谢谢 第五个'], null, today.toISOString()).posts
+  expect(homeArchivedTags([...todayPosts, ...oldPosts, ...fifth])).toEqual(['谢谢', '乡建日报'])
 })
 
 it('shows the hidden tags again under their own tag and leaves the today card off that page', async () => {
@@ -173,7 +202,7 @@ it('shows the hidden tags again under their own tag and leaves the today card of
 })
 
 it('stops auto-loading after two pages that are filtered out and offers the #谢谢 list instead', async () => {
-  mock.readCache.mockReturnValue(postsOf(['#谢谢 谢谢老李'], 'c1'))
+  mock.readCache.mockReturnValue(postsOf(['#谢谢 谢谢老李', '#谢谢 谢谢老王', '#谢谢 谢谢小李', '#谢谢 谢谢老张', '#谢谢 谢谢小赵'], 'c1'))
   const page = visit({ initialFeed: postsOf([]), banners: [] })
   page.render(); await page.settle()
   expect(page.posts()).toEqual([])
