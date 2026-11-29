@@ -1,0 +1,1426 @@
+/* 禾安四季 V1 · 硬性验收基线（Hard Baseline）
+   设计语言：系统无衬线 / 暖米白 / 单一主色只服务主动作 / 时序焦点
+   验收门槛：热区≥44px · 价格≥库存两级 · 正文≥14px 辅助≥12px · 行高1.5
+             对比度≥4.5:1 · 主色唯一 · 圆角三级刻度 · 三态按钮 · 骨架屏 */
+:root{
+  /* —— 语义色变量（所有组件只消费这些变量，不写魔法值）—— */
+  --color-action-primary:#1F5C3D;      /* 唯一主色：仅用于每页唯一主动作 */
+  --color-text-primary:#1F1F1F;        /* 正文暖黑 */
+  --color-text-auxiliary:#6B6B63;      /* 辅助文字（已达 4.5:1） */
+  --color-surface:#FFFFFF;             /* 卡片表面 */
+  --color-bg:#FAF8F4;                  /* 暖米白背景 */
+  --color-border:#E5E0D6;              /* 极细分隔线 */
+  --color-warning:#9E3A22;             /* 紧迫/截单/售罄 辅助语义色① */
+  --color-secondary:#B99A63;           /* 中性强调 辅助语义色②（仅调试/装饰） */
+
+  /* 兼容别名（views.js 内联样式曾在用，指向新语义） */
+  --brand:var(--color-action-primary); --brand-d:#17452F;
+  --accent:var(--color-warning); --gold:var(--color-secondary);
+  --cream:#F3F0E9; --ink:var(--color-text-primary); --sub:var(--color-text-auxiliary);
+  --line:var(--color-border); --bg:var(--color-bg); --card:var(--color-surface);
+  --danger:var(--color-warning);
+
+  /* —— 字体：系统无衬线栈，不做装饰性字体 —— */
+  --serif:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+
+  /* —— 字阶：五级收束；行高统一 1.5 —— */
+  --fs-display:24px; --fs-title:18px; --fs-body:14px; --fs-caption:12px; --fs-micro:10px;
+  --lh:1.5;
+
+  /* —— 圆角三级刻度：卡片16 / 按钮12 / 标签6 —— */
+  --r-card:16px; --r-btn:12px; --r-tag:6px;
+  --radius:var(--r-card); --radius-s:var(--r-tag); --maxw:480px;
+
+  /* —— 间距：8px 基数（8 的倍数）—— */
+  --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-5:40px; --sp-6:48px; --sp-7:56px;
+
+  /* 窗口状态语义变量：收口节奏条与状态高亮 */
+  --win-active:var(--color-action-primary); --win-closing:var(--color-warning); --win-closed:var(--color-text-auxiliary);
+
+  /* 反色文字 token：浅色下为白，深色下由 data-theme 覆盖，避免 #fff 残留 */
+  --color-on-primary:#FFFFFF;        /* 主色按钮上的文字 */
+  --color-hero-overlay:rgba(0,0,0,.55); /* 图片上的暗角遮罩，深浅模式一致，保证白字可读 */
+}
+
+/* —— 深色模式：听湖的夜晚。仅覆盖颜色 token；图片/实拍保持原始亮度，不自动压暗 —— */
+:root[data-theme="dark"]{
+  --color-action-primary:#4E9E72;      /* 品牌绿降饱和提亮，暗背景上不刺眼 */
+  --color-text-primary:#EDE8DF;        /* 暖白正文 */
+  --color-text-auxiliary:#A9A49A;      /* 辅助文字，暗背景上仍达对比度 */
+  --color-surface:#24211D;             /* 卡片表面 */
+  --color-bg:#1C1A17;                  /* 深棕黑背景 */
+  --color-border:#3A352E;              /* 分割线 */
+  --color-warning:#E08C6E;             /* 紧迫/售罄语义色，暗背景提亮 */
+  --color-secondary:#C9AC74;
+  --brand-d:#2E6B4C;
+  --cream:#2E2A24;
+  --color-hero-overlay:rgba(0,0,0,.5);
+}
+/* 主题切换开关：用户手动偏好存 localStorage，启动时写 data-theme；未设置时跟随系统 */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --color-action-primary:#4E9E72;
+    --color-text-primary:#EDE8DF; --color-text-auxiliary:#A9A49A;
+    --color-surface:#24211D; --color-bg:#1C1A17; --color-border:#3A352E;
+    --color-warning:#E08C6E; --color-secondary:#C9AC74; --brand-d:#2E6B4C;
+    --cream:#2E2A24; --color-hero-overlay:rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* v69-①：html/body 固定满屏且不滚动，背景色与内联一致；
+   页面滚动全部下移到 #app-scroll 独立容器，避免 WebView 根滚动区在节点替换时露白。 */
+html,body{margin:0;padding:0;height:100%;height:100svh;background:var(--color-bg);color:var(--color-text-primary);
+  font-family:var(--sans);font-size:var(--fs-body);line-height:var(--lh);-webkit-text-size-adjust:100%;
+  overflow:hidden;overflow-anchor:none}
+body{overscroll-behavior-y:none}
+body.no-scroll{overflow:hidden}
+/* v70-iOS①：独立滚动容器。v69 已把滚动从 window 迁到此容器以避开根层白闪；
+   v70 修复「iOS 跳、安卓不跳」：
+   - 删除 -webkit-overflow-scrolling:touch。该属性是 iOS 私有、安卓完全忽略；iOS 13+ 系统
+     已默认动量滚动，它只剩副作用——把容器提升为独立合成层，与 v69 的 replaceChildren()
+     全量替换 + 紧接着的 scrollTop 赋值组合时，WebKit 会提交「旧层未撤/新层未绘」的中间帧，
+     表现为点击后内容跳动或白闪。安卓不跳正是因为它忽略此属性。
+   - height 由 dvh 改为 svh（small viewport height）。dvh 随工具栏/键盘状态实时重算，
+     iOS WKWebView 中焦点变化即可触发容器高度与内容高度在一帧内变化 → 跳动；
+     svh 取最小视口高度、不随状态变化，iOS 15.4+ 支持，旧系统回退 vh（微信内无工具栏，vh=svh）。 */
+#app-scroll{height:100vh;height:100svh;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior-y:contain;overflow-anchor:none;
+  background:var(--color-bg)}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--color-action-primary);outline-offset:2px}
+#app{max-width:var(--maxw);margin:0 auto;min-height:100vh;min-height:100svh;position:relative;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+
+/* 顶部栏 */
+.topbar{position:sticky;top:0;z-index:20;height:calc(52px + env(safe-area-inset-top));
+  padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;gap:8px;
+  background:var(--color-bg);border-bottom:1px solid var(--color-border)}
+.topbar h1{font-size:var(--fs-title);font-weight:600;margin:0;flex:1;text-align:center;
+  letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 首页品牌名降权：更小字号 + 常规字重 + 辅助色，去色后明度明显低于节奏条焦点 */
+.topbar h1.brand-quiet{font-size:var(--fs-body);font-weight:400;color:var(--color-text-auxiliary);letter-spacing:.08em}
+.icon-btn{min-width:44px;min-height:44px;border:0;background:transparent;font-size:26px;
+  display:inline-flex;align-items:center;justify-content:center;color:var(--color-text-primary);padding:0}
+.icon-btn.back{font-size:30px;line-height:1}
+.icon-btn-ph{width:44px;flex:none}
+.topbar-right{min-width:44px;display:flex;justify-content:flex-end;align-items:center;gap:4px}
+.badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;
+  background:var(--color-action-primary);color:var(--color-on-primary);font-family:var(--sans);font-size:var(--fs-micro);line-height:18px;text-align:center;padding:0 4px}
+.ico-cart{position:relative;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center}
+.ico-cart::before{content:"购";font-size:var(--fs-body);color:var(--color-text-primary);border:1px solid var(--color-text-primary);
+  border-radius:var(--r-tag);width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+
+/* v71-iOS①：底部 fixed 层。tabbar/客服FAB/调试FAB 被提升到 body 层，
+   脱离 #app-scroll 滚动容器——iOS WKWebView 中 position:fixed 嵌在 overflow 容器内会
+   失效/跟随滚动，导致底部按钮不吸底。容器本身 pointer-events:none 让空白区点击穿透，
+   子元素单独恢复可点击。 */
+#app-fixed{position:fixed;inset:0;z-index:25;pointer-events:none}
+#app-fixed>*{pointer-events:auto}
+
+/* 底部导航：4 项，触控区整格 ≥44px */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:var(--maxw);margin:0 auto;
+  height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  display:flex;background:var(--color-bg);border-top:1px solid var(--color-border)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:58px;font-size:var(--fs-caption);letter-spacing:.06em;color:var(--color-text-auxiliary)}
+.tab.on{color:var(--color-action-primary);font-weight:600}
+.tab-ico{width:22px;height:22px;flex:none;opacity:.82;display:block}
+.tab.on .tab-ico{opacity:1}
+.ico-home,.ico-play,.ico-farm,.ico-me{display:none} /* 旧占位形状类保留兜底，不再输出 */
+
+/* 通用卡片/区块 */
+.page{padding:var(--sp-2)}
+.sec{margin:0 0 var(--sp-3)}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px;
+  border-bottom:1px solid var(--color-border);padding-bottom:8px}
+.sec-title h2{font-size:var(--fs-title);margin:0;font-weight:600;letter-spacing:.04em}
+.sec-title .more{font-size:var(--fs-caption);color:var(--color-text-auxiliary);letter-spacing:.04em;position:relative;display:inline-flex;align-items:center;min-height:24px}
+.sec-title .more::after{content:"";position:absolute;left:-10px;right:-10px;top:50%;height:44px;transform:translateY(-50%)}
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--r-card);overflow:hidden}
+
+/* Hero：安静场景图 + 小标注（非大图压标题，降低权重让位时序焦点） */
+.hero{background:var(--color-action-primary);color:var(--color-on-primary);border-radius:var(--r-card);padding:20px;margin-bottom:var(--sp-2)}
+.hero h1{font-size:var(--fs-display);line-height:1.3;margin:0 0 6px;font-weight:600;letter-spacing:.02em}
+.hero p{margin:0;opacity:.9;font-size:var(--fs-body)}
+.value-sub{color:rgba(255,255,255,.8);font-size:var(--fs-caption);margin-top:6px;letter-spacing:.1em}
+.hero.editorial{position:relative;background-size:cover;background-position:center;
+  min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px;overflow:hidden}
+.hero.editorial::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 15%,rgba(0,0,0,.68) 100%)}
+.hero.editorial>*{position:relative;z-index:1}
+.hero.editorial h1{font-size:var(--fs-title);line-height:1.3;color:var(--color-on-primary);letter-spacing:.02em}
+.hero.editorial p{color:#F0E8DA;font-size:var(--fs-caption)}
+.hero.editorial .value-sub{color:rgba(255,255,255,.8)}
+/* 品牌层降级：安静小图 + 极小地点标注（首屏焦点让给时序锚点） */
+.hero.quiet{position:relative;background-size:cover;background-position:center;
+  min-height:112px;display:flex;align-items:flex-end;padding:12px 16px;overflow:hidden;
+  background-color:var(--color-action-primary)}
+.hero.quiet::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.55))}
+.hero.quiet .hero-place{position:relative;z-index:1;color:rgba(255,255,255,.92);font-size:var(--fs-caption);letter-spacing:.14em}
+/* 品牌降级辅助行：小字号/辅助色，后台文案仍生效但不抢焦点 */
+.brand-line{font-size:var(--fs-caption);color:var(--color-text-auxiliary);margin:-4px 0 var(--sp-2);letter-spacing:.04em}
+.brand-sub{opacity:.9}
+.page>.hero:first-child{margin:-16px -16px var(--sp-2)}
+
+/* 按钮：三级圆角、三态、热区≥44px */
+.btn{min-height:44px;padding:0 16px;border-radius:var(--r-btn);border:1px solid var(--color-text-primary);
+  background:var(--color-surface);font-weight:600;font-size:var(--fs-body);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  transition:opacity .12s,transform .12s}
+.btn:not(:disabled):hover{opacity:.9}
+.btn:active:not(:disabled){transform:scale(.97);opacity:.86}
+/* v762.1：加载 spinner——纯 CSS 伪元素，挂现有 data-processing 钩子，不碰任何交易/提交 JS。
+   animation-delay:.3s 实现方案要求的「300ms 内不显示 spinner」防闪烁；按钮尺寸不变。 */
+.btn[data-processing]{position:relative;pointer-events:none}
+.btn[data-processing]::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;
+  vertical-align:-2px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;
+  border-radius:50%;opacity:0;animation:btnSpin .6s linear .3s infinite}
+@keyframes btnSpin{0%{opacity:1;transform:rotate(0)}100%{opacity:1;transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.btn[data-processing]::before{animation:none;border-right-color:currentColor;opacity:1}}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}
+.btn.primary{background:var(--color-action-primary);color:var(--color-on-primary);border-color:var(--color-action-primary)}
+.btn.danger{background:var(--color-warning);color:var(--color-on-primary);border-color:var(--color-warning)}
+.btn.waitlist{background:var(--color-surface);color:var(--color-text-primary);border-color:var(--color-border)}
+.cut-tip{font-size:var(--fs-caption);color:var(--color-text-auxiliary);text-align:center;margin-top:8px;letter-spacing:.02em}
+.btn.block{display:flex;width:100%}
+.btn-sm{min-height:44px;padding:0 14px;font-size:var(--fs-caption)}
+.btn-reason{display:block;text-align:center;font-size:var(--fs-caption);color:var(--color-text-auxiliary);margin-top:8px}
+.btn-reason-inline{display:block;text-align:center;font-size:var(--fs-caption);color:var(--color-text-auxiliary)}
+.bottom-bar{position:sticky;bottom:0;background:var(--color-bg);border-top:1px solid var(--color-border);
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:10}
+.bottom-bar .amt{flex:1;font-size:var(--fs-title);font-weight:600;color:var(--color-text-primary)}
+.bottom-bar .btn{flex:0 0 auto}
+.bottom-bar .btn.block{flex:1}
+/* v47：清单页带 tabbar 时，结算栏 sticky 停靠点抬升到导航栏之上，避免滚动中被遮住 */
+.bottom-bar.above-tab{bottom:calc(58px + env(safe-area-inset-bottom));z-index:20}
+/* v765：已撤销 v764 的取消吸底方案，全站底栏统一 position:sticky 吸底（含详情/浏览/结账页） */
+
+/* 图片 */
+.imgbox{position:relative;width:100%;background:var(--cream);overflow:hidden;border-radius:var(--r-tag)}
+.imgbox img{width:100%;height:100%;object-fit:cover}
+/* v59 内容型图片自适应：按原比例完整显示，竖图不切头、海报不切字 */
+.imgbox.img-fit{height:auto}
+.imgbox.img-fit img{display:block;height:auto;object-fit:contain;background:var(--cream)}
+.img-fail-txt{display:none;position:absolute;inset:0;align-items:center;justify-content:center;
+  color:var(--color-action-primary);font-weight:600;background:var(--cream);font-size:var(--fs-caption)}
+.imgbox.img-fail .img-fail-txt{display:flex}
+.ph-block{aspect-ratio:16/10;background:var(--color-action-primary);color:var(--color-on-primary);display:flex;align-items:center;
+  justify-content:center;border-radius:var(--r-tag);padding:var(--sp-2);text-align:center;font-weight:600}
+
+/* 时序锚点：首屏唯一视觉焦点 */
+.time-anchor{position:relative;display:block;background:var(--color-surface);border:1px solid var(--color-border);
+  border-left:4px solid var(--win-active);border-radius:var(--r-card);margin:0 0 var(--sp-2);padding:14px 16px}
+.time-anchor.urgent{border-left-color:var(--win-closing)}
+.ta-head{display:flex;align-items:center;gap:12px;padding-right:96px}
+.ta-mark{font-size:var(--fs-caption);font-weight:600;letter-spacing:.1em;color:var(--color-text-primary);white-space:nowrap}
+.time-anchor.urgent .ta-mark{color:var(--win-closing)}
+.ta-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ta-row{display:flex;align-items:baseline;gap:10px}
+.ta-k{font-size:var(--fs-caption);color:var(--color-text-auxiliary);letter-spacing:.04em;flex:none}
+.ta-v{font-size:20px;font-weight:600;color:var(--color-text-primary);letter-spacing:.01em;white-space:nowrap}
+/* 紧迫态日期用深色红而非高亮红：去色后明度仍显著低于辅助灰，焦点不被削弱 */
+.time-anchor.urgent .ta-v:first-of-type{color:#651F10}
+.time-anchor.urgent .ta-mark{color:#651F10}
+/* 深色模式：浅色下的深红 #651F10 在暗背景不可读，覆盖为亮红（不影响浅色验收口径） */
+[data-theme="dark"] .time-anchor.urgent .ta-v:first-of-type,
+[data-theme="dark"] .time-anchor.urgent .ta-mark{color:var(--color-warning)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .time-anchor.urgent .ta-v:first-of-type,
+  :root:not([data-theme="light"]) .time-anchor.urgent .ta-mark{color:var(--color-warning)}
+}
+/* CTA 弱化为轻量链接：首屏唯一实色主按钮留给「本周主推」，节奏条自身靠日期大字+色条成为明度焦点 */
+.ta-cta{position:absolute;right:14px;top:22px;font-size:var(--fs-body);color:var(--color-action-primary);background:transparent;border:1px solid var(--color-action-primary);
+  padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:var(--r-btn);
+  white-space:nowrap;letter-spacing:.04em;flex:none}
+.time-anchor.urgent .ta-cta{color:var(--win-closing);border-color:var(--win-closing)}
+/* 截单后：节奏条整体转中性灰，窗口关闭状态可辨识 */
+.time-anchor.closed{border-left-color:var(--win-closed)}
+.time-anchor.closed .ta-mark,.time-anchor.closed .ta-v{color:var(--color-text-auxiliary)}
+.time-anchor.closed .ta-cta{color:var(--color-text-auxiliary);border-color:var(--color-border)}
+.time-anchor.closed .ta-node.done i{background:var(--win-closed);border-color:var(--win-closed)}
+.time-anchor.closed .ta-node.done em{color:var(--color-text-auxiliary);font-weight:600}
+.ta-track{display:flex;align-items:center;margin:14px 1px 1px}
+.ta-node{display:flex;align-items:center;gap:5px;flex:none}
+.ta-node i{width:10px;height:10px;border-radius:50%;border:1px solid var(--win-closed);background:var(--color-surface);display:block}
+.ta-node em{font-style:normal;font-size:var(--fs-caption);color:var(--color-text-auxiliary)}
+.ta-node.on i{background:var(--win-active);border-color:var(--win-active)}
+.ta-node.on em{color:var(--color-text-primary);font-weight:600}
+.time-anchor.urgent .ta-node.on i{background:var(--win-closing);border-color:var(--win-closing)}
+.time-anchor.urgent .ta-node.on em{color:var(--win-closing)}
+.ta-node.next i{border-color:var(--win-closing)}
+.ta-link{flex:1;height:1px;background:var(--color-border);margin:0 8px}
+
+/* —— 信任锚点：本周箱含（无图小标签，可横向滑动）+ 家庭数 —— */
+.trust-strip{margin:0 0 var(--sp-2);padding:10px 12px;background:var(--color-surface);
+  border:1px solid var(--color-border);border-radius:var(--r-card)}
+.trust-row{display:flex;align-items:center;gap:8px;min-height:26px}
+.trust-row+.trust-row{margin-top:6px}
+.trust-label{font-size:var(--fs-caption);color:var(--color-text-auxiliary);letter-spacing:.06em;flex:none;font-weight:600}
+.crop-scroll{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px 0;scrollbar-width:none}
+.crop-scroll::-webkit-scrollbar{display:none}
+.crop-chip{flex:none;font-size:var(--fs-caption);line-height:1.5;color:var(--color-text-primary);
+  background:var(--cream);border:1px solid var(--color-border);border-radius:var(--r-tag);padding:3px 9px;white-space:nowrap}
+.trust-row.households{margin-top:8px}
+.trust-sub{font-size:var(--fs-caption);color:var(--color-text-auxiliary);letter-spacing:.02em}
+.trust-row.households .trust-sub b{font-weight:600;color:var(--color-text-primary);font-variant-numeric:tabular-nums}
+
+/* v46 菜箱详情：本期内容图文卡片网格（占位示意图，运营可替换 assets/v46-box-*.webp） */
+.box-content-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.box-content-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--r-tag);overflow:hidden}
+.box-content-card .imgbox{border-radius:0}
+.box-content-card .bc-meta{padding:6px 8px 8px;display:flex;flex-direction:column;gap:2px}
+.box-content-card .bc-name{font-size:var(--fs-body);font-weight:600;color:var(--color-text-primary)}
+.box-content-card .bc-weight{font-size:var(--fs-caption);color:var(--color-text-auxiliary);font-variant-numeric:tabular-nums}
+
+/* —— 本周跳过：次级文字入口，辅助灰、不用主色、热区≥44px —— */
+.skip-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:2px;
+  border:0;background:transparent;color:var(--color-text-auxiliary);font-size:var(--fs-caption);
+  letter-spacing:.06em;position:relative}
+.skip-link::after{content:"";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+  width:4em;height:1px;background:var(--color-border)}
+.skip-link:active{opacity:.6}
+.skip-link.done{color:var(--color-text-auxiliary);font-weight:600}
+.skip-link.done::after{display:none}
+
+/* —— 外观切换：三态分段控件，热区≥44px —— */
+.theme-sw{display:flex;gap:8px}
+.theme-opt{flex:1;min-height:44px;padding:0 8px;border:1px solid var(--color-border);border-radius:var(--r-btn);
+  background:var(--color-surface);color:var(--color-text-auxiliary);font-size:var(--fs-caption);white-space:nowrap}
+.theme-opt.on{border-color:var(--color-action-primary);color:var(--color-action-primary);font-weight:600;background:var(--cream)}
+
+/* 菜箱卡片信息层级：价格18px semibold ≥ 库存12px 两级；正文14 辅助12 */
+.price-line{display:flex;align-items:baseline;gap:4px;margin:6px 0 2px}
+.price-line .price{font-size:var(--fs-title);font-weight:600;line-height:1.5;letter-spacing:0;color:var(--color-text-primary);font-variant-numeric:tabular-nums}
+.price-unit{font-size:var(--fs-caption);color:var(--color-text-auxiliary)}
+.stock-note{font-size:var(--fs-caption);color:var(--color-text-auxiliary);font-weight:400}
+.stock-note.low{color:var(--color-warning);font-weight:600}
+.list-card.is-closed{opacity:.62}
+.list-card.is-closed .price{color:var(--color-text-auxiliary)}
+/* v818：首屏兜底主角（菜箱不可订时切体验活动） */
+.hero-act .faint-note{color:var(--color-text-secondary)}
+.hero-act .act-hero-card{margin-top:2px}
+.next-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:var(--fs-caption);color:var(--color-text-auxiliary);margin-top:4px}
+.next-link{font-size:var(--fs-caption);color:var(--color-text-primary);border:1px solid var(--color-border);padding:8px 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:var(--r-btn)}
+
+/* 列表卡 */
+.list-card{display:flex;gap:12px;padding:12px;background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--r-card);margin-bottom:12px}
+.list-card .imgbox{width:104px;flex:none;border-radius:var(--r-tag)}
+.list-card .info{flex:1;min-width:0}
+.list-card h3{font-size:var(--fs-body);margin:0 0 6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-card .meta{font-size:var(--fs-caption);color:var(--color-text-auxiliary);margin:4px 0}
+.list-card .price,.price{color:var(--color-text-primary);font-weight:600}
+.tag{display:inline-block;font-size:var(--fs-caption);padding:2px 8px;border-radius:var(--r-tag);
+  background:transparent;color:var(--color-text-auxiliary);border:1px solid var(--color-border);margin-right:5px}
+.tag.warn{background:var(--color-warning);color:var(--color-on-primary);border-color:var(--color-warning)}
+.tag.wait{background:var(--color-action-primary);color:var(--color-on-primary);border-color:var(--color-action-primary)}
+/* 本周主推标签：轻量描边主色，不抢实心按钮 */
+.tag.rec{background:transparent;color:var(--color-action-primary);border-color:var(--color-action-primary);font-weight:600;margin-right:6px}
+/* v39 活动详情页四层重构：海报主视觉 / 票根信息条 / 导语折叠 / 往期现场 */
+.act-poster{margin:0;background:var(--color-bg,#1f5c3d)}
+.act-poster-btn{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.act-poster-btn img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;object-position:top}
+.act-poster-zoom{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:var(--fs-caption);
+  padding:4px 10px;border-radius:14px;pointer-events:none}
+/* v41 主信息区：海报之下只用一段层级清晰的文字，标题/副标题/关键事实各一次 */
+.act-heading{padding:16px 16px 4px}
+.act-title{font-size:22px;font-weight:700;line-height:1.35;margin:0;color:var(--color-text-primary);letter-spacing:.01em}
+.act-subtitle{font-size:var(--fs-caption);color:var(--color-text-auxiliary);margin:6px 0 0;letter-spacing:.08em;line-height:1.5}
+.act-facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:13px;font-size:var(--fs-caption);color:var(--color-text-primary)}
+.act-facts .af-item{display:inline-flex;align-items:center;gap:5px}
+.act-facts .af-ico{color:var(--color-action-primary);font-size:13px;font-weight:700}
+.act-facts .af-price{color:var(--color-action-primary);font-weight:600}
+/* v42 L2 关键提示条：掏钱前须知，紧凑三行、弱边框，不喧宾夺主 */
+.act-keytips{margin:14px 16px 0;padding:10px 12px;border:1px solid var(--color-border);border-left:3px solid var(--color-action-primary);
+  border-radius:var(--r-tag);background:var(--cream)}
+.kt-item{display:flex;gap:9px;align-items:baseline;padding:2px 0;font-size:var(--fs-caption);line-height:1.6;color:var(--color-text-primary)}
+.kt-k{flex:0 0 16px;font-weight:700;color:var(--color-action-primary);text-align:center}
+.kt-t{flex:1}
+.act-addr-inline{display:flex;align-items:center;gap:10px;line-height:1.6}
+.act-addr-inline span{flex:1}
+.btn-xs{padding:3px 10px;font-size:var(--fs-caption);border:1px solid var(--color-border);background:transparent;border-radius:var(--r-tag);color:var(--color-action-primary);cursor:pointer}
+/* v43 详情默认展开：一个总标题 + 轻量章节，避免碎片卡片感 */
+.act-detail{margin-top:4px}
+.act-detail-hd{margin:0 0 4px;padding-left:10px;border-left:3px solid var(--color-action-primary);
+  font-size:var(--fs-body);font-weight:700;color:var(--color-text-primary);line-height:1.4}
+.act-detail-body{padding-top:2px}
+.act-detail-body h3{margin:16px 0 6px;font-size:var(--fs-caption);font-weight:700;color:var(--color-action-primary);
+  letter-spacing:.02em}
+.act-detail-body h3:first-child{margin-top:8px}
+.act-detail-body p{margin:0;line-height:1.75;color:var(--color-text-primary)}
+.act-detail-body ul{margin:4px 0;padding-left:20px}
+.act-detail-body li{margin:3px 0;line-height:1.7}
+.shot-item{display:block;position:relative;padding:0;border:0;background:none;text-align:left;cursor:pointer;border-radius:var(--r-tag);overflow:hidden}
+.shot-item:active{opacity:.85}
+.shot-cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;
+  font-size:var(--fs-caption);padding:14px 8px 6px}
+.act-noshot{color:var(--color-text-auxiliary)}
+/* v38 活动副标题与特色标签：复用标签语义，弱化对比 */
+.tag-alt{color:var(--color-action-primary);border-color:var(--color-action-primary);background:transparent}
+.act-subtitle{font-size:var(--fs-caption);color:var(--color-text-auxiliary);margin-top:2px;letter-spacing:.04em}
+/* v38 活动流程时间轴：竖线+节点，逐条对应原文，不额外推断 */
+.act-agenda{position:relative;padding-left:2px}
+.act-agenda .ag-item{position:relative;display:flex;gap:12px;padding:0 0 16px 16px;border-left:1px solid var(--color-border)}
+.act-agenda .ag-item:last-child{border-left-color:transparent;padding-bottom:0}
+.act-agenda .ag-item:before{content:"";position:absolute;left:-4px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--color-action-primary)}
+.act-agenda .ag-time{flex:0 0 78px;font-size:var(--fs-caption);color:var(--color-action-primary);font-weight:600;padding-top:1px}
+.act-agenda .ag-body{flex:1;min-width:0}
+.act-agenda .ag-body b{font-size:var(--fs-body);font-weight:600}
+.act-agenda .ag-desc{font-size:var(--fs-caption);color:var(--color-text-auxiliary);line-height:1.6;margin-top:3px}
+.list-card.featured{border-color:var(--color-action-primary)}
+
+/* 卡片内全宽操作：热区≥44px。主推=实心主色（唯一主动作）；次级=描边，视觉更轻 */
+.box-main{padding:0 12px 12px}
+.box-main .btn{width:100%;min-height:44px}
+.btn.secondary{background:var(--color-surface);color:var(--color-text-primary);border-color:var(--color-border);font-weight:500}
+.btn.secondary:active:not(:disabled){opacity:.82}
+
+/* 筛选 chip：热区44px */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r-btn);border:1px solid var(--color-border);
+  background:var(--color-surface);font-size:var(--fs-body);
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.chip.on{background:var(--color-action-primary);color:var(--color-on-primary);border-color:var(--color-action-primary)}
+/* 两行胶囊（活动场次）：日期 + 时间/余位，避免用 <br>（flex 容器中失效） */
+.chip-2l{flex-direction:column;gap:1px;white-space:nowrap;padding:0 14px}
+.chip-2l .chip-sub{font-size:var(--fs-caption);font-weight:400;line-height:1.4;opacity:.85}
+
+/* 表单 */
+.field{margin:0 0 var(--sp-2)}
+.field label{display:block;font-size:var(--fs-body);font-weight:600;margin-bottom:8px}
+.field input,.field textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--color-border);
+  border-radius:var(--r-btn);background:var(--color-surface);font-size:var(--fs-body)}
+.field textarea{min-height:72px;resize:vertical}
+.field .err{display:block;color:var(--color-warning);font-size:var(--fs-caption);margin-top:4px;min-height:16px}
+.field .err:not(:empty)::before{content:"!";display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:1px solid currentColor;border-radius:50%;font-size:var(--fs-micro);font-weight:700;line-height:1;margin-right:6px;vertical-align:middle}
+.field .counter{float:right;font-size:var(--fs-caption);color:var(--color-text-auxiliary)}
+.checkline{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-body)}
+.checkline input{width:20px;height:20px;flex:none;margin-top:1px}
+
+/* 步进器：热区44px */
+.stepper{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--color-border);border-radius:var(--r-btn);overflow:hidden}
+.step-btn{width:44px;height:44px;border:0;background:var(--color-surface);font-size:20px}
+.step-btn:disabled{opacity:.35}
+.step-val{min-width:34px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* toast */
+.v1-toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);
+  background:rgba(31,31,31,.95);color:var(--color-on-primary);padding:10px 18px;border-radius:var(--r-btn);z-index:100;
+  font-size:var(--fs-body);opacity:0;transition:.2s;max-width:86%;text-align:center}
+.v1-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 弹层 */
+.v1-mask{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.v1-dialog{background:var(--color-surface);border-radius:var(--r-card);width:100%;max-width:400px;overflow:hidden}
+.dlg-title{font-size:var(--fs-title);margin:0;padding:18px 18px 6px;letter-spacing:.02em}
+.dlg-body{padding:6px 18px 14px;font-size:var(--fs-body);color:var(--color-text-primary)}
+.dlg-actions{display:flex;gap:10px;padding:12px 18px 18px}
+.dlg-actions .btn{flex:1}
+/* v788 升单逐条知情同意：沉稳墨绿细线，不喧哗 */
+.up-agree{margin:12px 0 4px;padding:12px 13px;background:var(--color-surface-subtle,var(--color-bg-page,#faf8f3));border:1px solid var(--color-border,rgba(47,93,70,.18));border-radius:10px;display:flex;flex-direction:column;gap:10px}
+.up-agree label{display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-micro,12px);line-height:1.6;color:var(--color-text-secondary,var(--color-text-primary));cursor:pointer}
+.up-agree label b{color:var(--color-text-primary)}
+.up-ck{flex:0 0 auto;width:16px;height:16px;margin-top:2px;accent-color:var(--color-action-primary,#2f5d46)}
+.sheet-mask{align-items:flex-end;padding:0}
+.v1-sheet{background:var(--color-surface);width:100%;max-width:var(--maxw);border-radius:var(--r-card) var(--r-card) 0 0;
+  max-height:86vh;max-height:86svh;display:flex;flex-direction:column}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--color-border)}
+.sheet-head h3{margin:0;font-size:var(--fs-title)}
+.sheet-body{padding:16px;overflow-y:auto}
+
+/* 调试 */
+.sim-banner{background:var(--color-secondary);color:#241c0e;text-align:center;font-size:var(--fs-caption);padding:4px;
+  padding-top:calc(4px + env(safe-area-inset-top))}
+.debug-fab{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(72px + env(safe-area-inset-bottom));
+  z-index:60;width:44px;height:44px;border-radius:50%;border:0;background:#333;color:var(--color-on-primary);font-size:var(--fs-caption)}
+
+/* 状态与空状态 */
+.empty{text-align:center;padding:48px 20px;color:var(--color-text-auxiliary)}
+.empty-ico{width:48px;height:48px;margin:0 auto 12px;border:1px dashed var(--color-border);border-radius:50%}
+.empty p{margin:0 0 14px}
+.status-line{font-size:var(--fs-body);color:var(--color-text-auxiliary)}
+.code-num{font-family:var(--sans);font-size:30px;letter-spacing:6px;font-weight:700;color:var(--color-action-primary);text-align:center;
+  padding:14px;background:var(--cream);border:1px solid var(--color-border);border-radius:var(--r-btn);font-variant-numeric:tabular-nums}
+.progress{height:5px;background:var(--color-border);border-radius:var(--r-tag);overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--color-action-primary)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--color-border);font-size:var(--fs-body)}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--color-text-auxiliary);flex:none}
+.row .v{text-align:right;flex:1}
+.tabs-sub{display:flex;border-bottom:1px solid var(--color-border);margin-bottom:12px}
+.tabs-sub a{flex:1;text-align:center;display:flex;align-items:center;justify-content:center;min-height:44px;font-size:var(--fs-body)}
+.tabs-sub a.on{color:var(--color-action-primary);border-bottom:2px solid var(--color-action-primary);font-weight:600}
+
+/* —— 骨架屏：首帧结构占位，与真实卡片对齐 —— */
+.skeleton{padding:var(--sp-2)}
+.sk-block,.sk-line,.sk-card,.sk-btn{background:linear-gradient(90deg,#EFECE5 25%,#F6F4EE 50%,#EFECE5 75%);
+  background-size:200% 100%;animation:sk-shimmer 1.2s linear infinite;border-radius:var(--r-tag)}
+.sk-hero{height:150px;border-radius:var(--r-card);margin-bottom:var(--sp-2)}
+.sk-anchor{height:132px;border-radius:var(--r-card);margin-bottom:var(--sp-2)}
+.sk-line{height:14px;margin:8px 0}
+.sk-line.w60{width:60%} .sk-line.w40{width:40%} .sk-line.w80{width:80%}
+.sk-card{height:104px;margin-bottom:12px;border-radius:var(--r-card)}
+.sk-btn{height:44px;border-radius:var(--r-btn);margin-top:8px}
+@keyframes sk-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* 深色模式骨架屏：避免首帧闪浅色块 */
+[data-theme="dark"] .sk-block,[data-theme="dark"] .sk-line,
+[data-theme="dark"] .sk-card,[data-theme="dark"] .sk-btn{
+  background:linear-gradient(90deg,#2A2621 25%,#38332B 50%,#2A2621 75%);background-size:200% 100%}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .sk-block,:root:not([data-theme="light"]) .sk-line,
+  :root:not([data-theme="light"]) .sk-card,:root:not([data-theme="light"]) .sk-btn{
+    background:linear-gradient(90deg,#2A2621 25%,#38332B 50%,#2A2621 75%);background-size:200% 100%}
+}
+
+@media (min-width:481px){ #app{box-shadow:0 0 40px rgba(0,0,0,.08)} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+
+/* ============================================================
+   禾安四季 V2-P0：新组件样式（五维标签 / 分段 / 场所卡 / 主体卡 / 产品网格 / 地址簿）
+   全部消费既有语义 token，不引入魔法色值；热区≥44px；正文≥14px 辅助≥12px
+   ============================================================ */
+/* —— 五维生活方式标签 —— */
+.dim-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.dim-chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;
+  border-radius:var(--r-tag);border:1px solid var(--color-border);
+  font-size:var(--fs-caption);color:var(--color-text-auxiliary);background:var(--color-surface)}
+
+/* —— 域内分段导航（数据驱动；仅一个分段时不渲染） —— */
+.segbar{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;}
+.segbar .seg{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;
+  border-radius:var(--r-btn);border:1px solid var(--color-border);
+  font-size:var(--fs-body);color:var(--color-text-primary);text-decoration:none;background:var(--color-surface)}
+.segbar .seg.on{background:var(--color-action-primary);color:var(--color-on-primary);border-color:var(--color-action-primary)}
+
+/* —— 场所卡（地图导航） —— */
+.venue-card h3{margin:0 0 4px;font-size:var(--fs-title)}
+.venue-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.venue-actions .btn{flex:none;min-height:44px}
+
+/* —— 项目简介长页 —— */
+.about .entity-card{margin-bottom:10px}
+.entity-card .row .k{flex:none;width:72px;color:var(--color-text-auxiliary);font-size:var(--fs-caption)}
+.entity-card .row .v{font-weight:600}
+.prod-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.prod-card{padding:12px}
+.prod-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.prod-head b{font-size:var(--fs-body)}
+.tag.muted{color:var(--color-text-auxiliary);border-color:var(--color-border);background:transparent;font-weight:400}
+
+/* —— 地址簿 —— */
+.addr-card{padding:12px;margin-bottom:10px}
+.addr-card.default{border-color:var(--color-action-primary)}
+.addr-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.addr-head b{font-size:var(--fs-body)}
+.addr-head .meta{display:inline-flex;align-items:center;gap:6px;color:var(--color-text-auxiliary);font-size:var(--fs-caption)}
+.addr-range{margin-top:6px}
+.addr-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.addr-actions .btn{min-height:44px}
+.danger-text{color:var(--color-warning)}
+
+/* ============================================================
+   禾安四季 V2-P1：零售层样式（商品网格 / 凑单进度条 / 履约选择 / 双线对比）
+   消费既有语义 token；热区≥44px；正文≥14px
+   ============================================================ */
+/* —— 单品网格（两列） —— */
+.goods-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goods-card{padding:0;overflow:hidden;margin-bottom:0}
+.goods-ph{aspect-ratio:1/1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:var(--color-brand-tint,rgba(31,92,61,.10));color:var(--color-action-primary);
+  font-size:var(--fs-body);font-weight:600;text-align:center;padding:8px;text-decoration:none}
+.goods-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.goods-ph .img-fail-txt{font-size:var(--fs-caption);font-weight:500}
+.goods-info{display:block;padding:10px 12px 4px;text-decoration:none;color:inherit}
+.goods-info h3{margin:0 0 4px;font-size:var(--fs-body);line-height:1.4}
+.goods-card .btn{border-radius:0}
+.price-market{color:var(--color-text-auxiliary);text-decoration:line-through;font-size:var(--fs-caption);margin-left:6px}
+.price-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px}
+.price-line .price-unit{color:var(--color-text-auxiliary);font-size:var(--fs-caption)}
+
+/* —— 凑单进度条（I22） —— */
+.cart-threshold{padding:12px;background:var(--color-surface);border-radius:var(--r-card)}
+.cart-threshold .progress{height:8px;border-radius:4px;background:var(--color-border);overflow:hidden;margin-bottom:8px}
+.cart-threshold .progress i{display:block;height:100%;background:var(--color-action-primary);border-radius:4px;transition:width .3s}
+.cart-threshold.ok .progress i{background:var(--color-action-primary)}
+.cart-threshold .status-line b{color:var(--color-action-primary)}
+.filler{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.filler-label{font-size:var(--fs-caption);color:var(--color-text-auxiliary);flex:none}
+.filler .crop-chip{text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+
+/* —— 礼盒双品质线分组 —— */
+.gift-group{margin-top:18px}
+.line-compare .row{margin-bottom:4px}
+
+/* —— 零售购物车图片占位 —— */
+.list-card .img-fail-txt{font-size:var(--fs-caption)}
+
+/* ============================================================
+   禾安四季 V2-P2：时段服务样式（30 天日历 / 时段胶囊 / 点单规格 / 店员六台）
+   ============================================================ */
+/* —— 30 天日历（I11 占用可视化：可约/部分/已占用三态） —— */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-cell{min-height:44px;border:1px solid var(--color-border);border-radius:var(--r-tag);
+  background:var(--color-surface);color:var(--color-text-primary);font-size:var(--fs-caption);
+  display:flex;align-items:center;justify-content:center;padding:2px;cursor:pointer}
+.cal-cell:disabled{cursor:default;opacity:.55}
+.cal-cell.st-open{border-color:var(--color-action-primary);color:var(--color-action-primary);font-weight:600}
+.cal-cell.st-partial{border-color:var(--color-warning);color:var(--color-warning)}
+.cal-cell.st-occupied{background:var(--color-border);color:var(--color-text-auxiliary);text-decoration:line-through}
+.cal-cell.st-closed{opacity:.5}
+.cal-cell.on{background:var(--color-action-primary);color:#fff;border-color:var(--color-action-primary);font-weight:700}
+.cal-cell.on.st-occupied{background:var(--color-border);color:var(--color-text-auxiliary);text-decoration:line-through}
+.notice-card{border-color:var(--color-warning)}
+.chip-sub{display:block;font-size:11px;color:var(--color-text-auxiliary);font-weight:400}
+.chip-2l{display:inline-flex;flex-direction:column;align-items:center;min-height:52px;justify-content:center}
+.space-card .stock-note{margin-left:auto;font-size:var(--fs-caption);color:var(--color-text-auxiliary)}
+/* —— 点单规格卡 —— */
+.drink-card .stepper{flex:none}
+/* —— 店员台分段复用 segbar；占用表 —— */
+.occ-table{border:1px solid var(--color-border);border-radius:var(--r-card);overflow:hidden}
+.occ-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--color-border);font-size:var(--fs-caption)}
+.occ-row:last-child{border-bottom:0}
+.occ-head{font-weight:600;font-size:var(--fs-body);background:var(--color-surface)}
+.occ-row .k{flex:0 0 58px;color:var(--color-text-auxiliary)}
+.occ-row .v{display:flex;flex-wrap:wrap;gap:6px}
+.occ-cell{min-height:36px;padding:2px 8px;border:1px solid var(--color-border);border-radius:var(--r-tag);
+  background:var(--color-surface);color:var(--color-text-auxiliary);font-size:11px;cursor:pointer}
+.occ-cell.occ{background:var(--color-warning);border-color:var(--color-warning);color:#fff;font-weight:600}
+
+/* ============================================================
+   禾安四季 V2-P3：美好生活订阅（权益矩阵 / 档位卡 / 订阅卡）
+   ============================================================ */
+.plan-card h3{font-size:16px;margin:0}
+.sub-hero-card h1{font-size:22px;margin:4px 0}
+/* 权益矩阵（附件 1-A/1-B 逐项渲染；三态 ● ○ —） */
+.sub-matrix .matrix-group{margin-bottom:14px}
+.sub-matrix h4{margin:0 0 6px;font-size:14px;color:var(--color-action-primary)}
+.matrix-table{border:1px solid var(--color-border);border-radius:var(--r-card,12px);overflow:hidden}
+.matrix-row{display:flex;align-items:stretch;border-bottom:1px solid var(--color-border);font-size:var(--fs-caption,12px);line-height:1.4}
+.matrix-row:last-child{border-bottom:0}
+.matrix-head{background:var(--color-surface);font-weight:600;font-size:var(--fs-body,13px)}
+.mc-item{flex:1.6;padding:7px 9px;color:var(--color-text-primary);min-width:0;overflow-wrap:break-word}
+.mc{flex:.8;padding:7px 4px;text-align:center;color:var(--color-text-secondary);min-width:44px}
+.matrix-note{font-size:11px;color:var(--color-text-auxiliary);margin-top:2px}
+.founding-card .progress{height:8px;border-radius:4px;background:var(--color-border);overflow:hidden;margin:6px 0}
+.founding-card .progress i{display:block;height:100%;background:var(--color-action-primary);border-radius:4px}
+
+/* ============================================================
+   禾安四季 V2-P4.5：实拍图接入 / 首页订阅入口 / 农场简介前置 / 订阅对比卡
+   ============================================================ */
+.photo-note{font-size:11px;color:var(--color-text-auxiliary);padding:4px 12px 0;text-align:right}
+/* v33：节气农事日历——温和参与感，横向时间轴（慢过程产品化） */
+.cal-sec{padding-top:4px}
+.cal-sec .sec-title{align-items:center}
+.cal-term{font-size:11px;color:var(--color-action-primary);border:1px solid var(--color-action-primary);
+  border-radius:20px;padding:2px 10px;letter-spacing:.06em;white-space:nowrap}
+.cal-lead{font-size:13px;line-height:1.7;color:var(--color-text-auxiliary);margin:-4px 0 14px}
+.cal-track{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin:0 -2px;padding:0 2px 4px}
+.cal-track::-webkit-scrollbar{display:none}
+.cal-item{flex:0 0 138px;background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--r-card);overflow:hidden;display:flex;flex-direction:column}
+.cal-item.cur{border-color:var(--color-action-primary);box-shadow:0 0 0 1px var(--color-action-primary) inset}
+.cal-thumb{width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--color-bg);position:relative}
+.cal-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cal-thumb .img-fail-txt{display:none}
+.cal-when{padding:8px 10px 0;font-size:11px;color:var(--color-text-auxiliary);display:flex;justify-content:space-between;align-items:center}
+.cal-weather{font-size:10px;color:var(--color-text-auxiliary)}
+.cal-text{padding:3px 10px 11px;font-size:12px;line-height:1.5;color:var(--color-text-primary)}
+.cal-note{font-size:12px;color:var(--color-text-auxiliary);margin:12px 0 8px;display:flex;align-items:center;gap:6px}
+.cal-note::before{content:"";width:14px;height:1px;background:var(--color-secondary);display:inline-block}
+.cal-more{display:inline-block;font-size:12px;color:var(--color-action-primary);text-decoration:none;padding:6px 0;min-height:32px;line-height:32px}
+/* 订阅入口横条（次级，不抢首屏焦点） */
+.sub-entry-card{display:block;padding:14px;margin:0 0 12px;border:1px solid var(--gold);border-radius:var(--r-card);
+  background:linear-gradient(135deg,var(--color-surface),var(--color-bg));text-decoration:none;color:inherit}
+.se-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.se-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--r-tag);background:var(--gold);color:#fff;font-weight:600}
+.se-more{font-size:12px;color:var(--color-action-primary)}
+.se-title{font-size:16px;font-weight:600;margin:2px 0 6px;line-height:1.4}
+.se-meta{font-size:12px;color:var(--color-text-secondary);line-height:1.6}
+.se-cta{font-size:12px;color:var(--color-action-primary);margin-top:8px;font-weight:500}
+/* 农场简介前置卡 */
+.farm-intro-card{padding:14px;margin:0 0 12px;border:1px solid var(--color-border);border-radius:var(--r-card);background:var(--color-surface)}
+.fi-eyebrow{font-size:12px;font-weight:600;color:var(--color-action-primary);letter-spacing:.04em;margin-bottom:6px}
+.fi-lead{font-size:13.5px;line-height:1.75;margin:0 0 8px;color:var(--color-text-primary)}
+.fi-sub{font-size:12.5px;line-height:1.7;margin:0 0 10px;color:var(--color-text-secondary)}
+.fi-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.fi-chip{font-size:11px;padding:3px 9px;border-radius:var(--r-tag);border:1px solid var(--color-border);color:var(--color-text-secondary);background:var(--color-bg)}
+.fi-more{font-size:12px;color:var(--color-action-primary);text-decoration:none}
+/* 订阅更划算对比卡 */
+.sub-compare{padding:14px;border:1px solid var(--gold);border-radius:var(--r-card);background:var(--color-surface);margin-bottom:12px}
+.sc-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sc-note{font-size:10px;color:var(--color-text-auxiliary);text-align:right;max-width:55%}
+.sc-freq{font-size:12px;color:var(--color-text-secondary);margin-bottom:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sc-fchip{font-size:11px;padding:3px 9px;border-radius:var(--r-tag);border:1px solid var(--color-border);color:var(--color-text-secondary);text-decoration:none}
+.sc-fchip.on{background:var(--color-action-primary);color:#fff;border-color:var(--color-action-primary)}
+.sc-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.sc-col{text-align:center;padding:10px 6px;border:1px solid var(--color-border);border-radius:var(--r-tag)}
+.sc-col.hi{border-color:var(--gold);background:rgba(196,163,90,.08)}
+.sc-label{font-size:11px;color:var(--color-text-secondary)}
+.sc-amt{font-size:18px;font-weight:700;color:var(--color-text-primary);margin:4px 0}
+.sc-col.hi .sc-amt{color:var(--color-action-primary)}
+.sc-sub{font-size:10px;color:var(--color-text-auxiliary);line-height:1.5}
+.sc-vs{font-size:11px;font-weight:700;color:var(--color-text-auxiliary)}
+.sc-perks{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0;font-size:11px;color:var(--color-text-secondary)}
+.sc-perks span{white-space:nowrap}
+.sub-compare-cta{margin-top:4px}
+
+/* ============================================================
+   禾安四季 V2-P4.6：检测报告中心
+   ============================================================ */
+.fi-links{display:flex;flex-wrap:wrap;gap:14px}
+.rp-intro{padding:4px 2px 12px}
+.rp-intro h2{font-size:18px;margin:0 0 6px}
+.report-card{display:flex;align-items:center;gap:10px;padding:11px 12px;text-decoration:none;color:inherit;margin-bottom:8px}
+.report-thumb{width:44px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--color-border);border-radius:var(--r-tag);color:var(--color-action-primary);background:var(--color-bg)}
+.report-card .info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.report-card h3{font-size:14px;margin:0;line-height:1.4}
+.report-card .meta{font-size:11px;color:var(--color-text-secondary)}
+.rp-no{font-size:11px;color:var(--color-text-auxiliary)}
+.rp-result{font-size:12px;color:var(--color-action-primary);font-weight:500}
+.report-arrow{font-size:22px;color:var(--color-text-auxiliary);flex:none}
+.rp-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rp-detail-head h2{font-size:19px;margin:0}
+.rp-badge{font-size:12px;padding:3px 10px;border-radius:var(--r-tag);background:var(--color-action-primary);color:#fff}
+.rp-preview-title{font-size:14px;font-weight:600;margin:0 0 8px}
+.rp-cover{display:block;border:1px solid var(--color-border);border-radius:var(--r-card);overflow:hidden;background:var(--color-bg);text-decoration:none;color:inherit}
+.rp-cover .imgbox{max-height:78vh;overflow:hidden}
+.rp-cover .imgbox img{object-fit:contain;object-position:top}
+.rp-cover-hint{display:block;text-align:center;font-size:12px;color:var(--color-action-primary);padding:8px}
+.rp-goods{padding:12px;border:1px solid var(--color-border);border-radius:var(--r-card);background:var(--color-surface);margin-bottom:12px}
+.rp-goods-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.rp-goods-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--color-border);font-size:13px;text-decoration:none;color:inherit}
+.rp-goods-row:first-of-type{border-top:0}
+.rp-goods-row .v{font-size:12px;color:var(--color-action-primary);white-space:nowrap}
+
+/* ============================================================
+   禾安四季 V2-P4.7：项目简介全屏图文长页 + 明本自然农法
+   ============================================================ */
+.intro-entry{font-size:12px;color:var(--color-action-primary);text-decoration:none;white-space:nowrap}
+.intro-page{padding-bottom:24px}
+.intro-hero{padding:20px 4px 22px;border-bottom:1px solid var(--color-border);margin-bottom:6px}
+.intro-kicker{font-size:10px;letter-spacing:.16em;color:var(--color-text-auxiliary);font-weight:600;margin-bottom:10px}
+.intro-hero h1{font-size:26px;line-height:1.3;margin:0 0 12px;color:var(--color-text-primary)}
+.intro-lead{font-size:14px;line-height:1.85;color:var(--color-text-secondary);margin:0}
+.intro-sec{padding:18px 2px;border-bottom:1px solid var(--color-border)}
+.intro-sec-h{display:flex;align-items:baseline;gap:10px;font-size:16px;font-weight:700;color:var(--color-text-primary);margin-bottom:12px}
+.intro-sec-h span{font-size:11px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
+.intro-p{font-size:14px;line-height:2;color:var(--color-text-primary);margin:0 0 12px;text-align:justify}
+.intro-p b{color:var(--color-action-primary)}
+.intro-end{font-size:13px;line-height:1.8;color:var(--color-text-secondary);background:var(--color-bg);border-radius:var(--r-card);padding:14px;margin:18px 2px}
+.intro-back{margin:22px 2px 0}
+
+/* 明本 · 自然农法（农场介绍页内） */
+.mb-card{padding:18px;border:1px solid var(--gold);border-radius:var(--r-card);background:var(--color-surface);margin-bottom:12px}
+.mb-kicker{font-size:10px;letter-spacing:.16em;color:var(--gold);font-weight:700}
+.mb-title{font-size:19px;font-weight:700;margin:4px 0 14px;color:var(--color-text-primary)}
+.mb-cap{font-size:13px;font-weight:600;margin:14px 0 8px;color:var(--color-text-primary)}
+.mb-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.mb-pill{font-size:12px;padding:4px 10px;border-radius:var(--r-tag);border:1px solid var(--color-border);color:var(--color-text-secondary);background:var(--color-bg)}
+.mb-insist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mb-blk{padding:10px;border-radius:var(--r-tag);border:1px solid var(--color-border);text-align:center;background:var(--color-bg)}
+.mb-blk b{display:block;font-size:13px;color:var(--color-action-primary)}
+.mb-blk span{display:block;font-size:11px;color:var(--color-text-secondary);margin-top:4px}
+.mb-entry{display:inline-block;margin-top:14px;font-size:13px;color:var(--color-action-primary);text-decoration:none;font-weight:600}
+.ti-card{padding:18px;border:1px solid var(--color-border);border-radius:var(--r-card);background:var(--color-surface);margin-bottom:12px}
+.ti-kicker{font-size:10px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.ti-label{font-size:10px;color:var(--color-text-auxiliary);margin-left:6px}
+.ti-slogan{font-size:20px;font-weight:700;letter-spacing:.12em;color:var(--color-text-primary);margin:14px 0 4px}
+.ti-group{font-size:11px;color:var(--color-text-secondary)}
+.ti-rule{width:34px;height:2px;background:var(--gold);border-radius:2px;margin:12px 0}
+.ti-intro p{font-size:12.5px;line-height:1.95;color:var(--color-text-primary);text-align:justify;margin:0 0 8px}
+.ti-hr{height:1px;background:var(--color-border);margin:16px 0}
+.ti-cap{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.06em;margin:14px 0 8px}
+.ti-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ti-chip{text-align:center;padding:9px 3px;border-radius:var(--r-tag);font-size:11.5px;font-weight:600;border:1px solid var(--color-border);color:var(--color-text-primary);background:var(--color-bg)}
+.ti-chip.dark{background:var(--color-action-primary);color:#fff;border-color:var(--color-action-primary)}
+.ti-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.ti-col h4{font-size:12px;margin:0 0 6px;color:var(--color-text-primary)}
+.ti-mini{font-size:11px;color:var(--color-text-secondary);line-height:1.9}
+.ti-mini:before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:middle}
+.cs-card{padding:18px;border-radius:var(--r-card);background:var(--color-action-primary);color:#fff;margin-bottom:12px}
+.cs-kicker{font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.75);font-weight:600}
+.cs-title{font-size:18px;font-weight:700;margin:6px 0 3px}
+.cs-sub{font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.6)}
+.cs-rule{height:2px;width:36px;background:rgba(255,255,255,.6);border-radius:2px;margin:12px 0}
+.cs-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.cs-row:last-child{border-bottom:0}
+.cs-no{flex:0 0 28px;height:24px;line-height:22px;text-align:center;border:1px solid rgba(255,255,255,.5);border-radius:6px;font-size:11px;font-weight:700}
+.cs-row b{display:block;font-size:13px}
+.cs-row p{font-size:11px;color:rgba(255,255,255,.72);margin:3px 0 0;line-height:1.6}
+.tg-card{padding:14px 16px;border:1px solid var(--color-border);border-radius:var(--r-card);background:var(--color-surface)}
+.tg-kicker{font-size:10px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.tg-label{font-size:10px;color:var(--color-text-auxiliary);margin-left:6px}
+.tg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;text-align:center}
+.tg-grid b{display:block;font-size:13px;color:var(--color-text-primary)}
+.tg-grid span{display:block;font-size:10px;color:var(--color-text-secondary);line-height:1.6;margin-top:3px}
+
+/* ============================================================
+   禾安四季 V2-P5：首页活动中心 + 玩场活动入口 + 厨房手作板块
+   ============================================================ */
+/* 玩场共学/私厨分类按钮：右上角小角标提示「活动在首页」，避免用户以为点开会留在本页 */
+.play-tabs .seg[data-act-entry="1"]{position:relative}
+.play-tabs .seg[data-act-entry="1"]:after{content:"↗";position:absolute;top:-4px;right:-2px;font-size:10px;line-height:1;color:var(--color-action-primary)}
+/* 报名型活动引导卡（直接带 tab 参数访问玩场时出现） */
+.act-redirect{padding:16px}
+.act-redirect .ar-mark{display:inline-block;font-size:11px;color:var(--color-action-primary);border:1px solid var(--color-action-primary);border-radius:var(--r-tag);padding:3px 8px;margin-bottom:10px}
+.act-redirect h3{font-size:16px;margin:0 0 8px;color:var(--color-text-primary)}
+.act-redirect p{margin:0 0 14px}
+/* 首页活动中心筛选条与玩场分类共用 filters；选中态增强对比 */
+.filters [aria-current="true"].chip{font-weight:700}
+/* V2-P6：订阅 D 玩家档咨询说明 */
+.consult-note{margin-top:8px;padding:9px 11px;border-left:3px solid var(--warn);border-radius:var(--r-tag);background:var(--color-surface);font-size:12.5px;line-height:1.65;color:var(--color-text-secondary)}
+
+/* ============================================================
+   禾安四季 V2-P4.9：玩场 v61 四分类 + 空间预约横滑板块
+   ============================================================ */
+.play-tabs{margin-bottom:8px}
+.sec-t{display:flex;align-items:baseline;gap:10px;padding:6px 2px 10px}
+.sec-t b{font-size:16px;font-weight:700;color:var(--color-text-primary)}
+.sec-t span{font-size:11px;color:var(--color-text-auxiliary)}
+.faint-note{font-size:11.5px;line-height:1.7;color:var(--color-text-auxiliary);padding:10px 4px 2px}
+.space-rail-title{margin-top:14px}
+.space-rail{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.space-rail-card{flex:0 0 232px;scroll-snap-align:start;border:1px solid var(--color-border);border-radius:var(--r-card);overflow:hidden;background:var(--color-surface);text-decoration:none;color:inherit}
+.space-rail-card .src-img{height:138px;background-size:cover;background-position:center;background-color:var(--color-bg)}
+.space-rail-card .src-info{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}
+.space-rail-card .src-info b{font-size:14px;color:var(--color-text-primary)}
+.space-rail-card .src-info span{font-size:11px;color:var(--color-text-secondary)}
+.space-rail-card .src-info .src-price{font-size:12px;color:var(--color-action-primary);font-weight:600;margin-top:2px}
+
+/* v764 说明/须知区：移除折叠，全部默认展开常显（合规披露零删）。沿用原卡片外观，去掉点击提示与加减号 */
+.fee-fold{margin:0 0 12px;border:1px solid var(--color-border);border-radius:var(--r-card);background:var(--color-surface);padding:0 14px}
+.fee-fold .fold-title{font-size:14px;font-weight:600;color:var(--color-text-primary);padding:12px 0;display:flex;align-items:center}
+.fee-fold .fold-body{border-top:1px solid var(--color-border);padding:10px 0 12px}
+.fee-fold .fold-body .row{font-size:13px;line-height:1.6;gap:12px}
+.fee-fold .fold-body .row .k{color:var(--color-text-auxiliary);flex:none;min-width:64px}
+.fee-fold .fold-body .row .v{color:var(--color-text-secondary);text-align:right}
+
+/* 玩场详情页 A+B 减法：日历展开/收起文字按钮（轻量、克制） */
+.btn-link{display:inline-block;width:100%;margin-top:10px;padding:8px 0;border:0;background:transparent;color:var(--color-action-primary);font-size:13px;line-height:1.4;text-align:center;cursor:pointer}
+.btn-link:active{opacity:.6}
+
+/* ============================================================
+   禾安四季 V2-P8：所有头图改直角（首页/玩场/农场/项目简介/我的等）
+   头图为全宽视觉块，直角更整齐；骨架屏同步去圆角，避免加载跳变。
+   ============================================================ */
+.hero, .hero.editorial, .hero.quiet{border-radius:0 !important}
+.sk-hero{border-radius:0 !important}
+
+/* ============================================================
+   禾安四季 V2-P8：餐饮/饮品配图与详情（多图图集 + 文字介绍）
+   ============================================================ */
+.menu-intro{font-size:var(--fs-body);line-height:1.75;color:var(--color-text-secondary);margin:10px 0 0}
+/* v62 A方案：详情图集改单列大图——每张图独占一行、按原比例完整显示，不裁切、不留白、不错位 */
+.menu-gallery{display:grid;grid-template-columns:1fr;gap:10px}
+.menu-gallery .imgbox{border-radius:var(--r-tag)}
+/* v797 活动详情「往期现场」九宫格：3 列方形缩略图，点开全屏看单图并左右翻页。
+   仅作用于 .act-past-gallery，其他图集（菜箱/餐饮/场地实拍）仍为单列大图不变。 */
+.gal-eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--color-action-primary);margin:0 0 3px}
+.menu-gallery.act-past-gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.act-past-gallery .shot-item{border-radius:3px;overflow:hidden}
+.act-past-gallery .shot-item::before{content:'';display:block;padding-top:100%}
+.act-past-gallery .shot-item .imgbox{position:absolute;top:0;left:0;right:0;bottom:0;height:100%;border-radius:3px}
+.act-past-gallery .shot-item .imgbox.img-fit img{height:100%;object-fit:cover}
+.act-past-gallery .shot-cap{display:none}
+.drink-cover{display:block;margin:-2px -2px 8px}
+.drink-name-link{color:inherit;text-decoration:none}
+.drink-more{font-size:12px;color:var(--color-action-primary);white-space:nowrap;margin-left:6px}
+
+/* ============================================================
+   禾安四季 V2-v17：头图统一 20:9 / 顶部去品牌名与购物车 / 玩场四入口
+   ============================================================ */
+/* 主 Tab 页（首页/玩场/农场）不显示顶部栏，头图直接顶到安全区；
+   page-tab 负责刘海屏上边距，让三页头部整齐一致。 */
+.page-tab{padding-top:calc(env(safe-area-inset-top) + 8px)}
+
+/* 20:9 全宽纯图头图：无文字、直角、与三页尺寸一致 */
+.hero.editorial.hero-20x9{
+  aspect-ratio:20 / 9;
+  min-height:0;
+  padding:0;
+  width:100%;
+}
+@supports not (aspect-ratio:20/9){
+  .hero.editorial.hero-20x9{height:0;padding-bottom:45%}
+}
+/* 子页面分类头图条：较矮的横幅，同样直角 */
+.sub-hero-strip{height:96px;background-size:cover;background-position:center;
+  border-radius:0 !important;margin:0 0 8px;background-color:var(--color-bg)}
+
+/* 玩场四入口：2×2 卡片网格，点击进入各自子页面 */
+.entry-grid-title .sec-title h2{font-size:16px}
+.entry-grid-title .muted{font-size:11px;color:var(--color-text-auxiliary)}
+.play-entry-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 4px}
+.play-entry-card{position:relative;display:block;border:1px solid var(--color-border);
+  border-radius:var(--r-card);overflow:hidden;background:var(--color-surface);
+  text-decoration:none;color:inherit}
+.play-entry-card .pe-img{height:122px;background-size:cover;background-position:center;
+  background-color:var(--color-bg)}
+.play-entry-card .pe-body{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px}
+.play-entry-card .pe-body b{font-size:15px;color:var(--color-text-primary);letter-spacing:.04em}
+.play-entry-card .pe-body span{font-size:11px;color:var(--color-text-secondary);line-height:1.5}
+.play-entry-card .pe-arrow{position:absolute;right:10px;bottom:10px;font-size:18px;
+  color:var(--color-action-primary);line-height:1}
+
+/* 「我的」页购物车入口（顶部购物车图标移除后统一在此体现） */
+.me-cart-entry{position:relative;display:flex;align-items:center;gap:12px;padding:14px;
+  text-decoration:none;color:inherit}
+.me-cart-entry .mce-ico{flex:none;width:40px;height:40px;border-radius:50%;
+  background:var(--color-action-primary);color:var(--color-on-primary);
+  display:flex;align-items:center;justify-content:center;font-size:var(--fs-body);font-weight:600}
+.me-cart-entry .mce-body{flex:1;display:flex;flex-direction:column;gap:3px}
+.me-cart-entry .mce-body b{font-size:15px;color:var(--color-text-primary)}
+.me-cart-entry .mce-body span{font-size:11px;color:var(--color-text-secondary)}
+.me-cart-entry .mce-arrow{font-size:18px;color:var(--color-text-auxiliary)}
+.me-cart-entry .badge{top:10px;right:26px}
+
+/* 修复：page-tab 下首张头图抵消旧的 -16px 顶部负 margin，避免顶部被裁切；保留左右负 margin 撑满整宽 */
+.page-tab>.hero:first-child{margin-top:0}
+
+/* ============================================================
+   禾安四季 V2-v18：主Tab头图居中留边距 + 恢复圆角
+   ============================================================ */
+/* 撤销 v17 全宽直角：头图不再用负 margin 撑满整屏，改为居中于 page 内容区（左右留边距），
+   并恢复圆角，与玩场入口卡片圆角风格统一。覆盖 v17 的 margin-top:0 与 border-radius:0 !important。 */
+.page-tab>.hero.editorial.hero-20x9:first-child{
+  margin:0 auto var(--sp-2);
+  width:100%;
+  border-radius:var(--r-card) !important;
+  overflow:hidden;
+}
+/* 子分类详情页横幅同样居中留边距 + 圆角 */
+.sub-hero-strip{
+  margin:0 auto 8px;
+  width:100%;
+  border-radius:var(--r-card) !important;
+}
+
+/* ============================================================
+   禾安四季 V2-v22：活动中心横图大卡片 + 空间预约横版大卡片
+   ============================================================ */
+/* 首页活动中心：16:9 吸睛横图，标题/日期压在图上带渐变遮罩，图下补地点与价格。 */
+.act-hero-card{display:block;margin:0 0 12px;border-radius:var(--r-card);overflow:hidden;
+  background:var(--color-surface);border:1px solid var(--color-border);text-decoration:none;color:inherit}
+.act-hero-card .ahc-cover{position:relative;width:100%;aspect-ratio:16 / 9;background-size:cover;
+  background-position:center;background-color:var(--color-bg)}
+@supports not (aspect-ratio:16/9){.act-hero-card .ahc-cover{height:0;padding-bottom:56.25%}}
+.act-hero-card .ahc-shade{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 34%,rgba(0,0,0,0) 42%,rgba(0,0,0,.66) 100%)}
+.act-hero-card .ahc-top{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+.act-hero-card .ahc-top .tag{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.act-hero-card .ahc-top .tag.warn{background:rgba(178,58,40,.92);color:#fff}
+.act-hero-card .ahc-bottom{position:absolute;left:14px;right:14px;bottom:12px;color:#fff}
+.act-hero-card .ahc-bottom h3{margin:0 0 4px;font-size:18px;font-weight:700;line-height:1.3;
+  text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.act-hero-card .ahc-date{font-size:12px;opacity:.94}
+.act-hero-card .ahc-info{display:flex;flex-direction:column;gap:4px;padding:10px 14px 12px}
+.act-hero-card .ahc-loc{font-size:12px;color:var(--color-text-secondary)}
+.act-hero-card .ahc-price{display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;color:var(--color-text-primary);font-weight:600}
+.act-hero-card .ahc-go{font-size:12px;font-weight:400;color:var(--color-action-primary)}
+
+/* 玩场空间预约：16:9 横版大卡片竖向排列（v24：不滑动，直接竖排），信息压在图上，观感与活动中心统一。 */
+.space-hero-rail{display:flex;flex-direction:column;gap:12px;padding:2px 2px 8px}
+.space-hero-card{flex:none;width:100%;display:block;border-radius:var(--r-card);
+  overflow:hidden;border:1px solid var(--color-border);background:var(--color-surface);
+  text-decoration:none;color:inherit}
+.space-hero-card .shc-cover{position:relative;width:100%;aspect-ratio:16 / 9;background-size:cover;
+  background-position:center;background-color:var(--color-bg)}
+@supports not (aspect-ratio:16/9){.space-hero-card .shc-cover{height:0;padding-bottom:56.25%}}
+.space-hero-card .shc-shade{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.7) 100%)}
+.space-hero-card .shc-body{position:absolute;left:14px;right:14px;bottom:12px;
+  display:flex;flex-direction:column;gap:3px;color:#fff}
+.space-hero-card .shc-body b{font-size:17px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.space-hero-card .shc-body span{font-size:12px;opacity:.94}
+.space-hero-card .shc-body .shc-price{font-size:13px;font-weight:600;color:#ffd9a8;margin-top:2px}
+
+/* v24 禾露饮集：分类标题 + 英文名（¥30–48 官方饮品单） */
+.drink-cate-title{display:flex;align-items:baseline;gap:8px;margin:16px 2px 8px;padding-left:2px;border-left:3px solid var(--gold)}
+.drink-cate-title b{font-size:15px;color:var(--color-text-primary)}
+.drink-cate-title span{font-size:11px;letter-spacing:.08em;color:var(--color-text-auxiliary)}
+.drink-en{font-size:11px;color:var(--color-text-auxiliary);margin:-2px 0 6px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v48 禾露饮集：方形商品卡，一行两个（图在上、信息在下，手机窄屏也撑满） */
+.drink-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.drink-buy-card{padding:8px;margin:0;overflow:hidden;display:flex;flex-direction:column}
+.drink-buy-card .imgbox{width:100%;border-radius:var(--r-tag);overflow:hidden}
+.dbc-body{padding:8px 2px 2px;display:flex;flex-direction:column;flex:1;min-width:0}
+.dbc-body h3{font-size:var(--fs-body);font-weight:600;margin:0 0 3px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbc-body .drink-en{font-size:10px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbc-body .price-line{margin:0 0 8px}
+.dbc-body .price-line .price{font-size:var(--fs-body)}
+.dbc-controls{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.dbc-temps{display:flex;gap:5px}
+.dbc-temps .chip{flex:1;min-width:0;min-height:34px;padding:0 4px;font-size:12px;text-align:center}
+.dbc-step{display:flex;justify-content:flex-end}
+.dbc-step .stepper{width:100%;justify-content:space-between}
+.dbc-step .step-btn{flex:1;min-height:34px}
+.dbc-step .step-val{flex:1;text-align:center}
+
+/* ============================================================
+   v60 主 Tab 头图轮播：20:9、原生横向滑动吸附、指示点、可点开放大
+   ============================================================ */
+.hero-carousel{position:relative;width:100%;margin:0 auto var(--sp-2);border-radius:var(--r-card) !important;overflow:hidden;aspect-ratio:20/9;background:var(--color-bg)}
+@supports not (aspect-ratio:20/9){ .hero-carousel{height:0;padding-bottom:45%} }
+.hc-track{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hc-track::-webkit-scrollbar{display:none}
+.hc-slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative}
+.hc-imgbtn{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.hc-imgbtn img{display:block;width:100%;height:100%;object-fit:cover}
+.hc-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none;z-index:2}
+.hc-dot{width:6px;height:6px;border-radius:6px;background:rgba(255,255,255,.5);transition:width .2s,background .2s}
+.hc-dot.on{width:18px;background:#fff}
+.hc-count{position:absolute;right:10px;bottom:9px;z-index:2;font-size:11px;color:#fff;background:rgba(0,0,0,.4);padding:2px 8px;border-radius:10px;line-height:1.4}
+/* 全屏无框看图（v60）：替代旧的外框 dialog，黑色全屏、图片 contain、可左右翻页 */
+.lb-mask{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.lb-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lb-track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:center}
+.lb-track::-webkit-scrollbar{display:none}
+.lb-slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:44px 8px 64px;box-sizing:border-box}
+.lb-slide img{max-width:100%;max-height:100%;object-fit:contain;display:block;border-radius:2px}
+.lb-close{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:38px;text-align:center;cursor:pointer}
+.lb-count{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:5;text-align:center;color:rgba(255,255,255,.9);font-size:13px;letter-spacing:.08em}
+.lb-tip{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 18px);z-index:4;text-align:center;color:rgba(255,255,255,.5);font-size:11px;pointer-events:none}
+/* 详情封面完整显示（v60）：限高不裁切，点开放大 */
+.cover-fit{display:block;width:100%;padding:0;border:0;background:var(--color-bg);cursor:pointer;overflow:hidden;border-radius:var(--r-card)}
+.cover-fit img{display:block;width:100%;height:auto;max-height:64vh;object-fit:contain;margin:0 auto;background:var(--color-bg)}
+/* v60 底部购买三按钮：购物车 / 加入购物车 / 立即购买，等宽不挤、不重复价格 */
+.bottom-bar.buy-trio{gap:8px}
+.bottom-bar.buy-trio .btn{min-width:0;padding:0 8px;font-size:14px}
+.bottom-bar.buy-trio .cart-ico{flex:0 0 56px;font-size:12px}
+.bottom-bar.buy-trio .badge{top:-6px;right:-4px}
+
+/* ============================================================
+   v66 体验与转化优化补丁
+   ============================================================ */
+/* P2.10 活动卡余席独立角标（暖色底，与价格分离） */
+.ahc-top{display:flex;justify-content:flex-end;align-items:flex-start;gap:6px}
+.ahc-seat{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:12px;
+  font-size:11px;font-weight:600;color:#fff;background:var(--color-action-primary);
+  box-shadow:0 1px 4px rgba(0,0,0,.18);white-space:nowrap}
+.ahc-seat.hot{background:var(--color-warning,#C96F4A)}          /* 暖色：仅剩少量席位 */
+.ahc-seat.full{background:var(--color-text-auxiliary);opacity:.85} /* 已满员：置灰 */
+/* P2.9 查看全部活动按钮（44px 热区） */
+.act-more-btn{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;
+  border:1px dashed var(--color-border);border-radius:var(--r-btn);color:var(--color-action-primary);
+  font-size:13px;font-weight:600;letter-spacing:.04em}
+.act-more-btn:active{opacity:.75}
+/* 卡片标题长文案双行省略；卡片固定高度避免加载前后跳动 */
+.act-hero-card h3,.list-card h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;text-overflow:ellipsis;max-height:2.9em;line-height:1.45}
+.ahc-bottom h3{color:#fff}
+/* P2.11 农事日历横滑渐隐 + 下一张露出提示 */
+.cal-scroll{position:relative;margin-right:-16px}
+.cal-scroll .cal-track{padding-right:28px}  /* 末张右侧留白，露出下一张约 12px */
+.cal-fade{position:absolute;top:0;right:0;bottom:4px;width:56px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,0) 0%,var(--color-bg) 78%);
+  display:flex;align-items:flex-end;justify-content:flex-end;padding-bottom:6px}
+.cal-fade span{font-size:10px;color:var(--color-text-auxiliary);white-space:nowrap;opacity:.85}
+/* P1 空态插画增强 + 加载失败重试态 */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 20px;text-align:center;color:var(--color-text-auxiliary)}
+.empty-ico{width:56px;height:56px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);
+  position:relative;margin-bottom:12px}
+.empty-ico::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);
+  border:2px solid var(--color-secondary);border-radius:6px 6px 6px 0}
+.empty-ico::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%);
+  border-radius:50%;background:var(--color-secondary)}
+.empty p{margin:0 0 14px;font-size:14px}
+.error-state{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 20px;text-align:center}
+.error-state .err-msg{font-size:14px;color:var(--color-text-auxiliary)}
+/* P1.5/P2.14 小可点元素热区 ≥44×44（视觉不变，伪元素撑大） */
+.chip,.seg,.cal-more,.next-link{position:relative;min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+.chip::after,.seg::after,.next-link::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+.badge.corner{min-width:44px;min-height:44px}
+/* P1.6 iOS 键盘遮挡：聚焦输入框时预留空间 */
+.field input,.field textarea,.field select{scroll-margin-bottom:120px}
+/* P2.2 详情页 CTA 吸底（sticky 已在 .bottom-bar，补强阴影与层级） */
+.bottom-bar{box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+/* P2.1 席位/价格兜底说明 */
+.price-unit{font-size:12px;color:var(--color-text-auxiliary);margin-left:2px}
+.sub-note{font-size:12px;color:var(--color-text-auxiliary);margin-top:4px}
+/* 六、H5 版本更新提示条：顶部非阻断，浅色条，不遮挡操作 */
+/* v790 修复：fixed 脱离文档流，不再把 #app-scroll 整体下推 44px 导致底部按钮被挤出屏幕。
+   提示条出现时给 body 加 .has-ver-tip，滚动容器高度相应减去条高，吸底区恢复可点。 */
+.ver-tip{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:12px;
+  min-height:40px;padding:6px 14px;padding-top:calc(6px + env(safe-area-inset-top));
+  background:var(--color-secondary);color:#1E1A12;font-size:13px;font-weight:600;letter-spacing:.02em;
+  box-shadow:0 2px 8px rgba(0,0,0,.12)}
+body.has-ver-tip #app-scroll{height:calc(100vh - 44px);height:calc(100svh - 44px);margin-top:44px}
+.ver-tip button{min-height:32px;padding:0 14px;border:0;border-radius:16px;background:#1E1A12;color:#fff;
+  font-size:12px;font-weight:600}
+.ver-tip button:active{opacity:.8}
+/* 一.5 全屏容器 svh 兜底（旧浏览器回退 vh；不用 dvh，避免 iOS 上随工具栏重算导致跳动） */
+.page-tab{min-height:calc(100vh - 58px);min-height:calc(100svh - 58px)}
+/* P3.5 平板/横屏居中容器 + 网格自适应 */
+@media (min-width:720px){
+  .act-hero-card,.goods-card{scroll-margin-top:70px}
+  #app{padding-left:12px;padding-right:12px}
+}
+/* P3.4 减少动态效果：平滑滚动在“减弱动效”偏好下退回即时 */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+/* v73：悬浮客服入口已移除——联系方式统一收拢到「我的 → 联系客服」的二维码卡片。
+   原 .service-fab 样式保留仅为存档，不再有任何元素输出。 */
+
+/* v73 公众号/客服号二维码卡片：两列并排，点击调用 A.viewImage 全屏放大 */
+.qr-contact{padding:14px}
+.qr-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qr-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;
+  border:1px solid var(--color-border);border-radius:var(--r-tag);background:var(--color-surface);
+  cursor:pointer;min-height:44px}
+.qr-item:active{opacity:.75}
+.qr-item img{width:100%;max-width:150px;aspect-ratio:1/1;object-fit:contain;background:#fff;
+  border-radius:8px;display:block}
+.qr-item span{font-size:var(--fs-caption);color:var(--color-text-primary);font-weight:600}
+
+/* ============================================================
+   v68 闪屏修复补充
+   ============================================================ */
+/* 1. 移动端点击高亮兜底：通配符已在上方设置，这里对可点元素再显式声明一次，
+   防止微信 X5 / WKWebView 对 a、button 单独施加灰色点击遮罩。 */
+a,button,[data-nav],.tab,.chip,.seg,[role="button"]{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+}
+
+/* ============================================================
+   v76 UI 提升：P0 首屏决策卡 / P1 金额反馈 / P1 结果闭环 / P1 日历层级
+   全部基于既有语义 token，无新增风格；灰度下靠字号与边框建立层级。
+   ============================================================ */
+/* —— P0 决策卡：价格最大锚点、余量次之、截单轻量标签、价值一句话 —— */
+/* v76.1 修复：决策卡复用 .list-card 的 display:flex 会被当成「左图+右信息」横向排列，
+   导致 dc-head/value/figures/tags/thumb 五个块被压成窄列、中文逐字竖排、图片宽度归零。
+   这里覆盖为 block 让五块纵向堆叠；list-card 的 gap 对 block 无效，块间距由各子元素 margin 提供。 */
+.decision-card{display:block;padding:14px 14px 12px;border-color:var(--color-action-primary)}
+.dc-head{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.dc-name{font-size:var(--fs-body);font-weight:600;color:var(--color-text-primary)}
+.dc-value{font-size:var(--fs-caption);color:var(--color-text-auxiliary);line-height:1.5;margin:2px 0 8px}
+.dc-figures{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.dc-price{font-size:30px;font-weight:700;line-height:1.1;color:var(--color-text-primary);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.dc-cur{font-size:var(--fs-title);font-weight:600;margin-right:1px}
+.dc-unit{font-size:var(--fs-caption);font-weight:400;color:var(--color-text-auxiliary);margin-left:4px}
+.dc-stock{font-size:var(--fs-body);font-weight:600;color:var(--color-text-primary);white-space:nowrap;padding-bottom:4px}
+.dc-stock.low{color:var(--color-warning)}
+.dc-tags{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dc-tag{font-size:var(--fs-caption);color:var(--color-text-auxiliary);border:1px solid var(--color-border);
+  border-radius:var(--r-tag);padding:3px 8px;background:var(--color-bg)}
+.dc-tag.cut{color:var(--color-warning);border-color:var(--color-warning)}
+.dc-tag.cut.urgent{background:var(--color-warning);color:var(--color-on-primary)}
+.dc-thumb{margin-top:10px;border-radius:var(--r-tag);overflow:hidden;background:var(--color-bg);
+  position:relative;aspect-ratio:20/9;pointer-events:none}
+.dc-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.dc-thumb .img-fail-txt{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  text-align:center;font-size:var(--fs-caption);color:var(--color-text-auxiliary);background:var(--cream)}
+.dc-thumb.img-fail .img-fail-txt{display:flex}
+/* 决策卡主按钮：全宽 ≥44px，紧跟卡片首屏可见（按钮规格沿用 .box-main .btn，宽度100%） */
+.list-card.decision-card + .box-main .btn{min-height:48px}
+/* v762 ①：稀缺信号贴近 CTA——按钮上沿轻量小字，余量语义色；仅展示层、数值读快照 */
+.dc-near{text-align:center;font-size:var(--fs-caption);color:var(--color-warning);
+  margin-bottom:5px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+/* v762 ②：箱含→农事日历的定性桥接，左边框语义色；全部沿用现有 token，无新增颜色/字号 */
+.harvest-bridge{margin:0 0 var(--sp-2);padding:9px 12px;background:rgba(31,92,61,.06);
+  border-left:3px solid var(--color-action-primary);border-radius:var(--r-tag);
+  font-size:var(--fs-body);color:var(--color-text-primary)}
+.harvest-bridge small{display:block;margin-top:3px;font-size:var(--fs-caption);color:var(--color-text-auxiliary)}
+.harvest-bridge a{color:var(--color-action-primary);text-decoration:none}
+:root:not([data-theme="light"]) .harvest-bridge{background:rgba(78,158,114,.10)}
+
+/* —— P1 金额微反馈：0.2s 高亮闪动（一次动画，不循环） —— */
+@keyframes amtFlash0{0%{color:var(--color-action-primary);transform:scale(1)}45%{color:var(--color-action-primary);transform:scale(1.06)}100%{transform:scale(1)}}
+.amt-flash{animation:amtFlash0 .2s ease-out;transform-origin:left center;display:inline-block}
+.bottom-bar .amt.amt-flash{transform-origin:left center}
+
+/* —— P1 结果闭环动作条 —— */
+.result-followup{margin-top:18px;padding-top:16px;border-top:1px solid var(--color-border)}
+.rf-hint{font-size:var(--fs-caption);color:var(--color-text-auxiliary);text-align:center;margin-bottom:10px}
+.rf-row{display:flex;gap:8px}
+.rf-btn{flex:1;min-height:44px;border:1px solid var(--color-border);border-radius:var(--r-btn);
+  background:var(--color-surface);color:var(--color-text-primary);font-size:var(--fs-body)}
+.rf-btn:active{opacity:.75}
+
+/* —— P1 日历三级层级强化（横滑结构不变） —— */
+.cal-item.cur{border-color:var(--color-action-primary);box-shadow:0 0 0 1px var(--color-action-primary) inset}
+.cal-when .cal-date{font-size:var(--fs-caption);color:var(--color-text-auxiliary);font-weight:600}
+.cal-text .cal-title{font-size:var(--fs-body);font-weight:600;color:var(--color-text-primary);line-height:1.5;display:block}
+.cal-echo{display:inline-block;margin-top:6px;font-size:var(--fs-micro);color:var(--color-action-primary);
+  border:1px solid var(--color-action-primary);border-radius:var(--r-tag);padding:1px 6px}
+
+/* ============ v775 线上线下闭环 · 转化展示组件（纯展示，不碰交易） ============ */
+/* ① 家庭分摊账本卡：大数拆小，按人数动态测算，非协议承诺 */
+.ledger-card{background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--r-card);padding:15px 16px;margin:10px 0}
+.ledger-card .lc-h{display:flex;align-items:center;gap:7px;font-size:var(--fs-body);font-weight:600;color:var(--color-action-primary);margin-bottom:12px}
+.ledger-card .lc-h svg{width:18px;height:18px;stroke:var(--color-action-primary);fill:none;stroke-width:1.7}
+.ledger-steps{display:flex;align-items:center;justify-content:space-between;position:relative}
+.ledger-steps::before{content:"";position:absolute;left:12%;right:12%;top:22px;height:2px;background:#CFE0D3;z-index:0}
+.ledger-step{position:relative;z-index:1;text-align:center;background:var(--color-bg);padding:0 4px;min-width:66px}
+.ledger-step .lv{font-size:var(--fs-body);color:var(--color-text-auxiliary)}
+.ledger-step .lv.big{font-size:26px;font-weight:700;color:var(--color-action-primary);line-height:1.2}
+.ledger-step .lv.big small{font-size:var(--fs-caption);font-weight:400}
+.ledger-step .lcap{font-size:var(--fs-micro);color:var(--color-text-auxiliary);margin-top:4px}
+.ledger-amber{display:inline-block;background:#F3E6C4;color:#7A5A12;font-size:var(--fs-micro);padding:1px 6px;border-radius:var(--r-tag);margin-left:3px}
+.ledger-card .lc-note{font-size:var(--fs-micro);color:var(--color-text-auxiliary);margin-top:10px;line-height:1.5}
+.ledger-ctrl{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:11px;border-top:1px dashed var(--color-border)}
+.ledger-ctrl label{font-size:var(--fs-caption);color:var(--color-text-auxiliary)}
+.ledger-ctrl input[type=range]{flex:1;accent-color:var(--color-action-primary)}
+.ledger-ctrl .lc-people{min-width:52px;text-align:center;font-weight:700;color:var(--color-action-primary);font-size:var(--fs-body)}
+/* ② 权益折现账单（小票样式） */
+.perk-bill{background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:13px 15px;margin:10px 0;position:relative}
+.perk-bill .pb-tag{position:absolute;right:13px;top:11px;font-size:var(--fs-micro);color:var(--color-text-auxiliary)}
+.perk-bill h4{margin:0 0 8px;font-size:var(--fs-title);color:var(--color-action-primary)}
+.pb-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--color-border);font-size:var(--fs-body)}
+.pb-row .pb-ck{width:16px;height:16px;border-radius:50%;background:var(--color-action-primary);color:#fff;text-align:center;line-height:16px;font-size:11px;flex:0 0 auto}
+.pb-row .pb-amt{margin-left:auto;color:var(--color-action-primary);font-weight:600;font-variant-numeric:tabular-nums}
+.pb-total{display:flex;justify-content:space-between;background:var(--color-action-primary);color:#fff;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:16px;font-weight:700}
+/* ③ 90天抵年费时间轴 */
+.timeline90{margin:10px 0;padding:14px 16px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--r-card)}
+.timeline90 h4{margin:0 0 14px;font-size:var(--fs-body);color:var(--color-action-primary)}
+.tl-track{display:flex;align-items:center;justify-content:space-between;position:relative;padding:0 4px}
+.tl-track::before{content:"";position:absolute;left:8%;right:8%;top:13px;height:2px;background:#CFE0D3;z-index:0}
+.tl-node{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:var(--color-action-primary);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.tl-node.hi{width:36px;height:36px;background:var(--color-secondary);color:#1F1F1F;font-weight:700;box-shadow:0 0 0 3px #F3E6C4}
+.tl-caps{display:flex;justify-content:space-between;font-size:var(--fs-micro);color:var(--color-text-auxiliary);margin-top:6px}
+.tl-note{text-align:center;font-size:var(--fs-body);font-weight:600;color:var(--color-action-primary);margin-top:10px}
+/* ④ 两个100视觉分区：浅绿尝鲜席 vs 深绿创始户 */
+.seat-season{background:#E8F0E9;border-radius:12px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+.seat-season b{color:var(--color-action-primary);font-size:var(--fs-title)}
+.seat-season .seat-pill{font-size:var(--fs-micro);color:var(--color-action-primary);border:1px solid #9DBFA7;border-radius:var(--r-tag);padding:2px 8px}
+.seat-season .progress{background:#CFE0D3;height:4px}
+.seat-founder{background:var(--color-action-primary);border-radius:12px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;color:#fff;margin:10px 0}
+.seat-founder b{font-size:var(--fs-title)}
+.seat-founder .seat-pill{font-size:var(--fs-micro);background:var(--color-secondary);color:#1F1F1F;border-radius:var(--r-tag);padding:2px 8px;font-weight:700}
+.seat-divider{text-align:center;color:var(--color-text-auxiliary);font-size:var(--fs-caption);margin:2px 0}
+/* ⑤ 检测角标 */
+.cert-badge{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-caption);color:var(--color-action-primary);border:1px solid var(--color-action-primary);border-radius:var(--r-tag);padding:4px 10px;background:var(--color-surface)}
+/* ⑥ 首页价值锚 */
+.value-anchor{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--r-card);padding:12px 14px;margin:10px 0;min-height:56px}
+.value-anchor .va-txt{flex:1;font-size:var(--fs-body);color:var(--color-text-primary);line-height:1.5}
+.value-anchor .va-txt b{color:var(--color-action-primary)}
+.value-anchor .va-go{color:var(--color-action-primary);font-size:var(--fs-caption);white-space:nowrap;font-weight:600}
+/* ⑦ 话术浮层：多少钱一斤标准挡回 */
+.sheet-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:flex;align-items:flex-end}
+.info-sheet{width:100%;background:var(--color-bg);border-radius:20px 20px 0 0;padding:20px 20px 26px;max-height:80vh;overflow:auto}
+.info-sheet h3{margin:0 0 12px;font-size:var(--fs-title);color:var(--color-action-primary)}
+.info-sheet p{font-size:var(--fs-body);line-height:1.7;margin:8px 0;color:var(--color-text-primary)}
+.info-sheet .sheet-close{display:block;width:100%;min-height:44px;margin-top:16px;border:0;border-radius:var(--r-btn);background:var(--color-action-primary);color:#fff;font-size:var(--fs-body);font-weight:600}
+
+/* ===== v777 首页三幕主视觉：叙事文案层 + 色签 + 索引条（纯展示） ===== */
+.hc-narrative{position:absolute;inset:0;z-index:1;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;background:linear-gradient(180deg,rgba(0,0,0,.06) 18%,rgba(0,0,0,.62) 100%)}
+.hc-narrative .hc-scene{position:absolute;top:12px;left:12px;color:#fff;font-size:var(--fs-micro);font-weight:700;letter-spacing:.04em;padding:3px 10px;border-radius:var(--r-tag)}
+.hc-narrative .hc-nr-bottom{max-width:80%}
+.hc-narrative .hc-headline{color:#fff;font-size:var(--fs-title);font-weight:800;letter-spacing:.02em;line-height:1.25;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.hc-narrative .hc-subline{color:rgba(255,255,255,.92);font-size:var(--fs-caption);margin-top:3px;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.hc-narrative .hc-cta{position:absolute;right:12px;bottom:14px;pointer-events:auto;color:var(--color-action-primary);background:rgba(255,255,255,.94);font-size:var(--fs-caption);font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap}
+.hc-scenebar{display:flex;align-items:center;gap:0;background:var(--color-surface);border-top:1px solid var(--color-border)}
+.hc-scene-tab{flex:1;min-height:38px;border:0;background:transparent;color:var(--color-text-auxiliary);font-size:var(--fs-caption);font-weight:600;position:relative;cursor:pointer}
+.hc-scene-tab.on{color:var(--color-action-primary)}
+.hc-scene-tab.on::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:2px;background:var(--color-secondary);border-radius:2px 2px 0 0}
+
+/* ===== v777 农场活动引流闭环（纯展示） ===== */
+.farm-trail-strip{background:linear-gradient(135deg,#f3f7f2,#eef4ee);border:1px solid #d6e4d9;border-radius:var(--r-card);padding:12px 13px;margin:4px 0 12px}
+.fts-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.fts-eyebrow{font-size:var(--fs-caption);font-weight:700;color:var(--color-action-primary);letter-spacing:.02em}
+.fts-more{font-size:var(--fs-caption);color:var(--color-action-primary)}
+.fts-flow{display:flex;align-items:center;gap:4px}
+.fts-step{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+.fts-no{width:20px;height:20px;flex:0 0 auto;border-radius:6px;color:#fff;font-size:var(--fs-micro);font-weight:700;display:flex;align-items:center;justify-content:center}
+.fts-txt{min-width:0;display:flex;flex-direction:column}
+.fts-txt b{font-size:var(--fs-caption);color:var(--color-text-primary)}
+.fts-txt em{font-size:var(--fs-micro);color:var(--color-text-auxiliary);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fts-arrow{color:var(--color-text-auxiliary);font-size:var(--fs-title);flex:0 0 auto}
+.fts-foot{font-size:var(--fs-micro);color:var(--color-text-auxiliary);margin-top:9px;padding-top:8px;border-top:1px dashed #cfdccc;line-height:1.5}
+/* 承接页 */
+.trail-intro{font-size:var(--fs-body);color:var(--color-text-primary);line-height:1.7;padding:2px 4px 14px}
+.trail-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.trail-card{display:flex;gap:11px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--r-card);padding:13px}
+.trail-box{border-color:var(--color-action-primary);background:linear-gradient(135deg,#f3f7f2,#fff)}
+.trail-no{width:28px;height:28px;flex:0 0 auto;border-radius:8px;color:#fff;font-size:var(--fs-body);font-weight:700;display:flex;align-items:center;justify-content:center}
+.trail-body{min-width:0;flex:1}
+.trail-label{font-size:var(--fs-micro);color:var(--color-secondary);font-weight:700;letter-spacing:.04em}
+.trail-title{font-size:var(--fs-body);font-weight:700;color:var(--color-text-primary);margin-top:2px}
+.trail-desc{font-size:var(--fs-caption);color:var(--color-text-auxiliary);margin-top:4px;line-height:1.5}
+.trail-meta{font-size:var(--fs-caption);color:var(--color-action-primary);margin-top:6px}
+/* 活动详情带走卡 */
+.take-home-card{margin:12px 0;border:1px solid var(--color-action-primary);border-radius:var(--r-card);padding:14px;background:linear-gradient(135deg,#f3f7f2,#fff)}
+.thc-eyebrow{font-size:var(--fs-micro);font-weight:700;color:var(--color-action-primary);letter-spacing:.04em}
+.thc-title{font-size:var(--fs-body);font-weight:700;color:var(--color-text-primary);margin:4px 0 6px}
+.thc-desc{font-size:var(--fs-caption);color:var(--color-text-primary);line-height:1.6}
+.thc-note{font-size:var(--fs-micro);color:var(--color-text-auxiliary);line-height:1.6;margin-top:6px}
+.thc-btn{display:block;text-align:center;margin-top:10px;background:var(--color-action-primary);color:#fff;font-size:var(--fs-caption);font-weight:700;border-radius:var(--r-btn);padding:9px}
+
+/* ===== v777 权益折现账单脚注（非现金不可提现） ===== */
+.perk-bill .pb-foot{font-size:var(--fs-micro);color:var(--color-text-auxiliary);line-height:1.6;margin-top:9px;padding-top:8px;border-top:1px dashed var(--color-border)}
+.timeline90 .tl-note{line-height:1.6}
+/* v788 升单区：沉稳墨绿+暖金，差异卡/线性测算/窗口期，不喧哗 */
+.up-phase{font-size:var(--fs-micro);font-weight:600;padding:2px 9px;border-radius:var(--r-tag);border:1px solid var(--color-border);color:var(--color-text-secondary);white-space:nowrap}
+.up-phase.prime{background:var(--color-action-primary);color:#fff;border-color:var(--color-action-primary)}
+.up-phase.late{background:var(--color-bg-page,#faf8f3);color:var(--color-text-auxiliary)}
+.up-window-tip{font-size:var(--fs-micro);line-height:1.6;color:var(--color-text-secondary);background:var(--color-bg-page,#faf8f3);border-left:2px solid var(--color-action-primary);padding:8px 11px;border-radius:0 8px 8px 0;margin:8px 0}
+.up-calc{background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;padding:11px 13px;margin:10px 0}
+.up-calc-row{display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-body);padding:4px 0;color:var(--color-text-secondary)}
+.up-calc-row b{color:var(--color-text-primary)}
+.up-calc-row .up-hl{color:var(--color-action-primary)}
+.up-calc-formula{font-size:var(--fs-micro);line-height:1.6;color:var(--color-text-auxiliary);margin-top:7px;padding-top:7px;border-top:1px dashed var(--color-border)}
+.up-compare{display:flex;gap:9px;margin:10px 0}
+.up-col{flex:1;min-width:0;border:1px solid var(--color-border);border-radius:12px;padding:11px 11px 8px;background:var(--color-surface)}
+.up-col.hl{border-color:var(--color-action-primary);background:var(--color-surface-subtle,var(--color-surface))}
+.up-col-h{font-size:var(--fs-micro);font-weight:700;color:var(--color-text-secondary);padding-bottom:7px;margin-bottom:5px;border-bottom:1px solid var(--color-border)}
+.up-col.hl .up-col-h{color:var(--color-action-primary)}
+.up-row{display:flex;flex-direction:column;gap:1px;padding:5px 0;font-size:var(--fs-micro)}
+.up-row span{color:var(--color-text-auxiliary)}
+.up-row b{font-size:var(--fs-body);color:var(--color-text-primary);font-weight:700}
+.up-gift{font-size:var(--fs-micro);line-height:1.6;color:var(--color-text-secondary);background:var(--color-bg-page,#faf8f3);border:1px dashed var(--color-border);border-radius:10px;padding:9px 12px;margin:10px 0}
+.up-clear-note{font-size:var(--fs-micro);line-height:1.6;color:var(--color-text-auxiliary);margin-top:10px;padding-top:9px;border-top:1px dashed var(--color-border)}
+/* v777 修正：三幕索引条作为轮播兄弟层，不被 aspect-ratio+overflow:hidden 裁切 */
+.hc-narrative-wrap{position:relative;width:100%}
+.hc-narrative-wrap .hero-carousel{margin-bottom:0;border-radius:var(--r-card) var(--r-card) 0 0 !important}
+.hc-narrative-wrap .hc-scenebar{border-radius:0 0 var(--r-card) var(--r-card);overflow:hidden}
+
+/* ============================================================
+   v780 首页形象系统（A批）：把有规范无执行的组件拉回 token
+   作用域仅首页相关组件，不影响玩场/农场/详情其他页面
+   ============================================================ */
+/* ① 品牌锁（视觉锤+字标+副名），替代原棕色色签 */
+.hc-narrative .hc-brandlock{position:absolute;top:13px;left:14px;display:flex;align-items:center;gap:8px;z-index:2}
+.hc-narrative .hc-leaf{display:inline-block;width:14px;height:14px;flex:none;background:var(--color-on-primary);
+  border-radius:0 70% 0 70%;transform:rotate(-10deg);opacity:.92}
+.hc-narrative .hc-bl-text{display:flex;flex-direction:column;line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.hc-narrative .hc-bl-text b{font-size:14px;font-weight:800;letter-spacing:.06em;color:#fff}
+.hc-narrative .hc-bl-text em{font-size:9px;font-style:normal;letter-spacing:.12em;color:rgba(255,255,255,.85);margin-top:2px}
+/* ② 头图价值主张文案抬到与品牌锁平衡：标题锁两级字阶 */
+.hc-narrative .hc-headline{font-size:var(--fs-title);font-weight:800}
+.hc-narrative .hc-subline{font-size:var(--fs-caption)}
+/* ③ 索引条下划线从暖金改品牌绿，统一印象 */
+.hc-scene-tab.on::after{background:var(--color-action-primary)}
+/* ④ 价格收敛为全页唯一锚点 24px（原30px越权） */
+.dc-price{font-size:var(--fs-display);font-weight:800}
+/* ⑤ 角标收敛：每屏余量信号只强调一处，满底红改描边 */
+.ahc-seat.hot{background:rgba(158,58,34,.08);color:var(--color-warning);border:1px solid var(--color-warning)}
+.dc-tag.cut.urgent{background:rgba(158,58,34,.1);color:var(--color-warning)}
+/* ⑥ 留白：卡片间距与区块节奏放大 */
+.sec{margin:0 0 var(--sp-4)}
+.sec-title{margin-bottom:var(--sp-2)}
+.list-card{padding:var(--sp-2)}
+.farm-trail-strip{padding:14px;margin:6px 0 var(--sp-2)}
+/* ⑦ 图片调性统一：轻微降饱和，向自然纪实收敛 */
+.hc-narrative-wrap img,.decision-card img,.act-hero-card img{filter:saturate(.92)}
+
+/* ============================================================
+   v780 架构重排（C批）：归拢补丁细条、修日历浮层截断、订阅转化卡
+   ============================================================ */
+/* ① 当周采收桥接并入日历导语 */
+.cal-bridge{font-size:var(--fs-caption);color:var(--color-text-auxiliary);line-height:1.6;margin:-4px 0 10px;padding:8px 11px;background:rgba(31,92,61,.05);border-left:2px solid var(--color-action-primary);border-radius:0 var(--r-tag) var(--r-tag) 0}
+.cal-bridge a{color:var(--color-action-primary);text-decoration:none;font-weight:600}
+:root:not([data-theme="light"]) .cal-bridge{background:rgba(78,158,114,.08)}
+/* ② 滑动提示改为轨道下方独立行，不再压住卡片 */
+.cal-fade{display:none}
+.cal-swipe-hint{font-size:var(--fs-micro);color:var(--color-text-auxiliary);text-align:right;margin:-2px 2px 4px}
+/* ③ 订阅转化卡：金棕描边收敛为品牌绿，账本并入卡内次级栏 */
+.sub-entry-card{border-color:var(--color-action-primary)}
+.se-badge{background:var(--color-action-primary)}
+.sub-budget{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-6px;padding:11px 14px;background:var(--color-bg);border:1px solid var(--color-border);border-top:0;border-radius:0 0 var(--r-card) var(--r-card);font-size:var(--fs-caption);color:var(--color-text-auxiliary);text-decoration:none}
+.sub-budget b{color:var(--color-action-primary);white-space:nowrap;font-weight:700}
+.sub-convert .sub-entry-card{border-radius:var(--r-card) var(--r-card) 0 0;margin-bottom:0}
+
+/* ============================================================
+   v782 D3 精修：品牌锁 SVG 叶片 + 一条龙三步间距 + 订阅卡前置
+   ============================================================ */
+/* ① SVG 叶片精致化：覆盖原 span 圆角块样式 */
+.hc-narrative .hc-leaf{display:inline-block;width:17px;height:17px;flex:none;background:none;border-radius:0;transform:none;opacity:.95;color:var(--color-on-primary);filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+/* ② 一条龙三步：第三步加入后缩小字号/间距，保证三段都能显示完整 */
+.farm-trail-strip .fts-step{flex:1 1 0;min-width:0;gap:4px}
+.farm-trail-strip .fts-txt b{font-size:var(--fs-micro)}
+.farm-trail-strip .fts-txt em{font-size:9px}
+.farm-trail-strip .fts-no{width:18px;height:18px}
+.farm-trail-strip .fts-arrow{font-size:var(--fs-caption)}
+
+/* ============================================================
+   v783 D4 专家会诊改造：节奏卡收敛为「本周取菜安排」信息条
+   ============================================================ */
+/* ① 去掉右侧 CTA 后，标题区不再预留 96px 空位，时间信息更舒展 */
+.time-anchor .ta-head{padding-right:0}
+/* ② 三节点时间轴压成一行状态文案：去掉圆点轴，改为轻量状态句 */
+.ta-oneline{display:block;margin-top:12px;padding-top:10px;border-top:1px dashed var(--color-border);
+  font-size:var(--fs-caption);font-weight:600;letter-spacing:.02em;color:var(--color-action-primary)}
+.time-anchor.urgent .ta-oneline{color:var(--win-closing)}
+.time-anchor.closed .ta-oneline{color:var(--color-text-auxiliary)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .time-anchor.urgent .ta-oneline{color:var(--color-warning)}
+}
+[data-theme="dark"] .time-anchor.urgent .ta-oneline{color:var(--color-warning)}
+/* ③ 限购/上限禁用态改细描边：与次级按钮同款，不再冒充首屏实心主角 */
+.box-main .btn.secondary.block:disabled{color:var(--color-text-auxiliary);border-color:var(--color-border);background:transparent;opacity:.9}
+
+/* ============================================================
+   v785 B方案：专家组100分差距会诊落地（安全区 + 三条确认口径）
+   ============================================================ */
+/* P0-4 焦点收敛：头图 CTA 从白实心胶囊降为轻量描边文字链，实心焦点只留"加入本周" */
+.hc-narrative .hc-cta{background:transparent!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.85);border-radius:var(--r-btn);
+  padding:5px 12px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* P0-6 主色一致性：文字链高亮统一走主色，去掉深/浅两套绿在强调元素上的漂移（实心CTA因深色可读性保留适配色） */
+.hc-scene-tab.on{color:var(--color-action-primary)}
+/* P1-8 箱含清单：右侧渐隐提示还有更多，解决横排到边即被裁、无滑动暗示 */
+.crop-scroll{-webkit-mask-image:linear-gradient(to right,#000 0,#000 88%,transparent 100%);
+  mask-image:linear-gradient(to right,#000 0,#000 88%,transparent 100%);padding-right:12px}
+/* P1-2 整卡热区：决策卡大图可被点击进详情（卡片根 data-act 统一委托），不再只有名称一行可点 */
+.decision-card .dc-thumb{pointer-events:auto}
+/* v792（应用户要求）：移除三幕索引条上方的滑动提示行，只保留 3 个场景标签。
+   原为纯 CSS ::before 伪元素，整条规则已删除；.hc-scenebar 自带 border-top/背景，布局不受影响。 */
+
+/* ============================================================
+   v786 B方案全量：四专家全页面100分优化（视图/文案/样式层）
+   ============================================================ */
+/* P0-E 订阅决策页信任状模块：三栏复用入口，视觉轻量不抢主按钮 */
+.trust-proof{display:flex;gap:8px;margin:0 0 4px;padding:10px 0;border-bottom:1px solid var(--color-border)}
+.trust-proof .tp-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;
+  padding:9px 4px;border:1px solid var(--color-border);border-radius:var(--r-card);color:var(--color-text-primary);text-decoration:none}
+.trust-proof .tp-item b{font-size:13px;color:var(--color-action-primary)}
+.trust-proof .tp-item span{font-size:var(--fs-micro);color:var(--color-text-auxiliary)}
+[data-theme="dark"] .trust-proof .tp-item b{color:var(--color-action-primary)}
+/* P1 价格视觉令牌：全站价签统一走 display 级 + 主色，不动硬验收 24px 字号 */
+.price,.dc-price,.price-line .price{font-weight:800}
+/* P1 卡片圆角刻度：统一 16/12/6 三级 + 1px 边框 */
+.trust-proof .tp-item{border-radius:12px}
+
+/* ===== v789 订阅权益中心：绿金沉稳、零投影无渐变、去促销感 ===== */
+.bf-demo-banner{font-size:var(--fs-micro);line-height:1.6;color:#8a6d3b;background:var(--color-bg-page,#f7f4ea);border:1px solid #e6d9b8;border-radius:9px;padding:8px 11px;margin:10px 0}
+.bf-anchor{display:flex;gap:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;padding:11px 0;margin:10px 0}
+.bf-anchor span{flex:1;text-align:center;font-size:var(--fs-micro);color:var(--color-text-auxiliary);border-right:1px solid var(--color-border)}
+.bf-anchor span:last-child{border-right:none}
+.bf-anchor b{display:block;font-size:var(--fs-body);color:var(--color-action-primary);font-weight:700;margin-bottom:2px}
+.bf-badge{font-size:var(--fs-micro);padding:2px 8px;border-radius:var(--r-tag);border:1px solid var(--color-border);color:var(--color-text-auxiliary);white-space:nowrap}
+.bf-badge.ok{color:var(--color-action-primary);border-color:var(--color-action-primary)}
+.bf-auto-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--color-border);font-size:var(--fs-body)}
+.bf-auto-row:last-child{border-bottom:none}
+.bf-auto-row span:first-child{flex:1;color:var(--color-text-primary)}
+.bf-auto-row b{color:var(--color-action-primary);font-weight:700;font-variant-numeric:tabular-nums}
+.bf-balance-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;padding:12px 13px;margin-bottom:9px}
+.bf-bal-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bf-name{font-size:var(--fs-body);font-weight:600;color:var(--color-text-primary)}
+.bf-count{font-size:var(--fs-micro);color:var(--color-text-secondary);white-space:nowrap}
+.bf-count b{font-size:18px;color:var(--color-action-primary);font-weight:800;font-variant-numeric:tabular-nums}
+.bf-bar{height:4px;border-radius:3px;background:var(--color-border);overflow:hidden;margin:9px 0 7px}
+.bf-bar i{display:block;height:100%;background:var(--color-action-primary);border-radius:3px}
+.bf-bal-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-micro);color:var(--color-text-auxiliary)}
+.bf-off{font-size:var(--fs-micro);color:var(--color-text-auxiliary)}
+.bf-code-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;padding:16px 13px 11px;text-align:center}
+.bf-code-label{font-size:var(--fs-micro);color:var(--color-text-secondary)}
+.bf-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:26px;letter-spacing:5px;font-weight:700;color:var(--color-action-primary);padding:10px 0;cursor:pointer;font-variant-numeric:tabular-nums}
+.bf-code.big{font-size:38px;letter-spacing:8px}
+.bf-code-foot{font-size:var(--fs-micro);color:#8a6d3b;border-top:1px dashed var(--color-border);margin-top:10px;padding-top:8px}
+.bf-log-row{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--color-border);font-size:var(--fs-micro)}
+.bf-log-row:last-child{border-bottom:none}
+.bf-log-row b{color:var(--color-action-primary)}
+/* 权益价值参考：长文案不再走金额右对齐 */
+.perk-bill .pb-row .pb-amt{font-size:var(--fs-micro);font-weight:500;color:var(--color-text-secondary);text-align:right;white-space:normal;max-width:56%;line-height:1.5}
+/* 店员权益核销结果行 */
+.bf-verify-title{font-size:var(--fs-micro);font-weight:700;color:var(--color-text-secondary);margin:10px 0 4px;padding-top:8px;border-top:1px dashed var(--color-border)}
+.bf-verify-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--color-border);font-size:var(--fs-micro)}
+.bf-verify-row .bf-name{flex:1;font-size:var(--fs-micro)}
+.bf-verify-row .bf-rem{color:var(--color-text-secondary);white-space:nowrap}

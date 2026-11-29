@@ -1,0 +1,4834 @@
+{
+ "schemaVersion": 1,
+ "version": 241,
+ "publishedAt": "2026-11-27T15:35:00+08:00",
+ "note": "v241 台账克菌灵补「生物源」定语；酱腌菜瓶身标示改为到店手写",
+ "content": {
+  "homeHero": "到农场、吃一顿、带一箱回家",
+  "homeHeroSub": "大理 · 听湖农场",
+  "homeHeroImg": "assets/v31-home-hero.webp",
+  "heroCarousels": {
+   "home": [
+    {
+     "src": "assets/v31-home-hero.webp",
+     "alt": "禾安四季 · 大理自然农场",
+     "sceneLabel": "到农场",
+     "sceneColor": "#8B6F47",
+     "headline": "看一棵菜怎么长",
+     "subline": "从脚下的土地，到自家的餐桌",
+     "ctaText": "看看农场",
+     "ctaTarget": "#/farm"
+    },
+    {
+     "src": "assets/real-lake-sunset.webp",
+     "alt": "听湖日落 · 暮色田园",
+     "sceneLabel": "吃一顿",
+     "sceneColor": "#C8763C",
+     "headline": "从地里到餐桌",
+     "subline": "现摘现做，吃的是今天那口鲜",
+     "ctaText": "看看怎么吃",
+     "ctaTarget": "#/farm/about"
+    },
+    {
+     "src": "assets/farm-sunset.webp",
+     "alt": "田野黄昏 · 四季轮作",
+     "sceneLabel": "带一箱回家",
+     "sceneColor": "#1a4d3c",
+     "headline": "今晚的菜自己剪",
+     "subline": "把这一季的鲜，带回家",
+     "ctaText": "看看菜箱",
+     "ctaTarget": "#/farm/boxes"
+    }
+   ],
+   "play": [
+    {
+     "src": "assets/real-space-tea.webp",
+     "alt": "玩场 · 茶席空间"
+    },
+    {
+     "src": "assets/real-space-lawn.webp",
+     "alt": "玩场 · 户外草坪"
+    },
+    {
+     "src": "assets/real-space-hall.webp",
+     "alt": "玩场 · 玻璃阳光房"
+    }
+   ],
+   "farm": [
+    {
+     "src": "assets/v33-farm-hero.webp",
+     "alt": "听湖农场 · 全景"
+    },
+    {
+     "src": "assets/real-farm-field.webp",
+     "alt": "农场 · 田间实拍"
+    },
+    {
+     "src": "assets/real-farm-harvest.webp",
+     "alt": "农场 · 丰收时节"
+    }
+   ]
+  },
+  "farmHero": "苍山脚下五十亩，跟着节气种菜",
+  "farmHeroImg": "assets/v33-farm-hero.webp",
+  "farmCalendar": {
+   "title": "节气农事日历",
+   "lead": "每一批菜怎么长出来的，我们都记在农事日志里，随时可查。",
+   "note": "跟着节气，看一块地如何慢慢醒来",
+   "more": "翻开完整农事日志 ›"
+  },
+  "farmIntro": "苍山脚下，我们种着五十亩地，一年跟着节气走：应季轮作，人工除草，不施化学农药和化肥，只种能留种的老品种，引山泉灌溉。红薯和番茄送华测做过 596 项农残检测，均未检出。每周按家里几口人配一箱当天采的菜，送到古城、下关、才村；周末开门，谁来都能下地摘一筐。",
+  "playHero": "距古城 800 米，吃饭、学手艺、待一下午",
+  "playHeroImg": "assets/real-space-tea.webp",
+  "playAboutTitle": "关于大理玩场",
+  "playAbout1": "离大理古城八百米，四千平米，厨房、茶席、手作台围在一起。农场的菜当天送到：做成一桌白族私房菜，也开成厨娘体验、茶灸和素食体验。想安静，订一间茶室坐一下午；想办事，整场空间可以包下。走的时候，带一瓶阳光厨房当天做的酱。",
+  "playAbout2": "",
+  "playChips": [
+   "私房菜",
+   "茶灸",
+   "厨娘体验",
+   "空间预约"
+  ],
+  "playKitchenTitle": "禾厨手作 · 伴手酱品",
+  "playKitchenNote": "玩场厨房自制 · 到园自提 · 点击进入",
+  "playTabs": [
+   {
+    "key": "meal",
+    "label": "听湖私厨",
+    "src": "dining",
+    "note": "预约制私厨 · 席位有限"
+   },
+   {
+    "key": "food",
+    "label": "禾膳食养",
+    "src": "food",
+    "note": "健康餐 · 到园自取"
+   },
+   {
+    "key": "drink",
+    "label": "禾露饮集",
+    "src": "drink",
+    "note": "时令现制 · 次卡可用"
+   },
+   {
+    "key": "kitchen",
+    "label": "禾厨手作",
+    "src": "kitchen",
+    "note": "厨房自制 · 伴手酱品"
+   }
+  ],
+  "farmEntries": [
+   {
+    "key": "boxes",
+    "label": "听湖菜箱",
+    "note": "应季轮作 · 自提或配送到家",
+    "img": "assets/v32-box-hero.webp"
+   },
+   {
+    "key": "fresh",
+    "label": "听湖鲜选",
+    "note": "时令单品 · 自提或满199到家",
+    "img": "assets/real-veg-tomato2.webp"
+   },
+   {
+    "key": "gift",
+    "label": "听湖礼盒",
+    "note": "走亲访友 · 应季搭配",
+    "img": "assets/v812-gift-hero.webp"
+   },
+   {
+    "key": "sub",
+    "label": "听湖订阅",
+    "note": "美好生活 · 每周到家",
+    "img": "assets/v32-sub-hero.webp"
+   }
+  ],
+  "farmEntryImg": {
+   "boxes": "assets/v32-box-hero.webp",
+   "gift": "assets/v812-gift-hero.webp",
+   "sub": "assets/v32-sub-hero.webp"
+  },
+  "homeActTabs": [
+   {
+    "key": "all",
+    "label": "全部"
+   },
+   {
+    "key": "dali",
+    "label": "大理玩场"
+   },
+   {
+    "key": "tinghu",
+    "label": "听湖农场"
+   }
+  ],
+  "skuMedia": {
+   "G-p05": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p05-0.webp"
+    ],
+    "intro": "紫白菜叶片紫绿相间，含花青素与膳食纤维，口感脆嫩清甜。"
+   },
+   "G-p06": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p06-0.webp"
+    ],
+    "intro": "茼蒿具有特殊清香，风味鲜明，适合提味增香。"
+   },
+   "G-p08": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p08-0.webp"
+    ],
+    "intro": "小青菜叶片翠绿，含钙、维生素C与β-胡萝卜素，口感脆嫩清甜。"
+   },
+   "G-p10": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p10-0.webp"
+    ],
+    "intro": "菠菜叶片软滑，含维生素K、叶酸、铁与膳食纤维。"
+   },
+   "G-p14": {
+    "cover": "",
+    "images": [
+     "assets/gen/9939bd31ea8b.webp"
+    ],
+    "intro": "小白菜叶片柔嫩、纤维少，含维生素C、钙、钾与膳食纤维。"
+   },
+   "G-p16": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p16-0.webp"
+    ],
+    "intro": "节瓜肉质细嫩清甜，含维生素C与膳食纤维，热量低、水分充足。"
+   },
+   "G-p17": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p17-0.webp"
+    ],
+    "intro": "油麦菜叶片脆嫩，含钙、维生素C、β-胡萝卜素与膳食纤维。"
+   },
+   "G-p31": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p31-0.webp"
+    ],
+    "intro": "绿菜苔苔嫩清甜脆爽，含维生素C、β-胡萝卜素、钙、镁、铁与膳食纤维。"
+   },
+   "G-p32": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p32-0.webp"
+    ],
+    "intro": "上海青叶片翠绿，含钙、维生素C与β-胡萝卜素，口感脆嫩清甜。"
+   },
+   "G-p33": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p33-0.webp"
+    ],
+    "intro": "小香葱鲜嫩清香，含挥发性成分与维生素C。"
+   },
+   "G-p34": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p34-0.webp"
+    ],
+    "intro": "红菜苔色泽紫红，含花青素、维生素C、β-胡萝卜素与膳食纤维。"
+   },
+   "G-p35": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p35-0.webp"
+    ],
+    "intro": "白茄子维生素P丰富，所含的芦丁等类黄酮有助维持血管弹性；水分充足、热量低、膳食纤维丰富，适合日常饮食搭配。"
+   },
+   "G-u1": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u1-0.webp"
+    ],
+    "intro": "韭菜叶片鲜嫩、辛香浓郁，辛香来自挥发性硫化物。"
+   },
+   "G-u2": {
+    "cover": "",
+    "images": [
+     "assets/gen/24d7b29d494e.webp"
+    ],
+    "intro": "奶油生菜叶片柔嫩多汁，含维生素K、叶酸与膳食纤维，热量低、水分充足。"
+   },
+   "G-u3": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u3-0.webp"
+    ],
+    "intro": "意大利生菜叶片脆嫩多汁、清香回甘，含维生素C、维生素K、叶酸与膳食纤维。"
+   },
+   "G-u4": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u4-0.webp"
+    ],
+    "intro": "绿罗马生菜叶片脆嫩多汁，含维生素K、叶酸与膳食纤维，热量低。"
+   },
+   "G-u5": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u5-0.webp"
+    ],
+    "intro": "西芹特有清香来自芹菜素等黄酮类成分，有助舒缓放松、增进食欲；茎秆粗壮、膳食纤维足，能促进肠道蠕动、帮助维持肠道通畅。"
+   },
+   "G-u6": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u6-0.webp"
+    ],
+    "intro": "白芹芹菜素与膳食纤维丰富，有助舒缓情绪、促进肠道蠕动；高钾低钠，利于血压平稳；热量低、水分足，清爽无负担。"
+   },
+   "G-u7": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u7-0.webp"
+    ],
+    "intro": "豌豆尖口感鲜嫩清甜，含维生素C、植物蛋白、钙、钾与膳食纤维。"
+   },
+   "G-u8": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u8-0.webp"
+    ],
+    "intro": "紫罗马生菜紫红色叶片含花青素，叶片脆嫩多汁，含维生素K与叶酸。"
+   },
+   "G-u10": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u10-0.webp"
+    ],
+    "intro": "白花花球肉质细嫩、清甜可口，含维生素C、芥子油苷与膳食纤维，水分足、热量低。"
+   },
+   "G-u11": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u11-0.webp"
+    ],
+    "intro": "绿苤蓝，苤蓝球茎肉质脆嫩、汁水足，含维生素C与膳食纤维，热量低。"
+   },
+   "G-u12": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u12-0.webp"
+    ],
+    "intro": "白萝卜，生态种植，明本自然农法。"
+   },
+   "G-u13": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u13-0.webp"
+    ],
+    "intro": "紫苤蓝，生态种植，明本自然农法。"
+   },
+   "G-u14": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u14-0.webp"
+    ],
+    "intro": "黄胡萝卜，生态种植，明本自然农法。"
+   },
+   "G-u15": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u15-0.webp"
+    ],
+    "intro": "绿莴笋茎部脆嫩清香、略带苦味，叶片同样可食。"
+   },
+   "G-u16": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u16-0.webp"
+    ],
+    "intro": "紫莴笋茎部脆嫩清香、略带苦味，紫色来自花青素，叶片同样可食。"
+   },
+   "G-u17": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u17-0.webp"
+    ],
+    "intro": "黄西葫芦，生态种植，明本自然农法。"
+   },
+   "G-u18": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u18-0.webp"
+    ],
+    "intro": "娃娃菜，生态种植，明本自然农法。"
+   },
+   "G-u19": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u19-0.webp"
+    ],
+    "intro": ""
+   },
+   "G-u20": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u20-0.webp"
+    ],
+    "intro": "意大利紫生菜，生态种植，明本自然农法。"
+   },
+   "G-u21": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u21-0.webp"
+    ],
+    "intro": "绿包菜，生态种植，明本自然农法。"
+   },
+   "G-u22": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u22-0.webp"
+    ],
+    "intro": "紫花菜，生态种植，明本自然农法。"
+   },
+   "G-u23": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u23-0.webp"
+    ],
+    "intro": "紫包菜，生态种植，明本自然农法。"
+   },
+   "G-u24": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u24-0.webp"
+    ],
+    "intro": "紫背天葵叶片肥嫩，口感滑爽带清香、微酸回甘，叶背紫色来自花青素。"
+   },
+   "G-S1": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p02-0.webp"
+    ],
+    "intro": "一口见手青酱，锁住山野菌香；配料干净纯粹，简单一勺就很鲜。"
+   },
+   "G-S2": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-p03-0.webp"
+    ],
+    "intro": "双菌相逢，一口山野鲜；配料简单纯粹，慢熬锁住浓郁菌香，给餐桌添一份地道风味。"
+   },
+   "G-S3": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-baijianjiang.webp"
+    ],
+    "intro": "一勺白参酱，留住菌本香；配料简单无杂添，清爽鲜醇，给家常菜提鲜增香。"
+   },
+   "B-FAM": {
+    "cover": "",
+    "images": [],
+    "intro": ""
+   },
+   "B-FAM2": {
+    "cover": "",
+    "images": [],
+    "intro": ""
+   },
+   "B-FAM4": {
+    "cover": "",
+    "images": [],
+    "intro": ""
+   },
+   "B-FAM5": {
+    "cover": "",
+    "images": [],
+    "intro": ""
+   },
+   "G-N2": {
+    "cover": "",
+    "images": [
+     "assets/gen/72126ad13e7c.webp"
+    ],
+    "intro": "一勺入菜，满屋松露香；甄选原料慢熬，把山野醇厚风味装进这一小瓶里。"
+   },
+   "G-N3": {
+    "cover": "",
+    "images": [
+     "assets/gen/bbeb58844a29.webp"
+    ],
+    "intro": "果蔬入油慢萃，果香衬着辛香；一勺提鲜，让家常菜肴更有层次。"
+   },
+   "G-N4": {
+    "cover": "",
+    "images": [
+     "assets/gen/5dd672118f81.webp"
+    ],
+    "intro": "手工鲜剁，农场线椒，鲜辣够味"
+   },
+   "G-N5": {
+    "cover": "",
+    "images": [
+     "assets/gen/5dd672118f81.webp"
+    ],
+    "intro": "手工鲜剁，农场线椒，鲜辣够味"
+   },
+   "G-N6": {
+    "cover": "",
+    "images": [
+     "assets/gen/6cadd28c1db2.webp"
+    ],
+    "intro": "纯手工辣白菜，农场鲜蔬，脆爽酸辣，下饭好搭档"
+   },
+   "G-N7": {
+    "cover": "",
+    "images": [
+     "assets/gen/6cadd28c1db2.webp"
+    ],
+    "intro": "纯手工朝鲜风味辣白菜，鲜果提鲜，脆爽开胃"
+   },
+   "G-N8": {
+    "cover": "",
+    "images": [
+     "assets/gen/6cadd28c1db2.webp"
+    ],
+    "intro": "纯手工朝鲜风味辣白菜，鲜果提鲜，脆爽开胃"
+   },
+   "G-N9": {
+    "cover": "",
+    "images": [
+     "assets/gen/610152c94a85.webp"
+    ],
+    "intro": "纯手工水腌菜，鲜辣清爽，家常好味"
+   },
+   "G-N10": {
+    "cover": "",
+    "images": [
+     "assets/gen/610152c94a85.webp"
+    ],
+    "intro": "纯手工水腌菜，鲜辣清爽，家常好味"
+   },
+   "G-u9": {
+    "cover": "",
+    "images": [
+     "assets/real-cat-u9-0.webp"
+    ],
+    "intro": ""
+   }
+  },
+  "diningMedia": {
+   "D-NUTRI": {
+    "cover": "assets/gen/621899ed90a2.webp",
+    "images": [
+     "assets/gen/621899ed90a2.webp",
+     "assets/real-cat-u33-0.webp",
+     "assets/real-cat-u33-1.webp",
+     "assets/gen/637f9c400b66.webp",
+     "assets/gen/37f40394d996.webp"
+    ],
+    "intro": "以自有农场当季蔬菜为主料，三菜一汤的搭配随二十四节气调整。食材遵循明本自然农法标准，现场厨房当日现做，可按家庭成员的口味与忌口在预订时备注。适合想把一日三餐吃踏实的一家人。",
+    "coverAlt": "全息营养餐"
+   },
+   "D-RICE": {
+    "cover": "assets/gen/7245912a0b5e.webp",
+    "images": [
+     "assets/gen/7245912a0b5e.webp",
+     "assets/gen/585a8887105c.webp",
+     "assets/gen/f6d2646fb2a8.webp"
+    ],
+    "intro": "一锅热气腾腾的过桥米线，配鲜花、音乐与烛光。出片三件套是这张餐桌的小心思，食材仍取自当季田间。适合朋友小聚与轻松的午后时光。",
+    "coverAlt": "风花雪月过桥米线"
+   },
+   "D-HOTPOT": {
+    "cover": "assets/gen/c8ecd10eec1b.webp",
+    "images": [
+     "assets/gen/c8ecd10eec1b.webp",
+     "assets/real-cat-u31-1.webp",
+     "assets/real-cat-u31-2.webp"
+    ],
+    "intro": "鲜花围坐，一锅小火锅慢慢涮。专属仪式主持陪你把一顿饭吃成一次相聚；锅底与配菜优先取自农场自种时令蔬菜，遵循明本自然农法标准。",
+    "coverAlt": "花间小火锅"
+   },
+   "D-HOTPOTX": {
+    "cover": "assets/real-dining-candle.webp",
+    "images": [
+     "assets/gen/fa253c200bbc.webp",
+     "assets/gen/b817f640b7c5.webp"
+    ],
+    "intro": "在花间小火锅之上加料：深海海鲜与慢炖八小时的土鸡汤底。更适合人数多一些的相聚，仪式布置与餐桌服务一并安排。",
+    "coverAlt": "尊享花间小火锅"
+   },
+   "D-TAJINE": {
+    "cover": "assets/v35-tagine-main.webp",
+    "images": [
+     "assets/v35-tagine-main.webp",
+     "assets/gen/b7222d014dab.webp"
+    ],
+    "intro": "北非风情的塔吉锅，按你的餐标与口味单独定制。慢炖锁住食材本味，搭配田间时蔬，适合想有点新鲜感的家庭聚餐。",
+    "coverAlt": "塔吉锅（私享定制）"
+   },
+   "D-BBQ": {
+    "cover": "assets/img-d45c14d9.webp",
+    "images": [
+     "assets/img-7048dc62.webp",
+     "assets/img-b47d92e3.webp",
+     "assets/img-ee4d8ba6.webp",
+     "assets/img-95871efe.webp"
+    ],
+    "intro": "零腌制原切肉，按八人标准配烧烤桌与无烟碳火。露天而坐，慢慢烤、慢慢聊；适合老友聚会与团队成员的轻松一餐。",
+    "coverAlt": "美好露天烧"
+   },
+   "D-WINE": {
+    "cover": "assets/real-dining-wine.webp",
+    "images": [
+     "assets/real-dining-wine.webp",
+     "assets/real-lake-dusk.webp",
+     "assets/real-dining-candle.webp"
+    ],
+    "intro": "苍洱田园酒会含湖畔场地使用权、花艺布置与软饮无限续杯。以湖光山色为底，把一次聚会交给晚风与餐桌。"
+   },
+   "D-PARTY": {
+    "cover": "assets/real-dining-wine.webp",
+    "images": [
+     "assets/real-dining-wine.webp",
+     "assets/real-dining-candle.webp",
+     "assets/real-space-hall.webp"
+    ],
+    "intro": "主题红酒晚会，专业侍酒、法式甜点与音响灯光一并就位。适合纪念日、团队庆祝与想认真热闹一场的夜晚。"
+   }
+  },
+  "drinkMedia": {
+   "DR-1": {
+    "cover": "assets/v50-dr-1.webp",
+    "images": [
+     "assets/real-cat-u30-0.webp"
+    ],
+    "intro": "经典美式，热/冰皆宜。现磨咖啡萃取，保留豆子的干净风味，适合想认真喝一杯咖啡的午后。"
+   },
+   "DR-2": {
+    "cover": "assets/v50-dr-2.webp",
+    "images": [
+     "assets/real-cat-u28-0.webp"
+    ],
+    "intro": "经典拿铁，热/冰皆宜。浓缩咖啡与鲜奶融合，口感顺滑，是吧台常点的稳妥之选。"
+   },
+   "DR-3": {
+    "cover": "assets/v50-dr-3.webp",
+    "images": [
+     "assets/real-cat-u25-0.webp"
+    ],
+    "intro": "生椰拿铁，热/冰皆宜。椰香与咖啡相遇，清甜不腻，适合想换一种口味的时候。"
+   },
+   "DR-4": {
+    "cover": "assets/v50-dr-4.webp",
+    "images": [
+     "assets/real-cat-u29-0.webp"
+    ],
+    "intro": "精品手冲，热/冰皆宜。以单一产地咖啡豆手工冲煮，风味层次清晰，适合慢慢品的一杯。"
+   },
+   "DR-5": {
+    "cover": "assets/v50-dr-5.webp",
+    "images": [
+     "assets/real-cat-p01-0.webp"
+    ],
+    "intro": "节气养生茶，依当季时令搭配冲泡，温润适口。日常茶饮，不构成医疗建议。"
+   },
+   "DR-6": {
+    "cover": "assets/v50-dr-6.webp",
+    "images": [
+     "assets/real-space-tea.webp",
+     "assets/real-farm-tea-garden.webp"
+    ],
+    "intro": "景迈山古树生普，取云南古树茶原料，茶香清冽有回甘，回甘绵长。"
+   },
+   "DR-7": {
+    "cover": "assets/v50-dr-7.webp",
+    "images": [
+     "assets/real-space-tea.webp",
+     "assets/real-drink.webp"
+    ],
+    "intro": "极品野生古树红茶，汤色温润、香气醇厚。餐后或微凉天气来一杯刚刚好。"
+   },
+   "DR-8": {
+    "cover": "assets/v50-dr-8.webp",
+    "images": [
+     "assets/real-cat-u27-0.webp"
+    ],
+    "intro": "火龙果乳扇小汤圆，云南乳扇与软糯小汤圆相配，佐以火龙果的清甜，是一份有地方风味的甜品。"
+   },
+   "DR-9": {
+    "cover": "assets/v50-dr-9.webp",
+    "images": [
+     "assets/real-cat-u26-0.webp"
+    ],
+    "intro": "板栗南瓜牛乳圆子，板栗与南瓜的绵甜融进牛乳，圆子软糯，适合作为午后的小满足。"
+   }
+  },
+  "spaceMedia": {
+   "SP-TEA": {
+    "cover": "assets/real-cat-u34-0.webp",
+    "images": [
+     "assets/real-cat-u34-0.webp",
+     "assets/real-cat-u34-1.webp",
+     "assets/real-cat-u34-2.webp",
+     "assets/real-cat-u34-3.webp",
+     "assets/real-cat-u34-4.webp",
+     "assets/real-cat-u34-5.webp"
+    ]
+   },
+   "SP-SMALL": {
+    "cover": "assets/real-cat-u35-0.webp",
+    "images": [
+     "assets/real-cat-u35-0.webp",
+     "assets/real-cat-u35-1.webp",
+     "assets/real-cat-u35-2.webp",
+     "assets/real-cat-u35-3.webp",
+     "assets/real-cat-u35-4.webp",
+     "assets/real-cat-u35-5.webp"
+    ]
+   },
+   "SP-HALL": {
+    "cover": "assets/real-cat-u36-0.webp",
+    "images": [
+     "assets/real-cat-u36-0.webp",
+     "assets/real-cat-u36-1.webp",
+     "assets/real-cat-u36-2.webp"
+    ]
+   },
+   "SP-LAKE": {
+    "cover": "assets/real-cat-u37-0.webp",
+    "images": [
+     "assets/real-cat-u37-0.webp",
+     "assets/real-cat-u37-1.webp"
+    ]
+   },
+   "SP-N1": {
+    "images": []
+   }
+  },
+  "giftMedia": {
+   "G-RS-Y": {
+    "cover": "assets/gift-pos-rs-y.webp",
+    "coverAlt": "听湖秘境红薯 · 黄盒 · 华测（CTI）596 项农残检测",
+    "head": "assets/gift-photo-rs-y.webp",
+    "headAlt": "听湖秘境红薯礼盒 · 黄盒 · 实拍",
+    "images": [
+     "assets/gift-pos-rs-y.webp",
+     "assets/gift-rs-1.webp",
+     "assets/gift-rs-2.webp",
+     "assets/gift-rs-6.webp",
+     "assets/gift-rs-7.webp"
+    ],
+    "intro": "听湖秘境红薯，沙土种植、带泥采收。黄盒经华测（CTI）596 项农残检测，19.9 元/市斤，适合日常家庭与走亲访友。"
+   },
+   "G-RS-B": {
+    "cover": "assets/gift-pos-rs-b.webp",
+    "coverAlt": "听湖秘境红薯 · 黑盒 · 华测（CTI）596 项农残检测",
+    "head": "assets/gift-photo-rs-b.webp",
+    "headAlt": "听湖秘境红薯礼盒 · 黑盒 · 实拍",
+    "images": [
+     "assets/gift-pos-rs-b.webp",
+     "assets/gift-rs-1.webp",
+     "assets/gift-rs-2.webp",
+     "assets/gift-rs-6.webp",
+     "assets/gift-rs-7.webp"
+    ],
+    "intro": "听湖秘境红薯黑盒，优选批次，596 项农残经华测（CTI）检测，71.9 元/市斤。从田间到礼盒全程可溯源，是更有讲究的送礼之选。"
+   },
+   "G-GJ-Y": {
+    "cover": "assets/gift-pos-gj-y.webp",
+    "coverAlt": "听湖秘境小黄姜 · 黄盒 · 明本自然农法种植",
+    "head": "assets/gift-photo-gj-y.webp",
+    "headAlt": "听湖秘境小黄姜礼盒 · 黄盒 · 实拍",
+    "images": [
+     "assets/gift-pos-gj-y.webp",
+     "assets/gift-gj-2.webp"
+    ],
+    "intro": "听湖秘境小黄姜，明本自然农法种植、以时间等待自然饱满。黄盒 19.9 元/市斤。"
+   },
+   "G-GJ-B": {
+    "cover": "assets/gift-pos-gj-b.webp",
+    "coverAlt": "听湖秘境小黄姜 · 黑盒 · 明本自然农法种植",
+    "head": "assets/gift-photo-gj-b.webp",
+    "headAlt": "听湖秘境小黄姜礼盒 · 黑盒 · 实拍",
+    "images": [
+     "assets/gift-pos-gj-b.webp",
+     "assets/gift-gj-2.webp"
+    ],
+    "intro": "听湖秘境小黄姜黑盒为优选批次，71.9 元/市斤。小块姜足味，是厨房与养生的讲究之选。"
+   },
+   "G-TM-Y": {
+    "cover": "assets/gift-pos-tm-y.webp",
+    "coverAlt": "听湖秘境大番茄 · 黄盒 · 华测（CTI）596 项农残检测",
+    "head": "assets/gift-photo-tm-y.webp",
+    "headAlt": "听湖秘境大番茄礼盒 · 黄盒 · 实拍",
+    "images": [
+     "assets/gift-pos-tm-y.webp",
+     "assets/gift-tm-real-red.webp",
+     "assets/gift-tm-real-purple.webp",
+     "assets/gift-tm-cover-a.webp",
+     "assets/gift-tm-cover-b.webp",
+     "assets/gift-size-compare.webp"
+    ],
+    "intro": "听湖秘境大番茄，果形饱满、沙瓤多汁，田间带枝实拍。黄盒经华测（CTI）596 项农残检测，19.9 元/市斤，16 枚装。"
+   },
+   "G-TM-B": {
+    "cover": "assets/gift-pos-tm-b.webp",
+    "coverAlt": "听湖秘境大番茄 · 黑盒 · 华测（CTI）596 项农残检测",
+    "head": "assets/gift-photo-tm-b.webp",
+    "headAlt": "听湖秘境大番茄礼盒 · 黑盒 · 实拍",
+    "images": [
+     "assets/gift-pos-tm-b.webp",
+     "assets/gift-tm-cover-a.webp",
+     "assets/gift-tm-cover-b.webp",
+     "assets/gift-tm-real-red.webp",
+     "assets/gift-tm-real-purple.webp"
+    ],
+    "intro": "听湖秘境大番茄黑盒，执行更严格的优选标准（596 项农残经华测（CTI）检测），12 枚装。从枝头到礼盒，吃得放心。"
+   },
+   "G-XT-Y2": {
+    "cover": "assets/gift-pos-xt-y2.webp",
+    "coverAlt": "听湖秘境小番茄 · 黄标 2 斤 · 明本自然农法种植",
+    "head": "assets/gift-photo-xt-y2.webp",
+    "headAlt": "听湖秘境小番茄礼盒 · 黄标 2 斤 · 实拍",
+    "images": [
+     "assets/gift-pos-xt-y2.webp",
+     "assets/gift-xt-cover-b.webp",
+     "assets/gift-xt-8.webp",
+     "assets/gift-xt-7.webp"
+    ],
+    "intro": "听湖秘境小番茄，红黄绿紫五彩搭配、清甜多汁。黄标 19.9 元/市斤，2 斤装。"
+   },
+   "G-XT-Y4": {
+    "cover": "assets/gift-pos-xt-y4.webp",
+    "coverAlt": "听湖秘境小番茄 · 黄标 4 斤 · 明本自然农法种植",
+    "head": "assets/gift-photo-xt-y4.webp",
+    "headAlt": "听湖秘境小番茄礼盒 · 黄标 4 斤 · 实拍",
+    "images": [
+     "assets/gift-pos-xt-y4.webp",
+     "assets/gift-xt-cover-b.webp",
+     "assets/gift-xt-9.webp",
+     "assets/gift-xt-7.webp"
+    ],
+    "intro": "听湖秘境小番茄，红黄绿紫五彩搭配、清甜多汁。黄标 19.9 元/市斤，4 斤装。"
+   },
+   "G-XT-B2": {
+    "cover": "assets/gift-pos-xt-b2.webp",
+    "coverAlt": "听湖秘境小番茄 · 黑标 2 斤 · 明本自然农法种植",
+    "head": "assets/gift-photo-xt-b2.webp",
+    "headAlt": "听湖秘境小番茄礼盒 · 黑标 2 斤 · 实拍",
+    "images": [
+     "assets/gift-pos-xt-b2.webp",
+     "assets/gift-xt-cover-a.webp",
+     "assets/gift-xt-1.webp",
+     "assets/gift-xt-3.webp"
+    ],
+    "intro": "听湖秘境小番茄黑标为优选批次，71.9 元/市斤，2 斤装。五彩小果，粒粒讲究。"
+   },
+   "G-XT-B4": {
+    "cover": "assets/gift-pos-xt-b4.webp",
+    "coverAlt": "听湖秘境小番茄 · 黑标 4 斤 · 明本自然农法种植",
+    "head": "assets/gift-photo-xt-b4.webp",
+    "headAlt": "听湖秘境小番茄礼盒 · 黑标 4 斤 · 实拍",
+    "images": [
+     "assets/gift-pos-xt-b4.webp",
+     "assets/gift-xt-cover-a.webp",
+     "assets/gift-xt-2.webp",
+     "assets/gift-xt-3.webp"
+    ],
+    "intro": "听湖秘境小番茄黑标为优选批次，71.9 元/市斤，4 斤装。五彩小果，粒粒讲究。"
+   }
+  },
+  "activityMedia": {
+   "A-OPEN": {
+    "cover": "assets/real-farm-harvest.webp",
+    "coverAlt": "听湖农场 · 田间实拍",
+    "images": [
+     "assets/real-farm-harvest.webp",
+     "assets/real-farm-panorama.webp",
+     "assets/real-farm-rows.webp"
+    ],
+    "pastShots": [
+     {
+      "src": "assets/real-farm-field.webp",
+      "cap": "田间劳作"
+     },
+     {
+      "src": "assets/real-farm-panorama.webp",
+      "cap": "苍山下的听湖农场"
+     },
+     {
+      "src": "assets/real-activity-flower.webp",
+      "cap": "从地里到餐桌"
+     }
+    ],
+    "intro": "每周日下午四点，走进苍山脚下的听湖农场。跟随节气认识土地与四季，亲手采摘当季蔬菜，在田边吃一顿从地里到餐桌的饭，收工时刚好赶上苍山日落。"
+   },
+   "A-LAMB": {
+    "cover": "assets/real-course-oneday.webp",
+    "coverAlt": "围炉夜 · 暖锅实拍",
+    "images": [
+     "assets/real-course-oneday.webp",
+     "assets/real-dining-bread.webp"
+    ],
+    "pastShots": [
+     {
+      "src": "assets/real-dining-feast.webp",
+      "cap": "围炉一桌"
+     },
+     {
+      "src": "assets/real-dining-bread.webp",
+      "cap": "现烤与本味"
+     }
+    ],
+    "intro": ""
+   },
+   "A-CURED": {
+    "cover": "assets/real-course-oneday.webp",
+    "coverAlt": "冬日暖桌实拍",
+    "images": [
+     "assets/real-course-oneday.webp"
+    ],
+    "pastShots": [
+     {
+      "src": "assets/real-dining-feast.webp",
+      "cap": "冬日暖桌"
+     },
+     {
+      "src": "assets/real-activity-flower.webp",
+      "cap": "时令餐桌"
+     }
+    ],
+    "intro": ""
+   },
+   "A-TEA": {
+    "cover": "assets/gen/ffbc27623ded.webp",
+    "coverAlt": "茶室品茗实拍",
+    "images": [],
+    "pastShots": [],
+    "intro": ""
+   },
+   "A-EDU": {
+    "cover": "assets/gen/da0ce16947be.webp",
+    "coverAlt": "田间研学实拍",
+    "images": [
+     "assets/gen/a25633e3d067.png",
+     "assets/gen/2551c5ff28b9.webp"
+    ],
+    "pastShots": [
+     {
+      "src": "assets/gen/78780ca3a4e7.webp",
+      "cap": ""
+     },
+     {
+      "src": "assets/gen/1923cc68c842.webp",
+      "cap": ""
+     }
+    ],
+    "intro": ""
+   },
+   "A-PIZZA": {
+    "cover": "assets/real-dining-bread.webp",
+    "coverAlt": "窑烤实拍",
+    "images": [
+     "assets/real-dining-bread.webp"
+    ],
+    "pastShots": [
+     {
+      "src": "assets/real-dining-bread.webp",
+      "cap": "窑烤出炉"
+     },
+     {
+      "src": "assets/real-activity-outdoor.webp",
+      "cap": "草坪午饭"
+     }
+    ],
+    "intro": ""
+   },
+   "A-TEAJIAO": {
+    "cover": "assets/v31-teajiao-cover.webp",
+    "coverAlt": "茶灸 · 茶室品茗",
+    "images": [
+     "assets/real-course-tea.webp",
+     "assets/gen/d09156ba2218.webp",
+     "assets/gen/965fd4bdaf3c.webp"
+    ],
+    "pastShots": [
+     {
+      "src": "assets/real-course-tea.webp",
+      "cap": ""
+     },
+     {
+      "src": "assets/gen/c42658b97259.webp",
+      "cap": ""
+     },
+     {
+      "src": "assets/gen/055a645821db.webp",
+      "cap": ""
+     },
+     {
+      "src": "assets/gen/3100b2635326.webp",
+      "cap": ""
+     },
+     {
+      "src": "assets/gen/acb3836d956e.webp",
+      "cap": ""
+     }
+    ],
+    "intro": ""
+   },
+   "A-ONEDAY": {
+    "cover": "assets/gen/891c1817bf4b.webp",
+    "coverAlt": "一日一生 · 课程海报",
+    "images": [],
+    "pastShots": [
+     {
+      "src": "assets/gen/d11a7967bc85.webp",
+      "cap": "一日一生现场"
+     },
+     {
+      "src": "assets/gen/f2b2636d0e6f.webp",
+      "cap": "农场一瞥"
+     }
+    ],
+    "intro": ""
+   },
+   "A-CAMP3": {
+    "cover": "assets/real-course-camp.webp",
+    "coverAlt": "共生营 · 户外实拍",
+    "images": [
+     "assets/real-course-camp.webp",
+     "assets/gen/18cc4bc1ee19.webp",
+     "assets/gen/eb6b2922e6b4.webp"
+    ],
+    "pastShots": [],
+    "intro": ""
+   },
+   "A-CAMP7": {
+    "cover": "assets/real-lake-sunset.webp",
+    "coverAlt": "七日营 · 洱海日落实拍",
+    "images": [
+     "assets/real-lake-sunset.webp",
+     "assets/real-lake-dusk.webp",
+     "assets/real-farm-panorama.webp"
+    ],
+    "pastShots": [
+     {
+      "src": "assets/real-lake-sunset.webp",
+      "cap": "洱海日落"
+     },
+     {
+      "src": "assets/real-lake-dusk.webp",
+      "cap": "暮色静憩"
+     },
+     {
+      "src": "assets/real-farm-panorama.webp",
+      "cap": "田间漫步"
+     }
+    ],
+    "intro": ""
+   },
+   "A-CHEF": {
+    "cover": "assets/v33-chef-cover.webp",
+    "coverAlt": "微观厨娘 · 丰收合影（人脸已做隐私处理）",
+    "images": [
+     "assets/v33-chef-cover.webp",
+     "assets/real-farm-harvest.webp",
+     "assets/real-dining-bread.webp"
+    ],
+    "pastShots": [
+     {
+      "src": "assets/real-farm-rows.webp",
+      "cap": "从食材认识"
+     },
+     {
+      "src": "assets/real-dining-bread.webp",
+      "cap": "餐桌呈现"
+     },
+     {
+      "src": "assets/real-activity-flower.webp",
+      "cap": "结业餐桌"
+     }
+    ],
+    "intro": ""
+   },
+   "A-XIAOXUE": {
+    "cover": "assets/v37-xiaoxue-tea-cover.webp",
+    "coverAlt": "小雪冬藏·晨修静心茶会海报：顺时收神，站桩、导引、钵音、茶叙",
+    "images": [
+     "assets/v37-xiaoxue-tea-cover.webp",
+     "assets/v37-xiaoxue-tea-poster.webp",
+     "assets/v37-xiaoxue-tea-detail.webp"
+    ],
+    "intro": "不疾不徐 · 顺着时节安顿自己。",
+    "poster": "assets/v37-xiaoxue-tea-poster.webp",
+    "posterAlt": "小雪冬藏·晨修静心茶会完整海报",
+    "pastShots": []
+   },
+   "A-HARVEST": {
+    "cover": "assets/gen/9edb2bd02a82.webp",
+    "poster": "assets/real-farm-field.webp",
+    "posterAlt": "周末农场集体采摘活动完整海报",
+    "images": [
+     "assets/gen/5dfa6b73e834.webp",
+     "assets/gen/8c3d359008f9.webp"
+    ],
+    "intro": "带上家人，享受周末的田园时光。",
+    "pastShots": [],
+    "coverAlt": "听湖农场 · 当季菜地实拍，田间现摘"
+   },
+   "A-FANLIN-298": {
+    "cover": "assets/v56-fanlin-poster.webp",
+    "poster": "assets/v56-fanlin-poster.webp",
+    "posterAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）",
+    "images": [
+     "assets/v56-fanlin-poster.webp",
+     "assets/v56-mentor-sunwenbin.webp",
+     "assets/v56-mentor-liyulin.webp"
+    ],
+    "intro": "主讲导师：李雨林（语霖姐，梵霖素造主理人 / 制片人 / 导演）；主厨导师：孙文彬（私享厨房主厨，1994 年入行，2003 年起专注有机素食研发）。\n\n298 元体验课菜单：\n红烧素鳗鱼：海苔、素鱼馅、干香菇、糖、酱油，点缀小碎花\n叻沙茄子：香柳、茄子、口蘑、黄油、牛奶、淀粉、盐、昆布粉或香菇粉，点缀花\n白参炒素蛋：白参、包浆豆腐、辣椒油、盐、酱油、昆布粉，点缀",
+    "pastShots": []
+   },
+   "A-FANLIN-980": {
+    "cover": "assets/v56-fanlin-poster.webp",
+    "poster": "assets/v56-fanlin-poster.webp",
+    "posterAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）",
+    "images": [
+     "assets/v56-fanlin-poster.webp",
+     "assets/v56-mentor-sunwenbin.webp",
+     "assets/v56-mentor-liyulin.webp"
+    ],
+    "intro": "主讲导师：李雨林（语霖姐，梵霖素造主理人 / 制片人 / 导演）；主厨导师：孙文彬（私享厨房主厨，1994 年入行，2003 年起专注有机素食研发）。",
+    "pastShots": []
+   },
+   "A-FANLIN-1980": {
+    "cover": "assets/v56-fanlin-poster.webp",
+    "poster": "assets/v56-fanlin-poster.webp",
+    "posterAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）",
+    "images": [
+     "assets/v56-fanlin-poster.webp",
+     "assets/v56-mentor-sunwenbin.webp",
+     "assets/v56-mentor-liyulin.webp"
+    ],
+    "intro": "主讲导师：李雨林（语霖姐，梵霖素造主理人 / 制片人 / 导演）；主厨导师：孙文彬（私享厨房主厨，1994 年入行，2003 年起专注有机素食研发）。",
+    "pastShots": []
+   },
+   "A-FANLIN-3980": {
+    "cover": "assets/v56-fanlin-poster.webp",
+    "poster": "assets/v56-fanlin-poster.webp",
+    "posterAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）",
+    "images": [
+     "assets/v56-fanlin-poster.webp",
+     "assets/v56-mentor-sunwenbin.webp",
+     "assets/v56-mentor-liyulin.webp"
+    ],
+    "intro": "主讲导师：李雨林（语霖姐，梵霖素造主理人 / 制片人 / 导演）；主厨导师：孙文彬（私享厨房主厨，1994 年入行，2003 年起专注有机素食研发）。",
+    "pastShots": []
+   }
+  },
+  "farmAboutImg": "assets/farm-hill.webp",
+  "farmAboutImgAlt": "苍山脚下的听湖农场",
+  "farmAboutTitle": "关于听湖农场",
+  "farmAbout1": "苍山脚下，我们种着五十亩地，一年跟着节气走：应季轮作，人工除草，不施化学农药和化肥，只种能留种的老品种，引山泉灌溉。红薯和番茄送华测做过 596 项农残检测，均未检出。每周按家里几口人配一箱当天采的菜，送到古城、下关、才村；周末开门，谁来都能下地摘一筐。",
+  "farmAbout2": "",
+  "planting": [
+   "应季轮作，让土地休养",
+   "人工除草，不施化学农药与化肥",
+   "保留能留种的老品种",
+   "检测报告可在线查看"
+  ],
+  "about": {
+   "hero": "禾安四季 · 大理",
+   "intro": "我们把一个农场的四季、一个玩场的空间与餐桌、一群人的生活，放进同一个小程序，陪你把日子过得踏实、自在、有滋味。 本季尝鲜计划开放 100 席，先订后种，用一季的时间把应季餐桌交给四季。",
+   "produce": [
+    {
+     "name": "蔬菜箱",
+     "desc": "当季菜箱 ¥199，可到玩场自提，满 ¥199 可选配送到家（10km 内免费）；按家庭人口动态配比",
+     "status": "已上线 · 每周预订"
+    },
+    {
+     "name": "单品蔬菜货架",
+     "desc": "当季鲜蔬按份选购 · 500g ¥19.9",
+     "status": "已上线"
+    },
+    {
+     "name": "听湖秘境礼盒",
+     "desc": "黄黑双品质线（标准批次 / 优选规格），送礼与家常两相宜",
+     "status": "已上线"
+    },
+    {
+     "name": "酱品",
+     "desc": "见手青菌酱 / 见手青白参酱，180g 瓶装",
+     "status": "已上线"
+    },
+    {
+     "name": "农场活动",
+     "desc": "开放日、私厨餐桌、研学课程，按场次报名",
+     "status": "已上线"
+    },
+    {
+     "name": "场地租赁",
+     "desc": "茶空间 / 小空间 / 大空间（湖畔草坪）/ 多功能厅，30 天日历时段预约",
+     "status": "已上线"
+    },
+    {
+     "name": "禾膳食养 · 玩场餐饮",
+     "desc": "8 款餐饮按午市/晚市餐次或整场预约到店",
+     "status": "已上线"
+    },
+    {
+     "name": "禾露饮集点单",
+     "desc": "7 款饮品线上点单 · 取餐码约 10 分钟可取 · 次卡可抵扣",
+     "status": "已上线"
+    },
+    {
+     "name": "禾露饮集次卡",
+     "desc": "玩场吧台饮品 10 次卡，线上点单可勾选抵扣",
+     "status": "已上线"
+    },
+    {
+     "name": "美好生活订阅",
+     "desc": "一周 2 次配送到家 · 1 亩田园地块 · 玩场权益",
+     "status": "已上线"
+    }
+   ],
+   "playIntro": "距大理古城 800 米，214 国道与博南巷交汇——财神寺风铃声落在杯中清茶。空间、餐厅、社群活动，都在这里发生。",
+   "complianceNote": "本小程序由大理市美拾玩场文创有限公司运营（微信小程序注册主体，食品经营许可证 JY25329010353768）；时令蔬菜、礼盒与订阅食材由云南听湖生态农业技术有限公司供货并收款（初级农产品，依法免予食品经营许可）；品牌「禾安四季」商标由海南安瑞禾健康科技有限公司授权使用。"
+  },
+  "reports": [
+   {
+    "id": "R-CHILI-AGRI",
+    "sample": "听湖秘境辣椒1号",
+    "type": "农药残留检测",
+    "org": "通标标准技术服务（上海）有限公司（SGS）",
+    "reportNo": "ASH26-0079417-02",
+    "date": "2026-08-20",
+    "client": "云南听湖生态农业技术有限公司",
+    "items": "农药残留 · GB 23200.113-2026",
+    "result": "所检项目均未检出（ND）",
+    "pages": 18,
+    "file": "assets/reports/report-chili-pesticide.pdf",
+    "relateGoods": [
+     "辣椒"
+    ],
+    "cover": "assets/reports/cover/report-chili-pesticide.webp"
+   },
+   {
+    "id": "R-CHILI-METAL",
+    "sample": "听湖秘境辣椒1号",
+    "type": "重金属检测",
+    "org": "通标标准技术服务有限公司广州分公司（SGS）",
+    "reportNo": "GZF26-0048547-01",
+    "date": "2026-08-19",
+    "client": "云南听湖生态农业技术有限公司",
+    "items": "镉/铬/总砷/铅/总汞 共 5 项",
+    "result": "5 项均未检出（ND）",
+    "pages": 2,
+    "file": "assets/reports/report-chili-heavy-metal.pdf",
+    "relateGoods": [
+     "辣椒"
+    ],
+    "cover": "assets/reports/cover/report-chili-heavy-metal.webp"
+   },
+   {
+    "id": "R-SWEETPOTATO",
+    "sample": "听湖秘境 2025（红薯）",
+    "type": "596 项农残检测",
+    "org": "青岛市华测检测技术有限公司（CTI）",
+    "reportNo": "A2250678180101001C",
+    "date": "2025-09-17",
+    "client": "云南听湖生态农业技术有限公司",
+    "items": "农药残留 596 项",
+    "result": "报告所列项目均未检出",
+    "pages": 26,
+    "file": "assets/reports/report-sweet-potato.pdf",
+    "relateGoods": [
+     "红薯"
+    ],
+    "cover": "assets/reports/cover/report-sweet-potato.webp"
+   },
+   {
+    "id": "R-TOMATO",
+    "sample": "听湖秘境 2024（番茄）",
+    "type": "596 项农残检测",
+    "org": "青岛市华测检测技术有限公司（CTI）",
+    "reportNo": "A2250678180101002C",
+    "date": "2025-09-22",
+    "client": "云南听湖生态农业技术有限公司",
+    "items": "农药残留 596 项",
+    "result": "报告所列项目均未检出",
+    "pages": 26,
+    "file": "assets/reports/report-tomato.pdf",
+    "relateGoods": [
+     "番茄"
+    ],
+    "cover": "assets/reports/cover/report-tomato.webp"
+   },
+   {
+    "id": "R-JIANCe-SHUOMING",
+    "sample": "检测报告阅读说明",
+    "type": "检测说明",
+    "org": "听湖农场",
+    "reportNo": "说明条目（非检测报告）",
+    "date": "2026-11-25",
+    "client": "云南听湖生态农业技术有限公司",
+    "items": "596 项农残检测 · 报告公开可查",
+    "result": "0 超标不等于 0 农残；零农残保障为 年付会员专属，其余档位以 0 超标为准。检测结果以报告原件为准。",
+    "pages": 0,
+    "file": "",
+    "relateGoods": [],
+    "cover": ""
+   }
+  ],
+  "intros": {
+   "play": {
+    "title": "玩场 · 项目简介",
+    "lead": "离大理古城八百米，一处能吃饭、能学手艺、能待一下午的地方。",
+    "sections": [
+     {
+      "h": "是什么",
+      "ps": [
+       "离大理古城八百米，四千平米。厨房、茶席、手作台围在一起，农场的菜当天送到这里。",
+       "它不是单纯的餐厅，也不是教室：白天有人来学做菜、做茶灸、上素食体验，中午和晚上有人围坐吃饭，周末有人把整场包下来办活动。食材优先用自己农场的，来了能看见菜从哪来。"
+      ]
+     },
+     {
+      "h": "有什么",
+      "ps": [
+       "空间分几块：开放式厨房、茶灸区、手作台、共享茶席、能坐百人的多功能厅；另有阳光厨房做自制酱品，禾露饮集做现制饮品。",
+       "日常在卖的东西：白族私房菜，一桌按人配；清晨茶灸，一小时，跟着做一遍就能自己在家做；微观厨娘初阶班，七天系统学做菜；梵霖素造的四档素食体验，从一日体验到主理人班；小雪冬藏茶会这类节气活动，按场次开；空间预约，茶室按小时、小空间与大空间按天、多功能厅可办百人活动；阳光厨房的牛肝菌酱、辣椒酱只能到店买；禾露饮集的饮品可以办次卡。另有一日、三日、七日的节气生活营，不含住宿。"
+      ]
+     },
+     {
+      "h": "为什么",
+      "ps": [
+       "很多体验课是老师讲、学员听，拍完照就走；很多餐厅是吃完就散。我们想做的是一处能待住的地方：菜是自己地里种的，饭是大家一起做的，课上学的当天就能用上。",
+       "健康不必当成戒律。按时吃饭、自己动手、跟着节气走，比记一堆指标有用。"
+      ]
+     },
+     {
+      "h": "来这里可以做什么",
+      "ps": [
+       "来吃饭：白天有私房菜，晚上可以包场办家宴、办生日。",
+       "来学手艺：厨娘体验学系统做菜，素食体验学以素为媒的做法，茶灸学一套早上能自己做的功课。",
+       "来待着：订一间茶室坐一下午，喝茶、看书、见朋友。",
+       "来办事：十来人的聚会，到百人的发布会，整场空间可以包。"
+      ]
+     }
+    ]
+   },
+   "farm": {
+    "title": "农场 · 项目简介",
+    "lead": "苍山脚下五十亩，跟着节气种菜，把当天采的菜送到大理城里。",
+    "sections": [
+     {
+      "h": "是什么",
+      "ps": [
+       "苍山脚下五十亩坡地，一年跟着节气走。应季轮作，人工除草，不施化学农药和化肥，只种能留种的老品种，引山泉灌溉。这套做法叫自然农法：靠绿肥、堆肥、轮作、覆盖养地，不靠化学投入。",
+       "这五十亩不只是产菜的地：大部分是轮作菜地，另有香草香料区、果树、种子保育圃、堆肥区，以及专门留给人下地干活的体验田。耕作按大理本地的节气排，不催熟，不反季节。"
+      ]
+     },
+     {
+      "h": "有什么",
+      "ps": [
+       "每周产出应季蔬菜，先供玩场厨房，其余配成箱、做礼盒、开放采摘与认养。具体是五条线：家庭蔬菜箱，按家里几口人配比，每周送一次；应季单品，叶菜、根茎、茄果、菌菇、蛋豆、水果、粮油，单点也行；听湖秘境礼盒，红薯、小黄姜、大番茄、小番茄，黄盒黑盒两种装；美好生活订阅，一次订一季或一年，按周期送到家；地块认养，一小块地自己管，跟着节气种和收。",
+       "地里的活也对外开放：冬日农场开放日每周日下午四点，下地摘菜、田边吃饭、看苍山日落；研学半日营带孩子认土壤、认种子、种一盆自己的菜苗；周末还有集体采摘，按份带走。"
+      ]
+     },
+     {
+      "h": "为什么",
+      "ps": [
+       "一份菜好不好，先看地在什么状态。追产量、追外观、追周转，地会透支，菜的味道也会淡。我们的做法慢：一茬收完种绿肥，堆肥还田，用黄板、杀虫灯、植物浸提液防虫，不用化学农药。",
+       "红薯和番茄送华测做过 596 项农残检测，均未检出。这是能拿出来的证据，不是说法。"
+      ]
+     },
+     {
+      "h": "来这里可以做什么",
+      "ps": [
+       "下午四点来，跟着农艺师下地，摘一筐当季菜带走；田边吃一顿从地里到餐桌的饭，收工正好赶上日落。",
+       "带孩子来，报研学半日营：认土壤、看昆虫、解剖种子，种一盆菜苗带回家。",
+       "想长期来，认养一块地，或者订一年的菜，每周送到家门口。"
+      ]
+     }
+    ]
+   }
+  },
+  "ops": {
+   "hidden": {
+    "activities": {
+     "A-LAMB": true,
+     "A-CURED": true,
+     "A-PIZZA": true
+    },
+    "batches": {},
+    "boxes": {}
+   },
+   "deleted": {
+    "activities": [
+     "A-LAMB",
+     "A-CURED",
+     "A-PIZZA"
+    ],
+    "batches": [],
+    "boxes": []
+   }
+  },
+  "batchMedia": {
+   "BT-20791": {
+    "cover": "",
+    "coverAlt": "",
+    "images": [],
+    "intro": ""
+   },
+   "BT-20788": {
+    "cover": "",
+    "coverAlt": "",
+    "images": [],
+    "intro": ""
+   },
+   "BT-20784": {
+    "cover": "",
+    "coverAlt": "",
+    "images": [],
+    "intro": ""
+   },
+   "BT-20781": {
+    "cover": "",
+    "coverAlt": "",
+    "images": [],
+    "intro": ""
+   },
+   "BT-20777": {
+    "cover": "",
+    "coverAlt": "",
+    "images": [],
+    "intro": ""
+   }
+  },
+  "mingben": {
+   "kicker": "MINGBEN FARMING",
+   "title": "明本 · 自然农法",
+   "noUse": [
+    "化学合成农药",
+    "化学杀虫剂",
+    "化学杀菌剂",
+    "化学肥料",
+    "除草剂",
+    "生长激素",
+    "转基因种子"
+   ],
+   "insist": [
+    {
+     "t": "好水源",
+     "l1": "苍山山泉",
+     "l2": "清润养田"
+    },
+    {
+     "t": "好土壤",
+     "l1": "持续培肥",
+     "l2": "地力绵长"
+    },
+    {
+     "t": "好种子",
+     "l1": "自留种源",
+     "l2": "非转基因"
+    }
+   ],
+   "about": "听湖农场是明本教育集团大健康生态板块中的农业企业，以云南砚山为起点，基地布局已拓展至大理等多个城市。公司秉持“敬天敬地爱人”的理念，遵循自然农法，实践“三用六不用”生态种植原则：以菌抑菌、以虫控虫、以草治草，种植过程中不使用化学化肥、化学合成农药、农膜、人工合成激素及转基因种子。围绕土壤微生态修复、微生态肥、植物保护、种源保育和菌草堆肥循环等环节，公司建立生态种植技术体系，并通过“生态农业管养站”向合作基地提供测土配方、投入品供应、种源输出、植保指导和标准收购等服务，推动生态种植标准化、规模化。同时，听湖农场协同集团相关板块，将自然生长的农产品从田间送达餐桌，致力于为消费者提供来源清晰、管理规范的安全农产品。",
+   "aboutKicker": "ABOUT TINGHU",
+   "aboutLabel": "关于听湖农场",
+   "slogan": "敬天敬地爱人",
+   "group": "明本教育集团 · 大健康生态板块",
+   "threeUse": [
+    "以菌抑菌",
+    "以虫控虫",
+    "以草治草"
+   ],
+   "sixNo": [
+    "化学化肥",
+    "化学农药",
+    "农膜",
+    "除草剂",
+    "人工合成激素",
+    "转基因种子"
+   ],
+   "tech": [
+    "土壤微生态修复",
+    "微生态肥",
+    "植物保护",
+    "种源保育",
+    "菌草循环"
+   ],
+   "svc": [
+    "测土配方",
+    "投入品供应",
+    "种源输出",
+    "植保指导",
+    "标准收购"
+   ],
+   "systemKicker": "MINGBEN NATURAL FARMING",
+   "systemTitle": "听湖·生态农业核心系统",
+   "systemSub": "FIVE CORE SYSTEMS",
+   "fiveSystems": [
+    {
+     "no": "01",
+     "title": "土壤微生态修复",
+     "desc": "绿肥覆盖，改善土壤天然活土层。"
+    },
+    {
+     "no": "02",
+     "title": "生命微生态肥",
+     "desc": "培育土著微生物，提供靶向碳氮营养。"
+    },
+    {
+     "no": "03",
+     "title": "植保体系",
+     "desc": "纯植物萃取防虫液，构建天然防御屏障。"
+    },
+    {
+     "no": "04",
+     "title": "基因保种体系",
+     "desc": "优选保种，守护非转基因生命火种。"
+    },
+    {
+     "no": "05",
+     "title": "菌草堆肥循环系统",
+     "desc": "巨菌草栽培，菌棒直接还田形成闭环。"
+    }
+   ],
+   "threeGoodTitle": "自然农法的三个根本",
+   "threeGood": [
+    [
+     "好水源",
+     "苍山山泉，清润养田"
+    ],
+    [
+     "好土壤",
+     "持续培肥，地力绵长"
+    ],
+    [
+     "好种子",
+     "自留种源，非转基因"
+    ]
+   ],
+   "sgsNote": "提示：检测结果仅对送检样品有效。农场执行批次抽样送检制度，不代表每一颗农产品均可完全一致。",
+   "sampleNote": "微量数值属环境本底，远低于国标限量，安全无虞",
+   "drawNote": "蔬菜送检抽签权：订阅会员可从当季在田批次中随机指定一筐送检，抽签与送检过程全程留痕，检测费由听湖农场承担。"
+  }
+ },
+ "logs": [
+  {
+   "id": "L-20261128",
+   "date": "2026-11-28T08:00:00.000+08:00",
+   "weather": "",
+   "content": "追加一次植保（待执行）",
+   "photo": "",
+   "plot": "3 号地块",
+   "labor": 0,
+   "keeper": "赵晓云",
+   "works": [
+    "3 号地块白菜苔追加一次植保，防止蚜虫死灰复燃"
+   ],
+   "inputs": [],
+   "next": "",
+   "note": "",
+   "photos": [],
+   "plan": true
+  },
+  {
+   "id": "L-20261126",
+   "date": "2026-11-26T08:00:00.000+08:00",
+   "weather": "多云 4℃ - 18℃",
+   "content": "出芽期植保 · 羽衣甘蓝移栽",
+   "photo": "",
+   "plot": "3 号地块",
+   "labor": 2,
+   "keeper": "赵晓云",
+   "works": [
+    "3 号地块出芽期植保：克菌灵（生物源）300 倍 + 食虫菌素 300 倍 + 叶面肥套装半套（改用平衡肥 800 倍）。防治对象：龙牙黄大白菜、吉美娃娃菜、萝卜和其它出芽菜",
+    "1 号地块高根羽衣甘蓝移栽到玩场小院"
+   ],
+   "inputs": [
+    "克菌灵（生物源）150 克",
+    "食虫菌素 150 克",
+    "平衡肥 100 克"
+   ],
+   "next": "常规田间操作",
+   "note": "",
+   "photos": [],
+   "plan": false
+  },
+  {
+   "id": "L-20261125",
+   "date": "2026-11-25T08:00:00.000+08:00",
+   "weather": "多云 5℃ - 15℃",
+   "content": "芦笋施冬肥 · 红菜苔摘心",
+   "photo": "assets/log-1125c.jpg",
+   "plot": "3 号地块",
+   "labor": 2,
+   "keeper": "赵晓云",
+   "works": [
+    "3 号地块芦笋施冬肥：排圆形沟槽，每株基施宝 200 克，回填土后施肥【平衡肥 10 公斤/亩、腐毒净 10 公斤/亩、水溶肥 10 公斤/亩、800 倍糖醇钙镁】，最后铺好松毛",
+    "3 号地块巡查：23 号发现白菜苔有蚜虫滋生，已及时采取植保措施，蚜虫基本脱水死亡；为预防复活，28 号再追加一次植保",
+    "3 号地块红菜苔已出第一苔，需摘除中心菜苔，促进侧芽正常抽苔"
+   ],
+   "inputs": [
+    "基施宝 3 袋"
+   ],
+   "next": "常规田间操作 · 芦笋地跟肥",
+   "note": "",
+   "photos": [
+    {
+     "src": "assets/log-1125c.jpg",
+     "alt": "芦笋根部排圆形沟槽、施冬肥后回填"
+    },
+    {
+     "src": "assets/log-1125a.jpg",
+     "alt": "3 号地块巡查，白菜苔蚜虫防治后叶片"
+    },
+    {
+     "src": "assets/log-1125b.jpg",
+     "alt": "红菜苔已抽出第一苔"
+    }
+   ],
+   "plan": false
+  },
+  {
+   "id": "L-20261124",
+   "date": "2026-11-24T08:00:00.000+08:00",
+   "weather": "小雨 7℃ - 18℃",
+   "content": "蚜虫防治效果复查",
+   "photo": "assets/log-1124.jpg",
+   "plot": "2 号 / 3 号地块",
+   "labor": 1,
+   "keeper": "赵晓云",
+   "works": [
+    "2 号地块路面修整",
+    "3 号地块巡检昨日蚜虫消杀情况（安老师已作业）"
+   ],
+   "inputs": [],
+   "next": "常规田间操作",
+   "note": "23 日防治已起效：大部分虫体开始脱水，少部分虫体还有存活迹象；于 28 日再追加一次植保，防止死灰复燃。",
+   "photos": [
+    {
+     "src": "assets/log-1124.jpg",
+     "alt": "复查白菜苔菜心，蚜虫虫体已脱水"
+    }
+   ],
+   "plan": false
+  },
+  {
+   "id": "L-20261123",
+   "date": "2026-11-23T08:00:00.000+08:00",
+   "weather": "多云 12℃ - 19℃",
+   "content": "白菜苔蚜虫应急植保",
+   "photo": "assets/log-1123.jpg",
+   "plot": "3 号地块",
+   "labor": 2,
+   "keeper": "赵晓云",
+   "works": [
+    "3 号地块植保：白菜苔蚜虫防治",
+    "3 号地块草莓铺松毛",
+    "3 号地块一分地栽种胡萝卜"
+   ],
+   "inputs": [
+    "基施宝 1 袋",
+    "食虫素 500ml",
+    "肉桂醛 300ml",
+    "印楝素 300ml",
+    "氨基酸钙镁 300 克"
+   ],
+   "next": "常规田间操作",
+   "note": "田间巡察发现白菜苔菜心部位有蚜虫滋生，紧急增加一次植保。方案：食虫菌素 200 倍 + 除虫菊素 300 倍 + 肉桂醛 300 倍（增效剂）+ 氨基酸钙镁 500 倍（保护剂）。",
+   "photos": [
+    {
+     "src": "assets/log-1123.jpg",
+     "alt": "白菜苔菜心部位蚜虫滋生"
+    }
+   ],
+   "plan": false
+  }
+ ],
+ "batches": [
+  {
+   "id": "BT-20781",
+   "pickupDate": "2026-11-25T00:00:00.000+08:00",
+   "pickupFrom": "09:00",
+   "pickupTo": "18:00",
+   "cutoffAt": "2026-11-24T20:00:00.000+08:00",
+   "weeklyBox": [
+    "茼蒿",
+    "山药",
+    "鸡蛋",
+    "莲藕",
+    "上海青"
+   ],
+   "households": 52,
+   "stock": {
+    "B-FAM": 30,
+    "B-FAM2": 20,
+    "B-FAM4": 15,
+    "B-FAM5": 10
+   }
+  },
+  {
+   "id": "BT-20784",
+   "pickupDate": "2026-11-28T00:00:00.000+08:00",
+   "pickupFrom": "09:00",
+   "pickupTo": "18:00",
+   "cutoffAt": "2026-11-27T20:00:00.000+08:00",
+   "weeklyBox": [
+    "西兰花",
+    "胡萝卜",
+    "土鸡蛋",
+    "莴笋",
+    "香菜"
+   ],
+   "households": 39,
+   "stock": {
+    "B-FAM": 30,
+    "B-FAM2": 20,
+    "B-FAM4": 15,
+    "B-FAM5": 10
+   }
+  },
+  {
+   "id": "BT-20788",
+   "pickupDate": "2026-12-02T00:00:00.000+08:00",
+   "pickupFrom": "09:00",
+   "pickupTo": "18:00",
+   "cutoffAt": "2026-12-01T20:00:00.000+08:00",
+   "weeklyBox": [
+    "白菜",
+    "蒜苗",
+    "豆腐",
+    "豌豆尖",
+    "小番茄"
+   ],
+   "households": 44,
+   "stock": {
+    "B-FAM": 30,
+    "B-FAM2": 20,
+    "B-FAM4": 15,
+    "B-FAM5": 10
+   }
+  },
+  {
+   "id": "BT-20791",
+   "pickupDate": "2026-12-05T00:00:00.000+08:00",
+   "pickupFrom": "09:00",
+   "pickupTo": "18:00",
+   "cutoffAt": "2026-12-04T20:00:00.000+08:00",
+   "weeklyBox": [
+    "白菜",
+    "蒜苗",
+    "豆腐",
+    "豌豆尖",
+    "小番茄"
+   ],
+   "households": 44,
+   "stock": {
+    "B-FAM": 30,
+    "B-FAM2": 20,
+    "B-FAM4": 15,
+    "B-FAM5": 10
+   }
+  },
+  {
+   "id": "BT-20777",
+   "pickupDate": "2026-11-21T00:00:00.000+08:00",
+   "pickupFrom": "09:00",
+   "pickupTo": "18:00",
+   "cutoffAt": "2026-11-20T20:00:00.000+08:00",
+   "weeklyBox": [
+    "青笋",
+    "豌豆尖",
+    "土鸡蛋",
+    "白萝卜",
+    "菠菜",
+    "小番茄"
+   ],
+   "households": 47,
+   "stock": {
+    "B-FAM": 30,
+    "B-FAM2": 20,
+    "B-FAM4": 15,
+    "B-FAM5": 10
+   }
+  }
+ ],
+ "boxes": [
+  {
+   "id": "B-FAM",
+   "name": "家庭蔬菜箱 · 标准箱",
+   "contents": [
+    {
+     "name": "当季叶菜",
+     "weight": "约 2.2 kg",
+     "img": "assets/v46-box-leaf.webp"
+    },
+    {
+     "name": "根茎类",
+     "weight": "约 1.6 kg",
+     "img": "assets/v46-box-root.webp"
+    },
+    {
+     "name": "瓜果与菌菇",
+     "weight": "约 1.2 kg",
+     "img": "assets/v46-box-fruit.webp"
+    }
+   ],
+   "servings": "3 人 · 3 天（约 5 kg / 10 斤）",
+   "specNote": "约 5 kg（10 斤）当季菜，按家庭人口动态配比，以实际配送为准",
+   "pricePerBox": 19900,
+   "limitPerBatch": 2,
+   "pendingContent": false,
+   "deliveryIncluded": true,
+   "cover": "assets/v31-box-veg.webp",
+   "coverAlt": "家庭蔬菜箱 · 农场时令蔬菜"
+  },
+  {
+   "id": "B-FAM2",
+   "name": "家庭蔬菜箱 · 双人箱",
+   "contents": [],
+   "servings": "2 人 · 3 天（约 5.4 kg）",
+   "specNote": "每人每餐 300g × 3 餐 × 3 天",
+   "pricePerBox": 13900,
+   "limitPerBatch": 2,
+   "pendingContent": true,
+   "deliveryIncluded": true,
+   "cover": "assets/real-farm-rows.webp",
+   "coverAlt": "菜地实拍 · 应季轮作"
+  },
+  {
+   "id": "B-FAM4",
+   "name": "家庭蔬菜箱 · 四人箱",
+   "contents": [],
+   "servings": "4 人 · 3 天（约 10.8 kg）",
+   "specNote": "每人每餐 300g × 3 餐 × 3 天",
+   "pricePerBox": 26900,
+   "limitPerBatch": 2,
+   "pendingContent": true,
+   "deliveryIncluded": true,
+   "cover": "assets/img-f68d2bae.webp",
+   "coverAlt": "家庭蔬菜箱 · 四人箱"
+  },
+  {
+   "id": "B-FAM5",
+   "name": "家庭蔬菜箱 · 五人箱",
+   "contents": [],
+   "servings": "5 人 · 3 天（约 13.5 kg）",
+   "specNote": "每人每餐 300g × 3 餐 × 3 天",
+   "pricePerBox": 33900,
+   "limitPerBatch": 2,
+   "pendingContent": true,
+   "deliveryIncluded": true,
+   "cover": "assets/real-farm-greenhouse.webp",
+   "coverAlt": "大棚实拍 · 应季菜畦"
+  }
+ ],
+ "goods": [
+  {
+   "id": "G-p05",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "紫白菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 24,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "紫白菜叶片紫绿相间，含花青素与膳食纤维，口感脆嫩清甜。凉拌、快炒、涮煮、做汤皆宜。",
+   "cover": "assets/real-cat-p05-0.webp",
+   "coverAlt": "紫白菜",
+   "enabled": true
+  },
+  {
+   "id": "G-p06",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "茼蒿",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 16,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "茼蒿具有特殊清香，风味鲜明，适合提味增香。口感脆嫩，清炒、凉拌、涮锅、做汤皆宜。",
+   "cover": "assets/real-cat-p06-0.webp",
+   "coverAlt": "茼蒿",
+   "enabled": true
+  },
+  {
+   "id": "G-p08",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "小青菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 28,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "小青菜叶片翠绿，含钙、维生素C与β-胡萝卜素，口感脆嫩清甜。凉拌、快炒、涮煮、做汤皆宜。",
+   "cover": "assets/real-cat-p08-0.webp",
+   "coverAlt": "小青菜",
+   "enabled": true
+  },
+  {
+   "id": "G-p10",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "菠菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 8,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "菠菜叶片软滑，含维生素K、叶酸、铁与膳食纤维。适合快炒、做汤、涮煮和凉拌。",
+   "cover": "assets/real-cat-p10-0.webp",
+   "coverAlt": "菠菜",
+   "enabled": true
+  },
+  {
+   "id": "G-p14",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "小白菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 26,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "小白菜叶片柔嫩、纤维少，含维生素C、钙、钾与膳食纤维。快炒、做汤、涮煮皆宜，久煮也不易软烂。",
+   "cover": "assets/gen/9939bd31ea8b.webp",
+   "coverAlt": "小白菜",
+   "enabled": true
+  },
+  {
+   "id": "G-p16",
+   "kind": "fresh",
+   "cate": "soli",
+   "name": "节瓜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 18,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "节瓜肉质细嫩清甜，含维生素C与膳食纤维，热量低、水分充足。适合煲汤、清炒、蒸煮。",
+   "cover": "assets/real-cat-p16-0.webp",
+   "coverAlt": "节瓜",
+   "enabled": true
+  },
+  {
+   "id": "G-p17",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "油麦菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 22,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "油麦菜叶片脆嫩，含钙、维生素C、β-胡萝卜素与膳食纤维。清炒、凉拌、蒜蓉皆宜。",
+   "cover": "assets/real-cat-p17-0.webp",
+   "coverAlt": "油麦菜",
+   "enabled": true
+  },
+  {
+   "id": "G-p31",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "绿菜苔",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 14,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "绿菜苔苔嫩清甜脆爽，含维生素C、β-胡萝卜素、钙、镁、铁与膳食纤维。白灼、清炒、涮煮都很鲜。",
+   "cover": "assets/real-cat-p31-0.webp",
+   "coverAlt": "绿菜苔",
+   "enabled": true
+  },
+  {
+   "id": "G-p32",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "上海青",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 30,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "上海青叶片翠绿，含钙、维生素C与β-胡萝卜素，口感脆嫩清甜。清炒、快炒、涮煮、做汤皆宜。",
+   "cover": "assets/real-cat-p32-0.webp",
+   "coverAlt": "上海青",
+   "enabled": true
+  },
+  {
+   "id": "G-p33",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "小香葱",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 20,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "小香葱鲜嫩清香，含挥发性成分与维生素C。拌菜、煮汤、出锅提味都合适。",
+   "cover": "assets/real-cat-p33-0.webp",
+   "coverAlt": "小香葱",
+   "enabled": true
+  },
+  {
+   "id": "G-p34",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "红菜苔",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 12,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "红菜苔色泽紫红，含花青素、维生素C、β-胡萝卜素与膳食纤维。嫩苔清甜脆嫩，白灼、清炒、涮煮都鲜爽。",
+   "cover": "assets/real-cat-p34-0.webp",
+   "coverAlt": "红菜苔",
+   "enabled": true
+  },
+  {
+   "id": "G-p35",
+   "kind": "fresh",
+   "cate": "soli",
+   "name": "白茄子",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 18,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "白茄子维生素P丰富，所含的芦丁等类黄酮有助维持血管弹性；水分充足、热量低、膳食纤维丰富，适合日常饮食搭配。高钾低钠，利于血压平稳。肉质细嫩清甜，清炒、蒸煮、凉拌皆宜，还含维生素C、B族维生素、钙、镁、锰等营养成分。",
+   "cover": "assets/real-cat-p35-0.webp",
+   "coverAlt": "白茄子",
+   "enabled": true
+  },
+  {
+   "id": "G-u1",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "韭菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 16,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "韭菜叶片鲜嫩、辛香浓郁，辛香来自挥发性硫化物。适合快炒、做馅、烙饼、包饺子。",
+   "cover": "assets/real-cat-u1-0.webp",
+   "coverAlt": "韭菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u2",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "奶油生菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 24,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "奶油生菜叶片柔嫩多汁，含维生素K、叶酸与膳食纤维，热量低、水分充足。适合凉拌、做沙拉、蘸酱生食。",
+   "cover": "assets/gen/24d7b29d494e.webp",
+   "coverAlt": "奶油生菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u3",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "意大利生菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 24,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份约500g（约1-2棵），带箱发货，叶片脆嫩新鲜、可食率高，新鲜到家。",
+   "sellerKey": "tinghu",
+   "desc": "意大利生菜叶片脆嫩多汁、清香回甘，含维生素C、维生素K、叶酸与膳食纤维。凉拌、清炒、涮锅都合适。自然农法种植，不使用化学农药与化肥。",
+   "cover": "assets/real-cat-u3-0.webp",
+   "coverAlt": "意大利生菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u4",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "绿罗马生菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 20,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "绿罗马生菜叶片脆嫩多汁，含维生素K、叶酸与膳食纤维，热量低。适合凉拌、做沙拉、涮煮。",
+   "cover": "assets/real-cat-u4-0.webp",
+   "coverAlt": "绿罗马生菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u5",
+   "kind": "fresh",
+   "cate": "root",
+   "name": "西芹",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 18,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "西芹特有清香来自芹菜素等黄酮类成分，有助舒缓放松、增进食欲；茎秆粗壮、膳食纤维足，能促进肠道蠕动、帮助维持肠道通畅。高钾低钠，利于血压平稳。口感脆嫩爽口、清香浓郁，清炒、配肉、榨汁、凉拌都合适，还含维生素C、B族维生素、钙、铁、镁等营养成分。",
+   "cover": "assets/real-cat-u5-0.webp",
+   "coverAlt": "西芹",
+   "enabled": true
+  },
+  {
+   "id": "G-u6",
+   "kind": "fresh",
+   "cate": "root",
+   "name": "白芹",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 16,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "白芹芹菜素与膳食纤维丰富，有助舒缓情绪、促进肠道蠕动；高钾低钠，利于血压平稳；热量低、水分足，清爽无负担。茎秆脆嫩清香，清炒、凉拌、榨汁皆宜，还含维生素C、B族维生素、钙、铁、镁等营养成分。",
+   "cover": "assets/real-cat-u6-0.webp",
+   "coverAlt": "白芹",
+   "enabled": true
+  },
+  {
+   "id": "G-u7",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "豌豆尖",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 12,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "豌豆尖口感鲜嫩清甜，含维生素C、植物蛋白、钙、钾与膳食纤维。清炒、煮汤、涮锅皆宜。",
+   "cover": "assets/real-cat-u7-0.webp",
+   "coverAlt": "豌豆尖",
+   "enabled": true
+  },
+  {
+   "id": "G-u8",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "紫罗马生菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 18,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份净重500g，按标准份量精心挑选，足斤足两。",
+   "sellerKey": "tinghu",
+   "desc": "紫罗马生菜紫红色叶片含花青素，叶片脆嫩多汁，含维生素K与叶酸。适合凉拌、做沙拉、涮煮。",
+   "cover": "assets/real-cat-u8-0.webp",
+   "coverAlt": "紫罗马生菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u9",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "香柳",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 40,
+   "sellerKey": "tinghu",
+   "cover": "assets/real-cat-u9-0.webp",
+   "coverAlt": "香柳 · 田间实拍",
+   "enabled": true
+  },
+  {
+   "id": "G-u10",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "白花",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 3,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份约500g（约1颗），带箱发货，花球紧实饱满、可食率高，新鲜到家。",
+   "sellerKey": "tinghu",
+   "desc": "白花花球肉质细嫩、清甜可口，含维生素C、芥子油苷与膳食纤维，水分足、热量低。清炒、凉拌、炖煮都合适。",
+   "cover": "assets/real-cat-u10-0.webp",
+   "coverAlt": "白花",
+   "enabled": true
+  },
+  {
+   "id": "G-u11",
+   "kind": "fresh",
+   "cate": "root",
+   "name": "绿苤蓝",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 20,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "每份约500g（约1-2颗），带箱发货，皮薄肉嫩、可食率高，新鲜到家。",
+   "sellerKey": "tinghu",
+   "desc": "苤蓝球茎肉质脆嫩、汁水足，含维生素C与膳食纤维，热量低。凉拌、清炒、腌泡都合适。",
+   "cover": "assets/real-cat-u11-0.webp",
+   "coverAlt": "绿苤蓝",
+   "enabled": true
+  },
+  {
+   "id": "G-u12",
+   "kind": "fresh",
+   "cate": "root",
+   "name": "白萝卜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 30,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。清甜多汁，加热后甜味更突出；含淀粉酶和芥子油苷，解腻助消化。维C约20mg、水分约94%、膳食纤维约1.6g/100g。宜炖汤、烧肉、凉拌、腌制，生食宜少量。",
+   "cover": "assets/real-cat-u12-0.webp",
+   "coverAlt": "白萝卜",
+   "enabled": true
+  },
+  {
+   "id": "G-u13",
+   "kind": "fresh",
+   "cate": "root",
+   "name": "紫苤蓝",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 14,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）。",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。球茎脆嫩似萝卜，生食清甜，紫色来自花青素，可生可熟。维C约60mg、钾约350mg、膳食纤维约3.6g/100g，含花青素、维K和叶酸。宜切丝凉拌、生食沙拉，或切片烤制、腌渍。",
+   "cover": "assets/real-cat-u13-0.webp",
+   "coverAlt": "紫苤蓝",
+   "enabled": true
+  },
+  {
+   "id": "G-u14",
+   "kind": "fresh",
+   "cate": "root",
+   "name": "黄胡萝卜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 22,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）。",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。生食脆甜，加热后软糯、甜味更明显，久煮不易散，适合炖煮。β-胡萝卜素约8mg/100g，是维A良好来源；膳食纤维约2.8g、钾约320mg/100g。宜与油脂同炒或炖肉，更易吸收。",
+   "cover": "assets/real-cat-u14-0.webp",
+   "coverAlt": "黄胡萝卜",
+   "enabled": true
+  },
+  {
+   "id": "G-u15",
+   "kind": "fresh",
+   "cate": "root",
+   "name": "绿莴笋",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 20,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）。",
+   "sellerKey": "tinghu",
+   "desc": "绿莴笋茎部脆嫩清香、略带苦味，叶片同样可食。宜切丝凉拌、炒肉片、涮火锅，叶片可蒜蓉清炒。自然农法种植。",
+   "cover": "assets/real-cat-u15-0.webp",
+   "coverAlt": "绿莴笋",
+   "enabled": true
+  },
+  {
+   "id": "G-u16",
+   "kind": "fresh",
+   "cate": "root",
+   "name": "紫莴笋",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 16,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）",
+   "sellerKey": "tinghu",
+   "desc": "紫莴笋茎部脆嫩清香、略带苦味，紫色来自花青素，叶片同样可食。宜切丝凉拌、炒肉片、涮火锅，叶片可蒜蓉清炒。自然农法种植。",
+   "cover": "assets/real-cat-u16-0.webp",
+   "coverAlt": "紫莴笋",
+   "enabled": true
+  },
+  {
+   "id": "G-u17",
+   "kind": "fresh",
+   "cate": "soli",
+   "name": "黄西葫芦",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 18,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。肉质细嫩、味淡微甜，含水量高，炒制易出水。维C约17mg、钾约260mg、水分约95%、热量约17kcal、纤维约1g/100g，含少量β-胡萝卜素和B族维生素。宜擦丝做馅、煎饼，或切片快炒、烤制，不宜久煮。",
+   "cover": "assets/real-cat-u17-0.webp",
+   "coverAlt": "黄西葫芦",
+   "enabled": true
+  },
+  {
+   "id": "G-u18",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "娃娃菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 26,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。叶球紧实，口感甜嫩多汁、纤维少，质地比大白菜更软。维C约30mg/100g，含维K和叶酸；水分约95%、热量低、纤维约1g/100g；钾约130mg、钙约50mg、钠含量低。宜上汤、蒜蓉蒸、涮火锅，或与粉丝同煮。",
+   "cover": "assets/real-cat-u18-0.webp",
+   "coverAlt": "娃娃菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u19",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "大青菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 28,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）。",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。叶片肥厚柔嫩，清甜微甘、纤维少，煮熟后软滑。维C约45mg、含维K和叶酸；水分约93%、热量低、膳食纤维约1.5g/100g；钾约250mg、钙约150mg/100g，钠含量低。宜清炒、蒜蓉、上汤或焯水凉拌，大火快炒保持脆嫩。",
+   "cover": "assets/real-cat-u19-0.webp",
+   "coverAlt": "大青菜 · 田间实拍",
+   "enabled": true
+  },
+  {
+   "id": "G-u20",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "意大利紫生菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 18,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）。",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。叶片卷曲脆嫩，微苦回甘，紫红色来自花青素，适合生食。叶酸和维K较丰富，叶酸约130μg、维K约100μg/100g；水分约95%、热量低、膳食纤维约1.3g/100g；钾约200mg/100g，钙、铁含量一般。宜洗净生食做沙拉、包肉，或快速涮烫、猛火快炒。",
+   "cover": "assets/real-cat-u20-0.webp",
+   "coverAlt": "意大利紫生菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u21",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "绿包菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 22,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）。",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。叶球紧实，口感脆嫩清甜、纤维少，可生可熟。维C约40mg、含维K和叶酸；水分约92%、热量低、膳食纤维约1.5g/100g；钾约120mg、钙约40mg，钠含量低。宜手撕清炒、凉拌沙拉，或涮火锅、炖煮。",
+   "cover": "assets/real-cat-u21-0.webp",
+   "coverAlt": "绿包菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u22",
+   "kind": "fresh",
+   "cate": "root",
+   "name": "紫花菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 12,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）。",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。花球紧实，口感脆嫩清甜，紫色来自花青素，。维C约60mg、含维K和叶酸；水分约92%、热量低、膳食纤维约2g/100g；钾约200mg、钙约30mg，钠含量低。宜焯水凉拌、清炒，或烤制、做沙拉。",
+   "cover": "assets/real-cat-u22-0.webp",
+   "coverAlt": "紫花菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u23",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "紫包菜",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 16,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）。",
+   "sellerKey": "tinghu",
+   "desc": "生态种植，明本自然农法。叶球紧实，口感脆嫩清甜、略带清爽生青味，紫色来自花青素，可生食可熟食。维C约45mg、含维K和花青素；水分约90%、热量低、膳食纤维约2g/100g；钾约240mg、钙约40mg，钠含量低。宜切丝凉拌、生食沙拉，或清炒、涮火锅。",
+   "cover": "assets/real-cat-u23-0.webp",
+   "coverAlt": "紫包菜",
+   "enabled": true
+  },
+  {
+   "id": "G-u24",
+   "kind": "fresh",
+   "cate": "leaf",
+   "name": "紫背天葵",
+   "spec": "500g",
+   "unit": "份",
+   "priceFen": 1990,
+   "marketPriceFen": 2590,
+   "weeklyStock": 6,
+   "qualityNote": "自然农法种植 · 无化学农药化肥",
+   "countNote": "约500g/份（1-2人份）。",
+   "sellerKey": "tinghu",
+   "desc": "紫背天葵叶片肥嫩，口感滑爽带清香、微酸回甘，叶背紫色来自花青素。宜蒜蓉清炒、上汤、凉拌或煮粥，宜现采现食。自然农法种植。",
+   "cover": "assets/real-cat-u24-0.webp",
+   "coverAlt": "紫背天葵",
+   "enabled": true
+  },
+  {
+   "id": "G-RS-Y",
+   "kind": "gift",
+   "line": "yellow",
+   "name": "听湖秘境 · 红薯礼盒（黄盒）",
+   "spec": "8 斤（约 4 kg）",
+   "unit": "盒",
+   "priceFen": 15920,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 1990,
+   "qualityNote": "596 项未检出 · 华测 CTI · 标准批次",
+   "countNote": "",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-rs-y.webp",
+   "coverAlt": "听湖秘境 · 红薯礼盒（黄盒）",
+   "enabled": true
+  },
+  {
+   "id": "G-RS-B",
+   "kind": "gift",
+   "line": "black",
+   "name": "听湖秘境 · 红薯礼盒（黑盒）",
+   "spec": "6 斤（约 3 kg）",
+   "unit": "盒",
+   "priceFen": 43140,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 7190,
+   "qualityNote": "596 项未检出 · 华测 CTI · 优选规格",
+   "countNote": "",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-rs-b.webp",
+   "coverAlt": "听湖秘境 · 红薯礼盒（黑盒）",
+   "enabled": true
+  },
+  {
+   "id": "G-GJ-Y",
+   "kind": "gift",
+   "line": "yellow",
+   "name": "听湖秘境 · 小黄姜礼盒（黄盒）",
+   "spec": "6 斤（约 3 kg）",
+   "unit": "盒",
+   "priceFen": 11940,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 1990,
+   "qualityNote": "自然农法种植 · 标准批次",
+   "countNote": "",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-gj-y.webp",
+   "coverAlt": "听湖秘境 · 小黄姜礼盒（黄盒）",
+   "enabled": true
+  },
+  {
+   "id": "G-GJ-B",
+   "kind": "gift",
+   "line": "black",
+   "name": "听湖秘境 · 小黄姜礼盒（黑盒）",
+   "spec": "4 斤（约 2 kg）",
+   "unit": "盒",
+   "priceFen": 28760,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 7190,
+   "qualityNote": "自然农法种植 · 优选规格",
+   "countNote": "",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-gj-b.webp",
+   "coverAlt": "听湖秘境 · 小黄姜礼盒（黑盒）",
+   "enabled": true
+  },
+  {
+   "id": "G-TM-Y",
+   "kind": "gift",
+   "line": "yellow",
+   "name": "听湖秘境 · 大番茄礼盒（黄盒）",
+   "spec": "5 斤 / 16 枚（约 2.5 kg）",
+   "unit": "盒",
+   "priceFen": 9950,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 1990,
+   "qualityNote": "596 项未检出 · 华测 CTI · 标准批次",
+   "countNote": "16 枚",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-tm-y.webp",
+   "coverAlt": "听湖秘境 · 大番茄礼盒（黄盒）",
+   "enabled": true
+  },
+  {
+   "id": "G-TM-B",
+   "kind": "gift",
+   "line": "black",
+   "name": "听湖秘境 · 大番茄礼盒（黑盒）",
+   "spec": "3 斤 / 12 枚（约 1.75 kg）",
+   "unit": "盒",
+   "priceFen": 25165,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 7190,
+   "qualityNote": "596 项未检出 · 华测 CTI · 优选规格",
+   "countNote": "12 枚",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-tm-b.webp",
+   "coverAlt": "听湖秘境 · 大番茄礼盒（黑盒）",
+   "enabled": true
+  },
+  {
+   "id": "G-XT-Y2",
+   "kind": "gift",
+   "line": "yellow",
+   "name": "听湖秘境 · 小番茄礼盒（黄标 · 2 斤）",
+   "spec": "2 斤（约 1 kg）",
+   "unit": "盒",
+   "priceFen": 3980,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 1990,
+   "qualityNote": "自然农法种植 · 标准批次",
+   "countNote": "",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-xt-y2.webp",
+   "coverAlt": "听湖秘境 · 小番茄礼盒（黄标 · 2 斤）",
+   "enabled": true
+  },
+  {
+   "id": "G-XT-Y4",
+   "kind": "gift",
+   "line": "yellow",
+   "name": "听湖秘境 · 小番茄礼盒（黄标 · 4 斤）",
+   "spec": "4 斤（约 2 kg）",
+   "unit": "盒",
+   "priceFen": 7960,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 1990,
+   "qualityNote": "自然农法种植 · 标准批次",
+   "countNote": "",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-xt-y4.webp",
+   "coverAlt": "听湖秘境 · 小番茄礼盒（黄标 · 4 斤）",
+   "enabled": true
+  },
+  {
+   "id": "G-XT-B2",
+   "kind": "gift",
+   "line": "black",
+   "name": "听湖秘境 · 小番茄礼盒（黑标 · 2 斤）",
+   "spec": "2 斤（约 1 kg）",
+   "unit": "盒",
+   "priceFen": 14380,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 7190,
+   "qualityNote": "自然农法种植 · 优选规格",
+   "countNote": "",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-xt-b2.webp",
+   "coverAlt": "听湖秘境 · 小番茄礼盒（黑标 · 2 斤）",
+   "enabled": true
+  },
+  {
+   "id": "G-XT-B4",
+   "kind": "gift",
+   "line": "black",
+   "name": "听湖秘境 · 小番茄礼盒（黑标 · 4 斤）",
+   "spec": "4 斤（约 2 kg）",
+   "unit": "盒",
+   "priceFen": 28760,
+   "marketPriceFen": 0,
+   "weeklyStock": 20,
+   "perJinFen": 7190,
+   "qualityNote": "自然农法种植 · 优选规格",
+   "countNote": "",
+   "sellerKey": "tinghu",
+   "cover": "assets/gift-pos-xt-b4.webp",
+   "coverAlt": "听湖秘境 · 小番茄礼盒（黑标 · 4 斤）",
+   "enabled": true
+  },
+  {
+   "id": "G-S1",
+   "kind": "sauce",
+   "name": "见手青菌酱",
+   "spec": "180g",
+   "unit": "瓶",
+   "priceFen": 3000,
+   "marketPriceFen": 4800,
+   "weeklyStock": 15,
+   "qualityNote": "选用优质见手青菌，搭配低芥酸菜籽油与食盐慢熬，少添杂料，保留野生菌本真鲜香。",
+   "countNote": "规格：180 g/瓶，每瓶为一份。",
+   "sellerKey": "meishi",
+   "desc": "低芥酸菜籽油、 见手青菌、 食盐",
+   "cover": "assets/real-cat-p02-0.webp",
+   "coverAlt": "见手青菌酱",
+   "enabled": true
+  },
+  {
+   "id": "G-S2",
+   "kind": "sauce",
+   "name": "见手青白参酱",
+   "spec": "180g",
+   "unit": "瓶",
+   "priceFen": 3000,
+   "marketPriceFen": 4800,
+   "weeklyStock": 15,
+   "qualityNote": "甄选见手青菌与白参菌，搭配低芥酸菜籽油、食盐慢熬，配料干净，菌香层次分明，保留双菌本味。",
+   "countNote": "规格：180 g/瓶，每瓶为一份。",
+   "sellerKey": "meishi",
+   "desc": "低芥酸菜籽油、见手青菌、白参菌、食盐",
+   "cover": "assets/real-cat-p03-0.webp",
+   "coverAlt": "见手青白参酱",
+   "enabled": true
+  },
+  {
+   "id": "G-S3",
+   "kind": "sauce",
+   "name": "白参酱",
+   "spec": "180g",
+   "unit": "瓶",
+   "priceFen": 1800,
+   "marketPriceFen": 0,
+   "weeklyStock": 15,
+   "qualityNote": "选用白参菌，搭配低芥酸菜籽油与食盐慢熬，配料干净，菌香清爽纯粹。",
+   "countNote": "规格 180 g/瓶，一瓶为一份。",
+   "sellerKey": "meishi",
+   "desc": "低芥酸菜籽油、白参菌、食盐",
+   "cover": "assets/real-cat-baijianjiang.webp",
+   "coverAlt": "白参酱",
+   "enabled": true
+  },
+  {
+   "id": "G-N2",
+   "kind": "sauce",
+   "name": "黑松露酱",
+   "spec": "180g",
+   "unit": "瓶",
+   "priceFen": 12000,
+   "weeklyStock": 5,
+   "qualityNote": "甄选优质黑松露，风味浓郁醇厚，无多余添加，香气自然绵长。",
+   "countNote": "规格：180 g/瓶，每瓶为一份。",
+   "sellerKey": "platform",
+   "desc": "低芥酸菜籽油、90%的黑松露、10%的大蒜",
+   "cover": "assets/gen/72126ad13e7c.webp",
+   "coverAlt": "黑松露酱",
+   "enabled": true
+  },
+  {
+   "id": "G-N3",
+   "kind": "sauce",
+   "name": "果蔬提香风味油",
+   "spec": "180g",
+   "unit": "瓶",
+   "priceFen": 3000,
+   "weeklyStock": 5,
+   "qualityNote": "以低芥酸菜籽油为基底，搭配黄姜、葱蒜与苹果、菠萝慢萃提香，原料干净，果香柔和不抢味。",
+   "countNote": "规格：180 g/瓶，每瓶为一份。",
+   "sellerKey": "platform",
+   "desc": "低芥酸菜籽油、黄姜、洋葱、大葱、小葱、大蒜、苹果、菠萝",
+   "cover": "assets/gen/bbeb58844a29.webp",
+   "coverAlt": "果蔬提香风味油",
+   "enabled": true
+  },
+  {
+   "id": "G-N4",
+   "kind": "sauce",
+   "name": "纯手工剁椒酱",
+   "spec": "500g",
+   "unit": "瓶",
+   "priceFen": 2000,
+   "weeklyStock": 10,
+   "qualityNote": "农场现采 优质线椒，手工剁制；姜、盐、白酒、藠头简单调味，无额外添加剂，鲜辣醇厚。",
+   "countNote": "每瓶净含量 500 g，新鲜现做，少量出品。",
+   "sellerKey": "platform",
+   "desc": "优质线椒，姜，盐，白酒，藠头",
+   "cover": "assets/gen/5dd672118f81.webp",
+   "coverAlt": "纯手工剁椒酱",
+   "enabled": true
+  },
+  {
+   "id": "G-N5",
+   "kind": "sauce",
+   "name": "纯手工剁椒酱",
+   "spec": "1000g",
+   "unit": "瓶",
+   "priceFen": 3600,
+   "weeklyStock": 10,
+   "qualityNote": "农场现采 优质线椒，手工剁制；姜、盐、白酒、藠头简单调味，无额外添加剂，鲜辣醇厚。",
+   "countNote": "每瓶净含量 1000g，新鲜现做，少量出品。",
+   "sellerKey": "platform",
+   "desc": "优质线椒，姜，盐，白酒，藠头",
+   "cover": "assets/gen/5dd672118f81.webp",
+   "coverAlt": "纯手工剁椒酱",
+   "enabled": true
+  },
+  {
+   "id": "G-N6",
+   "kind": "sauce",
+   "name": "纯手工辣白菜",
+   "spec": "500g",
+   "unit": "瓶",
+   "priceFen": 1500,
+   "weeklyStock": 5,
+   "qualityNote": "农场直采 优质白菜、辣椒面与小黄姜，加少许盐、茴香手工腌制，无多余添加，脆爽地道。",
+   "countNote": "每瓶净含量 500 g，手工分批腌制，新鲜出品。",
+   "sellerKey": "platform",
+   "desc": "优质白菜，优质辣椒面，优质小黄姜，盐，茴香。",
+   "cover": "assets/gen/6cadd28c1db2.webp",
+   "coverAlt": "纯手工辣白菜",
+   "enabled": true
+  },
+  {
+   "id": "G-N7",
+   "kind": "sauce",
+   "name": "纯手工辣白菜（朝鲜风味）",
+   "spec": "500g",
+   "unit": "瓶",
+   "priceFen": 2500,
+   "weeklyStock": 5,
+   "qualityNote": "选用 优质白菜、辣椒面、小黄姜，搭配虾皮、苹果、梨手工腌渍；鲜果提鲜，风味柔和，无多余添加，脆爽地道朝鲜风味。",
+   "countNote": "每瓶净含量 500 g，手工分批制作，新鲜现腌。",
+   "sellerKey": "platform",
+   "desc": "优质白菜，优质辣椒面，优质小黄姜，虾皮，苹果，梨",
+   "cover": "assets/gen/6cadd28c1db2.webp",
+   "coverAlt": "纯手工辣白菜（朝鲜风味）",
+   "enabled": true
+  },
+  {
+   "id": "G-N8",
+   "kind": "sauce",
+   "name": "纯手工辣白菜（朝鲜风味）",
+   "spec": "1000g",
+   "unit": "瓶",
+   "priceFen": 4500,
+   "weeklyStock": 5,
+   "qualityNote": "选用 优质白菜、辣椒面、小黄姜，搭配虾皮、苹果、梨手工腌渍；鲜果提鲜，风味柔和，无多余添加，脆爽地道朝鲜风味。",
+   "countNote": "每瓶净含量 1000 g，手工分批制作，新鲜现腌。",
+   "sellerKey": "platform",
+   "desc": "优质白菜、优质辣椒面、优质小黄姜、虾皮、苹果、梨；手工腌渍，果甜中和辣感，鲜脆开胃，地道朝鲜风味。",
+   "cover": "assets/gen/6cadd28c1db2.webp",
+   "coverAlt": "纯手工辣白菜（朝鲜风味）",
+   "enabled": true
+  },
+  {
+   "id": "G-N9",
+   "kind": "sauce",
+   "name": "纯手工水腌菜",
+   "spec": "500g",
+   "unit": "瓶",
+   "priceFen": 1000,
+   "weeklyStock": 5,
+   "qualityNote": "农场直采 优质青菜，搭配辣椒面、盐、茴香籽手工切碎腌渍；鲜爽入味，无多余添加，是地道家常水腌菜。",
+   "countNote": "每瓶净含量 500 g，手工分批腌制，新鲜出品。",
+   "sellerKey": "platform",
+   "desc": "优质青菜，优质辣椒面，盐，茴香籽",
+   "cover": "assets/gen/610152c94a85.webp",
+   "coverAlt": "纯手工水腌菜",
+   "enabled": true
+  },
+  {
+   "id": "G-N10",
+   "kind": "sauce",
+   "name": "纯手工水腌菜",
+   "spec": "1000g",
+   "unit": "瓶",
+   "priceFen": 1800,
+   "weeklyStock": 5,
+   "qualityNote": "农场直采 优质青菜，搭配辣椒面、盐、茴香籽手工切碎腌渍；鲜爽入味，无多余添加，是地道家常水腌菜。",
+   "countNote": "每瓶净含量 1000 g，手工分批腌制，新鲜出品。",
+   "sellerKey": "platform",
+   "desc": "优质青菜，优质辣椒面，盐，茴香籽",
+   "cover": "assets/gen/610152c94a85.webp",
+   "coverAlt": "纯手工水腌菜",
+   "enabled": true
+  }
+ ],
+ "spaces": [
+  {
+   "id": "SP-TEA",
+   "name": "茶见·茶空间",
+   "pos": "茶席 / 私密洽谈",
+   "priceFen": 26000,
+   "unitLabel": "2 小时",
+   "cap": 6,
+   "facilities": [
+    "全套茶具",
+    "茶艺师侍茶"
+   ],
+   "aheadMin": 60,
+   "slots": [
+    "10:00–12:00",
+    "14:00–16:00",
+    "16:00–18:00"
+   ],
+   "overtimeNote": "超出预订时长 2 小时及以上，将按照店内对应茶品菜单的公示价补费（场地须知原文，下单前须确认已读）",
+   "cleanFeeFen": 20000,
+   "audit": false,
+   "enabled": true,
+   "cover": "assets/real-cat-u34-0.webp",
+   "coverAlt": "茶见·茶空间 · 场地实拍"
+  },
+  {
+   "id": "SP-SMALL",
+   "name": "小空间",
+   "pos": "团建 / 好友聚会",
+   "priceFen": 180000,
+   "unitLabel": "场（全天）",
+   "cap": 10,
+   "facilities": [
+    "桌椅",
+    "便携音箱",
+    "茶水续杯"
+   ],
+   "aheadMin": 1440,
+   "slots": [
+    "全天"
+   ],
+   "cleanFeeFen": 20000,
+   "audit": false,
+   "enabled": true,
+   "cover": "assets/real-cat-u35-0.webp",
+   "coverAlt": "小空间 · 场地实拍"
+  },
+  {
+   "id": "SP-LAKE",
+   "name": "大空间（湖畔草坪）",
+   "pos": "婚宴 / 求婚 / 派对",
+   "priceFen": 399900,
+   "unitLabel": "场（全天）",
+   "cap": 40,
+   "facilities": [
+    "户外桌椅",
+    "音箱",
+    "茶水服务"
+   ],
+   "aheadMin": 4320,
+   "slots": [
+    "全天"
+   ],
+   "note": "「一生一世」定价",
+   "cleanFeeFen": 20000,
+   "audit": true,
+   "enabled": true,
+   "cover": "assets/real-cat-u37-0.webp",
+   "coverAlt": "大空间（湖畔草坪） · 场地实拍"
+  },
+  {
+   "id": "SP-HALL",
+   "name": "多功能厅（二会议室）",
+   "pos": "会议 / 发布会 / 百人活动",
+   "priceFen": 498000,
+   "unitLabel": "天",
+   "cap": 100,
+   "facilities": [
+    "电视屏",
+    "音响",
+    "话筒",
+    "榻榻米坐垫",
+    "瑜伽垫"
+   ],
+   "aheadMin": 0,
+   "slots": [
+    "全天"
+   ],
+   "note": "含基础茶歇与全程技术支持 · 免费提供甄选天然草本养生茶水服务",
+   "cleanFeeFen": 20000,
+   "audit": true,
+   "enabled": true,
+   "cover": "assets/real-cat-u36-0.webp",
+   "coverAlt": "多功能厅（二会议室） · 场地实拍"
+  },
+  {
+   "id": "SP-N1",
+   "name": "新场地",
+   "pos": "",
+   "priceFen": 0,
+   "unitLabel": "场",
+   "cap": 10,
+   "facilities": [],
+   "aheadMin": 60,
+   "note": "",
+   "overtimeNote": "",
+   "audit": false,
+   "enabled": false,
+   "cover": "",
+   "coverAlt": ""
+  }
+ ],
+ "dining": [
+  {
+   "id": "D-NUTRI",
+   "name": "全息营养餐",
+   "priceFen": 5800,
+   "unit": "人",
+   "min": 1,
+   "meal": true,
+   "note": "三菜一汤 · 二十四节气配比 · 体质定制建议",
+   "venueNote": "",
+   "enabled": true,
+   "cover": "assets/gen/621899ed90a2.webp",
+   "coverAlt": "全息营养餐"
+  },
+  {
+   "id": "D-RICE",
+   "name": "风花雪月过桥米线",
+   "priceFen": 7800,
+   "unit": "份",
+   "min": 1,
+   "meal": true,
+   "note": "出片三件套（鲜花 / 音乐 / 烛光）",
+   "venueNote": "",
+   "enabled": true,
+   "cover": "assets/gen/7245912a0b5e.webp",
+   "coverAlt": "风花雪月过桥米线"
+  },
+  {
+   "id": "D-HOTPOT",
+   "name": "花间小火锅",
+   "priceFen": 9800,
+   "unit": "人",
+   "min": 2,
+   "meal": true,
+   "note": "鲜花围坐 · 专属仪式主持 · 明本自然农法食材",
+   "venueNote": "",
+   "enabled": true,
+   "cover": "assets/gen/c8ecd10eec1b.webp",
+   "coverAlt": "花间小火锅"
+  },
+  {
+   "id": "D-HOTPOTX",
+   "name": "尊享花间小火锅",
+   "priceFen": 19800,
+   "unit": "人",
+   "min": 4,
+   "meal": true,
+   "note": "深海海鲜 + 8 小时土鸡汤底",
+   "venueNote": "",
+   "enabled": true,
+   "cover": "assets/real-dining-candle.webp",
+   "coverAlt": "尊享花间小火锅"
+  },
+  {
+   "id": "D-TAJINE",
+   "name": "塔吉锅（私享定制）",
+   "priceFen": 9800,
+   "unit": "人",
+   "min": 1,
+   "meal": true,
+   "note": "按餐标与口味定制 · 北非风情布置",
+   "venueNote": "",
+   "enabled": true,
+   "cover": "assets/v35-tagine-main.webp",
+   "coverAlt": "塔吉锅（私享定制）"
+  },
+  {
+   "id": "D-BBQ",
+   "name": "美好露天烧",
+   "priceFen": 19800,
+   "unit": "人",
+   "min": 5,
+   "meal": false,
+   "note": "零腌制原切肉 · 按 8 人标准配烧烤桌与无烟碳火",
+   "venueNote": "",
+   "enabled": true,
+   "cover": "assets/img-d45c14d9.webp",
+   "coverAlt": "美好露天烧"
+  },
+  {
+   "id": "D-WINE",
+   "name": "苍洱田园酒会",
+   "priceFen": 19800,
+   "unit": "位",
+   "min": 10,
+   "meal": false,
+   "note": "含湖畔场地使用权 · 花艺布置 · 软饮无限续杯",
+   "venueNote": "本场已含湖畔场地使用",
+   "enabled": true,
+   "cover": "assets/real-dining-wine.webp",
+   "coverAlt": "田园酒会 · 实拍"
+  },
+  {
+   "id": "D-PARTY",
+   "name": "主题红酒晚会",
+   "priceFen": 19800,
+   "unit": "位",
+   "min": 10,
+   "meal": false,
+   "note": "专业侍酒 · 法式甜点 · 专业音响灯光",
+   "venueNote": "",
+   "enabled": true,
+   "cover": "assets/real-dining-candle.webp",
+   "coverAlt": "红酒晚会 · 实拍"
+  }
+ ],
+ "drinks": [
+  {
+   "id": "DR-1",
+   "cate": "coffee",
+   "name": "经典美式",
+   "nameEn": "Classic Americano",
+   "tempNote": "热/冰",
+   "unit": "杯",
+   "priceFen": 3000,
+   "canHot": true,
+   "enabled": true
+  },
+  {
+   "id": "DR-2",
+   "cate": "coffee",
+   "name": "经典拿铁",
+   "nameEn": "Classic Latte",
+   "tempNote": "热/冰",
+   "unit": "杯",
+   "priceFen": 3800,
+   "canHot": true,
+   "enabled": true
+  },
+  {
+   "id": "DR-3",
+   "cate": "coffee",
+   "name": "生椰拿铁",
+   "nameEn": "Coconut Milk Latte",
+   "tempNote": "热/冰",
+   "unit": "杯",
+   "priceFen": 3800,
+   "canHot": true,
+   "enabled": true
+  },
+  {
+   "id": "DR-4",
+   "cate": "coffee",
+   "name": "精品手冲",
+   "nameEn": "Specialty Pour-over",
+   "tempNote": "热/冰",
+   "unit": "杯",
+   "priceFen": 4800,
+   "canHot": true,
+   "enabled": true
+  },
+  {
+   "id": "DR-5",
+   "cate": "tea",
+   "name": "节气养生茶",
+   "nameEn": "Seasonal Wellness Tea",
+   "tempNote": "",
+   "unit": "杯",
+   "priceFen": 3000,
+   "canHot": false,
+   "enabled": true
+  },
+  {
+   "id": "DR-6",
+   "cate": "tea",
+   "name": "景迈山古树生普",
+   "nameEn": "Jingmai Mountain Ancient-tree Raw Pu-erh",
+   "tempNote": "",
+   "unit": "杯",
+   "priceFen": 3800,
+   "canHot": false,
+   "enabled": true
+  },
+  {
+   "id": "DR-7",
+   "cate": "tea",
+   "name": "极品野生古树红茶",
+   "nameEn": "Premium Wild Ancient-tree Black Tea",
+   "tempNote": "",
+   "unit": "杯",
+   "priceFen": 3800,
+   "canHot": false,
+   "enabled": true
+  },
+  {
+   "id": "DR-8",
+   "cate": "dessert",
+   "name": "火龙果乳扇小汤圆",
+   "nameEn": "Dragon Fruit & Rushan Cheese Rice Balls",
+   "tempNote": "",
+   "unit": "份",
+   "priceFen": 3800,
+   "canHot": false,
+   "enabled": true
+  },
+  {
+   "id": "DR-9",
+   "cate": "dessert",
+   "name": "板栗南瓜牛乳圆子",
+   "nameEn": "Chestnut & Pumpkin Rice Balls in Milk",
+   "tempNote": "",
+   "unit": "份",
+   "priceFen": 3800,
+   "canHot": false,
+   "enabled": true
+  }
+ ],
+ "slotBase": {
+  "spaceBase": {
+   "SP-TEA|2026-11-23|1": 1,
+   "SP-TEA|2026-11-26|0": 1,
+   "SP-TEA|2026-11-26|2": 1,
+   "SP-SMALL|2026-11-24|0": 1,
+   "SP-LAKE|2026-11-28|0": 1,
+   "SP-LAKE|2026-11-29|0": 1,
+   "SP-HALL|2026-11-22|0": 1,
+   "SP-HALL|2026-12-03|0": 1
+  },
+  "mealBase": {
+   "2026-11-22|lunch": 12,
+   "2026-11-22|dinner": 7,
+   "2026-11-23|dinner": 16
+  }
+ },
+ "config": {
+  "foundingJoined": 37,
+  "foundingCap": 100,
+  "foundingTotal": 1001
+ },
+ "activityImages": {
+  "A-OPEN": {
+   "cover": "assets/real-farm-panorama.webp",
+   "coverAlt": "农场开放日 · 苍山脚下实拍"
+  },
+  "A-LAMB": {
+   "cover": "assets/real-dining-hotpot.webp",
+   "coverAlt": "围炉羊肉锅 · 实拍"
+  },
+  "A-CURED": {
+   "cover": "assets/real-dining-table.webp",
+   "coverAlt": "腊味暖桌 · 实拍"
+  },
+  "A-TEA": {
+   "cover": "assets/gen/ffbc27623ded.webp",
+   "coverAlt": "茶室品茗实拍"
+  },
+  "A-EDU": {
+   "cover": "assets/gen/da0ce16947be.webp",
+   "coverAlt": "田间研学实拍"
+  },
+  "A-PIZZA": {
+   "cover": "assets/real-dining-bread.webp",
+   "coverAlt": "窑烤 · 实拍"
+  },
+  "A-TEAJIAO": {
+   "cover": "assets/v31-teajiao-cover.webp",
+   "coverAlt": "茶灸 · 茶室品茗"
+  },
+  "A-ONEDAY": {
+   "cover": "assets/gen/891c1817bf4b.webp",
+   "coverAlt": "一日一生 · 课程海报"
+  },
+  "A-CAMP3": {
+   "cover": "assets/real-course-camp.webp",
+   "coverAlt": "共生营 · 户外实拍"
+  },
+  "A-CAMP7": {
+   "cover": "assets/real-lake-sunset.webp",
+   "coverAlt": "七日营 · 洱海日落实拍"
+  },
+  "A-CHEF": {
+   "cover": "assets/v33-chef-cover.webp",
+   "coverAlt": "微观厨娘初阶班 · 丰收合影（人脸已做隐私处理）"
+  },
+  "A-XIAOXUE": {
+   "cover": "assets/v37-xiaoxue-tea-cover.webp",
+   "coverAlt": "小雪冬藏·晨修静心茶会海报：顺时收神，站桩、导引、钵音、茶叙"
+  },
+  "A-HARVEST": {
+   "cover": "assets/gen/9edb2bd02a82.webp",
+   "coverAlt": "听湖农场 · 当季菜地实拍，田间现摘"
+  },
+  "A-FANLIN-298": {
+   "cover": "assets/v56-fanlin-poster.webp",
+   "coverAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）"
+  },
+  "A-FANLIN-980": {
+   "cover": "assets/v56-fanlin-poster.webp",
+   "coverAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）"
+  },
+  "A-FANLIN-1980": {
+   "cover": "assets/v56-fanlin-poster.webp",
+   "coverAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）"
+  },
+  "A-FANLIN-3980": {
+   "cover": "assets/v56-fanlin-poster.webp",
+   "coverAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）"
+  }
+ },
+ "activityTitles": {
+  "A-OPEN": "冬日农场开放日",
+  "A-LAMB": "霜降羊肉锅 · 围炉夜",
+  "A-CURED": "腊味双拼 · 冬日暖桌",
+  "A-TEA": "白族私房菜",
+  "A-EDU": "小小农学家 · 研学半日营",
+  "A-PIZZA": "亲子披萨窑 · 周末午市",
+  "A-TEAJIAO": "茶灸",
+  "A-ONEDAY": "一日一生 · 节气生活营",
+  "A-CAMP3": "三日 · 节气生活营",
+  "A-CAMP7": "七日 · 节气生活营",
+  "A-CHEF": "微观厨娘初阶班",
+  "A-XIAOXUE": "小雪冬藏 · 晨修静心茶会",
+  "A-HARVEST": "听湖农场 · 周末集体采摘活动",
+  "A-FANLIN-298": "梵霖素造 · 一日体验课",
+  "A-FANLIN-980": "梵霖素造 · 精品两天课",
+  "A-FANLIN-1980": "梵霖素造 · 一对一私教课",
+  "A-FANLIN-3980": "梵霖素造 · 素食主理人·私享厨房班"
+ },
+ "activitySubtitles": {
+  "A-OPEN": "",
+  "A-LAMB": "",
+  "A-CURED": "",
+  "A-TEA": "",
+  "A-EDU": "",
+  "A-PIZZA": "",
+  "A-TEAJIAO": "",
+  "A-ONEDAY": "",
+  "A-CAMP3": "",
+  "A-CAMP7": "",
+  "A-CHEF": "",
+  "A-XIAOXUE": "顺时收神｜站桩·导引·钵音·茶叙",
+  "A-HARVEST": "优质 · 自家农场 · 全品类现摘新鲜",
+  "A-FANLIN-298": "3-5小时沉浸式体验 · 学3道创意素食 · 含餐桌美学与插花",
+  "A-FANLIN-980": "两天系统研习 · 6-8道特色素食 · 定制菜单/精细摆盘/美食拍摄",
+  "A-FANLIN-1980": "专属定制教学 · 精学10道特色素食 · 食材搭配/餐型美学/餐桌氛围布置",
+  "A-FANLIN-3980": "5-10人小班 · 3天系统密训 · 菜单设计/节气食材/实操全流程落地"
+ },
+ "activityTags": {
+  "A-OPEN": [],
+  "A-LAMB": [],
+  "A-CURED": [],
+  "A-TEA": [],
+  "A-EDU": [
+   "农场采摘体验，农场牛排蔬菜沙拉美食套餐"
+  ],
+  "A-PIZZA": [],
+  "A-TEAJIAO": [],
+  "A-ONEDAY": [],
+  "A-CAMP3": [],
+  "A-CAMP7": [],
+  "A-CHEF": [],
+  "A-XIAOXUE": [
+   "八部金刚功",
+   "站桩导引",
+   "颂钵静憩",
+   "节气茶叙"
+  ],
+  "A-HARVEST": [
+   "当季现摘 · 农场直供",
+   "品类丰富可随意搭配",
+   "优质自家农场",
+   "农学专家讲解"
+  ],
+  "A-FANLIN-298": [
+   "一日体验",
+   "3道创意素食",
+   "餐桌美学·插花",
+   "298元"
+  ],
+  "A-FANLIN-980": [
+   "两天系统课",
+   "6-8道特色素食",
+   "定制菜单·摆盘·拍摄",
+   "980元"
+  ],
+  "A-FANLIN-1980": [
+   "一对一私教",
+   "10道特色素食",
+   "食材搭配·餐型美学",
+   "1980元"
+  ],
+  "A-FANLIN-3980": [
+   "主理人班",
+   "5-10人小班",
+   "3天系统密训",
+   "3980元"
+  ]
+ },
+ "activitySummaries": {
+  "A-OPEN": "每周日下午四点走进农场，认识土地与四季，亲手采摘当季蔬菜，在田边吃一顿从地里到餐桌的饭，看苍山日落。",
+  "A-LAMB": "霜降时节，围炉而坐，一锅温热羊肉锅配自种时令蔬菜，与邻里闲话四季。",
+  "A-CURED": "入冬腊味，双拼上桌，配农场冬蔬，暖意融融的一餐。",
+  "A-TEA": "一桌白族私房菜，把大理的山野鲜香与家常暖意都盛进盘里。",
+  "A-EDU": "带孩子认识土壤、种子与昆虫，在田间上一堂自然课，动手种下一株属于自己的菜苗。亲手采摘的蔬菜做成沙拉，煎烤牛排，享受苍山洱海田间美景。",
+  "A-PIZZA": "亲子一起揉面、铺料、窑烤，做出自己的披萨。（历史场次，仅链接直达）",
+  "A-TEAJIAO": "古树普洱茶灸 + 湖畔微运动，在一小时的清晨里醒转五官。为什么熏蒸五官 → 古树茶安全性 → 六步实操 → 课后复盘（课件 14 页骨架）。",
+  "A-ONEDAY": "用一天的时间，把「会吃、会做、会好好过日子」过一遍：一起备菜、一起吃饭、上一堂四季生活课。",
+  "A-CAMP3": "三天，和同路人一起过日子：下地、做饭、上课、围坐。住宿自理，管家可推荐周边民宿。",
+  "A-CAMP7": "七天，在苍山脚下把四季过成一周：下地、做饭、上课、围坐。住宿自理，管家可推荐周边民宿。",
+  "A-CHEF": "七天封闭集训，从食材认识到餐桌呈现，结业带走全套伴手礼。",
+  "A-XIAOXUE": "小雪初寒，万物归于藏。晨光里站桩习练，松缓身形；午间食应季五色五味简餐；午后钵声相伴，静坐听钵、慢饮清茶；尾声走进田园，体验农场采摘之乐。不疾不徐，和同频友人，顺着时节安顿自己。",
+  "A-HARVEST": "优质、自家农场，品类丰富可随意搭配，全品类现摘新鲜，还有农学专家为大家讲解。欢迎带上家人，一起来田园摘菜，感受自然。报名截止：每周日下午2点，名额统计好要提前准备，截止后不再接收报名。",
+  "A-FANLIN-298": "以素为媒，食美共生。3-5 小时沉浸式体验，学习 3 道创意素食，含餐桌美学与插花。从体验到主理人，一站式进阶的第一站。　报名时间：11月12日—30日；开课时间：12月5日—9日",
+  "A-FANLIN-980": "以素为媒，食美共生。两天系统研习，学习 6-8 道特色素食，涵盖定制菜单、精细摆盘与美食拍摄。　报名时间：11月12日—30日；开课时间：12月5日—9日",
+  "A-FANLIN-1980": "以素为媒，食美共生。专属定制教学，精学 10 道特色素食，覆盖食材搭配、餐型美学与餐桌氛围布置。　报名时间：11月12日—30日；开课时间：12月5日—9日",
+  "A-FANLIN-3980": "以素为媒，食美共生。5-10 人小班，3 天系统密训，菜单设计、节气食材、系统实操全流程落地，从体验到主理人的一站式进阶。　报名时间：11月12日—30日；开课时间：12月5日—9日"
+ },
+ "activities": [
+  {
+   "id": "A-OPEN",
+   "type": "open_day",
+   "title": "冬日农场开放日",
+   "subtitle": "",
+   "tags": [],
+   "summary": "每周日下午四点走进农场，认识土地与四季，亲手采摘当季蔬菜，在田边吃一顿从地里到餐桌的饭，看苍山日落。",
+   "cover": "assets/real-farm-panorama.webp",
+   "coverAlt": "农场开放日 · 苍山脚下实拍",
+   "audience": [],
+   "includes": [
+    "农场参观与讲解",
+    "时令蔬菜采摘",
+    "田间餐食",
+    "农事体验"
+   ],
+   "notices": [
+    "请穿便于活动的衣物与鞋",
+    "儿童需成人陪同"
+   ],
+   "agenda": [],
+   "dims": [
+    "食物",
+    "运动"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "听湖农场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 6800,
+   "sellerKey": "tinghu",
+   "schedule": "",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-LAMB",
+   "type": "dining",
+   "title": "霜降羊肉锅 · 围炉夜",
+   "subtitle": "",
+   "tags": [],
+   "summary": "霜降时节，围炉而坐，一锅温热羊肉锅配自种时令蔬菜，与邻里闲话四季。",
+   "cover": "assets/real-dining-hotpot.webp",
+   "coverAlt": "围炉羊肉锅 · 实拍",
+   "audience": [],
+   "includes": [
+    "羊肉锅与配菜",
+    "自种时令蔬菜",
+    "围炉席位"
+   ],
+   "notices": [
+    "如需忌口请在备注中说明"
+   ],
+   "agenda": [],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 15800,
+   "sellerKey": "meishi",
+   "schedule": "",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-CURED",
+   "type": "dining",
+   "title": "腊味双拼 · 冬日暖桌",
+   "subtitle": "",
+   "tags": [],
+   "summary": "入冬腊味，双拼上桌，配农场冬蔬，暖意融融的一餐。",
+   "cover": "assets/real-dining-table.webp",
+   "coverAlt": "腊味暖桌 · 实拍",
+   "audience": [],
+   "includes": [
+    "腊味双拼",
+    "时令冬蔬",
+    "暖桌席位"
+   ],
+   "notices": [],
+   "agenda": [],
+   "dims": [
+    "食物"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 12800,
+   "sellerKey": "meishi",
+   "schedule": "",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-TEA",
+   "type": "dining",
+   "title": "白族私房菜",
+   "subtitle": "",
+   "tags": [],
+   "summary": "一桌白族私房菜，把大理的山野鲜香与家常暖意都盛进盘里。",
+   "cover": "assets/gen/ffbc27623ded.webp",
+   "coverAlt": "茶室品茗实拍",
+   "audience": [],
+   "includes": [
+    "白族菜品",
+    "餐具",
+    "席位"
+   ],
+   "notices": [],
+   "agenda": [],
+   "dims": [
+    "情绪",
+    "睡眠"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 12800,
+   "sellerKey": "meishi",
+   "schedule": "",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-EDU",
+   "type": "course",
+   "title": "小小农学家 · 研学半日营",
+   "subtitle": "",
+   "tags": [
+    "农场采摘体验，农场牛排蔬菜沙拉美食套餐"
+   ],
+   "summary": "带孩子认识土壤、种子与昆虫，在田间上一堂自然课，动手种下一株属于自己的菜苗。亲手采摘的蔬菜做成沙拉，煎烤牛排，享受苍山洱海田间美景。",
+   "cover": "assets/gen/da0ce16947be.webp",
+   "coverAlt": "田间研学实拍",
+   "audience": [
+    "亲子活动，对种菜感兴趣人群，大理旅居人群，向往田野美景人群"
+   ],
+   "includes": [
+    "自然导师带队",
+    "田间实践",
+    "蔬菜采摘",
+    "牛排沙拉套餐"
+   ],
+   "notices": [
+    "建议 5–12 岁儿童参加",
+    "儿童需成人陪同"
+   ],
+   "agenda": [],
+   "dims": [
+    "运动",
+    "情绪"
+   ],
+   "teacher": {
+    "name": "安老师",
+    "title": "自然农法实践学者"
+   },
+   "location": {
+    "name": "大理听湖农场",
+    "address": "云南省大理市大理镇文献楼停车场向东100米"
+   },
+   "pricePerPerson": 15800,
+   "sellerKey": "platform",
+   "schedule": "",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-PIZZA",
+   "type": "dining",
+   "title": "亲子披萨窑 · 周末午市",
+   "subtitle": "",
+   "tags": [],
+   "summary": "亲子一起揉面、铺料、窑烤，做出自己的披萨。（历史场次，仅链接直达）",
+   "cover": "assets/real-dining-bread.webp",
+   "coverAlt": "窑烤 · 实拍",
+   "audience": [],
+   "includes": [
+    "窑烤体验",
+    "食材",
+    "席位"
+   ],
+   "notices": [],
+   "agenda": [],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 9800,
+   "sellerKey": "meishi",
+   "schedule": "",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-TEAJIAO",
+   "type": "course",
+   "title": "茶灸",
+   "subtitle": "",
+   "tags": [],
+   "summary": "古树普洱茶灸 + 湖畔微运动，在一小时的清晨里醒转五官。为什么熏蒸五官 → 古树茶安全性 → 六步实操 → 课后复盘（课件 14 页骨架）。",
+   "cover": "assets/v31-teajiao-cover.webp",
+   "coverAlt": "茶灸 · 茶室品茗",
+   "audience": [],
+   "includes": [
+    "古树普洱茶灸",
+    "湖畔微运动带教",
+    "课后复盘"
+   ],
+   "notices": [
+    "每日清晨 6:30–7:30",
+    "体验描述：温润滋养、舒缓疲惫，不构成医疗建议"
+   ],
+   "agenda": [],
+   "dims": [
+    "睡眠",
+    "情绪"
+   ],
+   "teacher": {
+    "name": "曦曦",
+    "title": "自然疗法倡导者 · 课程主理人"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 4800,
+   "sellerKey": "meishi",
+   "schedule": "daily",
+   "camp": false,
+   "durMin": 60
+  },
+  {
+   "id": "A-ONEDAY",
+   "type": "course",
+   "title": "一日一生 · 节气生活营",
+   "subtitle": "",
+   "tags": [],
+   "summary": "用一天的时间，把「会吃、会做、会好好过日子」过一遍：一起备菜、一起吃饭、上一堂四季生活课。",
+   "cover": "assets/gen/891c1817bf4b.webp",
+   "coverAlt": "一日一生 · 课程海报",
+   "audience": [],
+   "includes": [
+    "全天饮食（早 / 午 / 晚）",
+    "全程带教",
+    "四季生活课 1 堂"
+   ],
+   "notices": [
+    "营费不含住宿，住宿自行预订，管家可推荐周边民宿"
+   ],
+   "agenda": [],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 66600,
+   "sellerKey": "meishi",
+   "schedule": "weekly",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-CAMP3",
+   "type": "course",
+   "title": "三日 · 节气生活营",
+   "subtitle": "",
+   "tags": [],
+   "summary": "三天，和同路人一起过日子：下地、做饭、上课、围坐。住宿自理，管家可推荐周边民宿。",
+   "cover": "assets/real-course-camp.webp",
+   "coverAlt": "共生营 · 户外实拍",
+   "audience": [],
+   "includes": [
+    "全程饮食（3 天）",
+    "全程带教",
+    "手作课 2 堂",
+    "每日往返农场与住处的接送"
+   ],
+   "notices": [
+    "每周二至周四 / 周五至周日两档",
+    "营费不含住宿，住宿自行预订，管家可推荐周边民宿"
+   ],
+   "agenda": [],
+   "dims": [
+    "食物",
+    "睡眠"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 199900,
+   "sellerKey": "meishi",
+   "schedule": "camp3",
+   "camp": true,
+   "durMin": 0
+  },
+  {
+   "id": "A-CAMP7",
+   "type": "course",
+   "title": "七日 · 节气生活营",
+   "subtitle": "",
+   "tags": [],
+   "summary": "七天，在苍山脚下把四季过成一周：下地、做饭、上课、围坐。住宿自理，管家可推荐周边民宿。",
+   "cover": "assets/real-lake-sunset.webp",
+   "coverAlt": "七日营 · 洱海日落实拍",
+   "audience": [],
+   "includes": [
+    "每日三餐（农场直供）",
+    "每日晨间行走与呼吸练习",
+    "私宴 1 场 + 手作课 2 堂",
+    "每日往返农场与住处的接送",
+    "全程管家"
+   ],
+   "notices": [
+    "限 10 人起（满员开营，未满自动全额退款）",
+    "营费不含住宿，住宿自行预订，管家可推荐周边民宿"
+   ],
+   "agenda": [],
+   "dims": [
+    "睡眠",
+    "运动"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "听湖农场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 466900,
+   "sellerKey": "meishi",
+   "schedule": "camp7",
+   "camp": true,
+   "durMin": 0
+  },
+  {
+   "id": "A-CHEF",
+   "type": "course",
+   "title": "微观厨娘初阶班",
+   "subtitle": "",
+   "tags": [],
+   "summary": "七天封闭集训，从食材认识到餐桌呈现，结业带走全套伴手礼。",
+   "cover": "assets/v33-chef-cover.webp",
+   "coverAlt": "微观厨娘初阶班 · 丰收合影（人脸已做隐私处理）",
+   "audience": [],
+   "includes": [
+    "7 天封闭集训",
+    "全套食材工具",
+    "结业伴手礼"
+   ],
+   "notices": [
+    "限额招募，报满即止"
+   ],
+   "agenda": [],
+   "dims": [
+    "食物",
+    "营养补充"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 599900,
+   "sellerKey": "meishi",
+   "schedule": "chef",
+   "camp": true,
+   "durMin": 0
+  },
+  {
+   "id": "A-XIAOXUE",
+   "type": "dining",
+   "title": "小雪冬藏 · 晨修静心茶会",
+   "subtitle": "顺时收神｜站桩·导引·钵音·茶叙",
+   "tags": [
+    "八部金刚功",
+    "站桩导引",
+    "颂钵静憩",
+    "节气茶叙"
+   ],
+   "summary": "小雪初寒，万物归于藏。晨光里站桩习练，松缓身形；午间食应季五色五味简餐；午后钵声相伴，静坐听钵、慢饮清茶；尾声走进田园，体验农场采摘之乐。不疾不徐，和同频友人，顺着时节安顿自己。",
+   "cover": "assets/v37-xiaoxue-tea-cover.webp",
+   "coverAlt": "小雪冬藏·晨修静心茶会海报：顺时收神，站桩、导引、钵音、茶叙",
+   "audience": [
+    "原文未提及"
+   ],
+   "includes": [
+    "五色五味节气午餐",
+    "农场采摘",
+    "赠送一箱蔬菜（约3公斤）"
+   ],
+   "notices": [
+    "穿宽松舒适衣物即可，场地备有毯子",
+    "席位有限，缴费锁定名额，谢绝空降"
+   ],
+   "agenda": [
+    {
+     "time": "10:00–11:30",
+     "title": "晨修共修",
+     "desc": "八部金刚功 + 站桩导引；顺应冬藏，缓缓舒展，收摄心神。"
+    },
+    {
+     "time": "11:30–12:00",
+     "title": "休整",
+     "desc": ""
+    },
+    {
+     "time": "12:00–13:30",
+     "title": "五色五味节气午餐",
+     "desc": "依小雪冬藏节律搭配应季食材，品尝本味。"
+    },
+    {
+     "time": "13:30–15:30",
+     "title": "钵音静憩 · 静心茶叙",
+     "desc": "颂钵静定放松，接续暖茶闲谈，向内安顿。"
+    },
+    {
+     "time": "15:30",
+     "title": "农场采摘",
+     "desc": "主环节结束，一同前往农场采摘；赠送一箱蔬菜（约3公斤）。"
+    }
+   ],
+   "dims": [
+    "睡眠",
+    "情绪"
+   ],
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   },
+   "pricePerPerson": 19900,
+   "sellerKey": "meishi",
+   "capacity": 8,
+   "schedule": "once",
+   "camp": false,
+   "durMin": 330
+  },
+  {
+   "id": "A-HARVEST",
+   "type": "dining",
+   "title": "听湖农场 · 周末集体采摘活动",
+   "subtitle": "优质 · 自家农场 · 全品类现摘新鲜",
+   "tags": [
+    "当季现摘 · 农场直供",
+    "品类丰富可随意搭配",
+    "优质自家农场",
+    "农学专家讲解"
+   ],
+   "summary": "优质、自家农场，品类丰富可随意搭配，全品类现摘新鲜，还有农学专家为大家讲解。欢迎带上家人，一起来田园摘菜，感受自然。报名截止：每周日下午2点，名额统计好要提前准备，截止后不再接收报名。",
+   "cover": "assets/gen/9edb2bd02a82.webp",
+   "coverAlt": "听湖农场 · 当季菜地实拍，田间现摘",
+   "audience": [
+    "带上家人一起参与",
+    "原文未提及人群年龄/人数上限"
+   ],
+   "includes": [
+    "当季蔬菜一份（田间现摘带走）",
+    "农学专家现场讲解",
+    "全品类蔬菜可随意搭配"
+   ],
+   "notices": [
+    "报名截止：每周日下午2点，名额统计好要提前准备，截止后不再接收报名",
+    "集合位置：导航直接搜【听湖农场】",
+    "活动时间：16:00–17:00"
+   ],
+   "agenda": [
+    {
+     "time": "16:00–17:00",
+     "title": "田园集体采摘",
+     "desc": "全品类生态蔬菜现摘，可随意搭配；农学专家现场讲解。"
+    }
+   ],
+   "dims": [],
+   "teacher": null,
+   "location": {
+    "name": "听湖农场",
+    "address": "导航直接搜【听湖农场】"
+   },
+   "pricePerPerson": 1990,
+   "sellerKey": "meishi",
+   "capacity": 12,
+   "schedule": "weekly",
+   "camp": false,
+   "durMin": 60
+  },
+  {
+   "id": "A-FANLIN-298",
+   "type": "course",
+   "title": "梵霖素造 · 一日体验课",
+   "subtitle": "3-5小时沉浸式体验 · 学3道创意素食 · 含餐桌美学与插花",
+   "tags": [
+    "一日体验",
+    "3道创意素食",
+    "餐桌美学·插花",
+    "298元"
+   ],
+   "summary": "以素为媒，食美共生。3-5 小时沉浸式体验，学习 3 道创意素食，含餐桌美学与插花。从体验到主理人，一站式进阶的第一站。　报名时间：11月12日—30日；开课时间：12月5日—9日",
+   "cover": "assets/v56-fanlin-poster.webp",
+   "coverAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）",
+   "audience": [
+    "对素食美学、餐桌美学感兴趣的学员",
+    "希望从体验到主理人系统进阶的人"
+   ],
+   "includes": [
+    "3-5小时沉浸式体验",
+    "学习3道创意素食",
+    "含餐桌美学、插花",
+    "主理老师李雨林（语霖姐）与主厨老师孙文彬联合授课"
+   ],
+   "notices": [
+    "报名：11月12日—30日",
+    "开课：12月5日—9日",
+    "授课地址：大理玩场",
+    "具体时段以场次为准"
+   ],
+   "agenda": [
+    {
+     "time": "一日（3-5小时）",
+     "title": "沉浸式素食体验",
+     "desc": "学习3道创意素食，含餐桌美学与插花。"
+    }
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "teacher": {
+    "name": "李雨林（语霖姐）· 主理老师 / 孙文彬 · 主厨老师",
+    "title": "梵霖素造 · 双师联合授课"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "大理玩场（云南省大理市大理镇）"
+   },
+   "pricePerPerson": 29800,
+   "sellerKey": "meishi",
+   "capacity": 12,
+   "schedule": "once",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-FANLIN-980",
+   "type": "course",
+   "title": "梵霖素造 · 精品两天课",
+   "subtitle": "两天系统研习 · 6-8道特色素食 · 定制菜单/精细摆盘/美食拍摄",
+   "tags": [
+    "两天系统课",
+    "6-8道特色素食",
+    "定制菜单·摆盘·拍摄",
+    "980元"
+   ],
+   "summary": "以素为媒，食美共生。两天系统研习，学习 6-8 道特色素食，涵盖定制菜单、精细摆盘与美食拍摄。　报名时间：11月12日—30日；开课时间：12月5日—9日",
+   "cover": "assets/v56-fanlin-poster.webp",
+   "coverAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）",
+   "audience": [
+    "对素食美学、餐桌美学感兴趣的学员",
+    "希望从体验到主理人系统进阶的人"
+   ],
+   "includes": [
+    "两天系统研习",
+    "学习6-8道特色素食",
+    "定制菜单",
+    "精细摆盘",
+    "美食拍摄"
+   ],
+   "notices": [
+    "报名：11月12日—30日",
+    "开课：12月5日—9日",
+    "授课地址：大理玩场",
+    "具体时段以场次为准"
+   ],
+   "agenda": [
+    {
+     "time": "两天",
+     "title": "系统研习",
+     "desc": "6-8道特色素食，定制菜单、精细摆盘、美食拍摄。"
+    }
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "teacher": {
+    "name": "李雨林（语霖姐）· 主理老师 / 孙文彬 · 主厨老师",
+    "title": "梵霖素造 · 双师联合授课"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "大理玩场（云南省大理市大理镇）"
+   },
+   "pricePerPerson": 98000,
+   "sellerKey": "meishi",
+   "capacity": 10,
+   "schedule": "once",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-FANLIN-1980",
+   "type": "course",
+   "title": "梵霖素造 · 一对一私教课",
+   "subtitle": "专属定制教学 · 精学10道特色素食 · 食材搭配/餐型美学/餐桌氛围布置",
+   "tags": [
+    "一对一私教",
+    "10道特色素食",
+    "食材搭配·餐型美学",
+    "1980元"
+   ],
+   "summary": "以素为媒，食美共生。专属定制教学，精学 10 道特色素食，覆盖食材搭配、餐型美学与餐桌氛围布置。　报名时间：11月12日—30日；开课时间：12月5日—9日",
+   "cover": "assets/v56-fanlin-poster.webp",
+   "coverAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）",
+   "audience": [
+    "对素食美学、餐桌美学感兴趣的学员",
+    "希望从体验到主理人系统进阶的人"
+   ],
+   "includes": [
+    "专属定制教学",
+    "精学10道特色素食",
+    "食材搭配",
+    "餐型美学",
+    "餐桌氛围布置"
+   ],
+   "notices": [
+    "报名：11月12日—30日",
+    "开课：12月5日—9日",
+    "授课地址：大理玩场",
+    "具体时段以场次为准"
+   ],
+   "agenda": [
+    {
+     "time": "按预约（专属定制）",
+     "title": "一对一私教",
+     "desc": "精学10道特色素食，食材搭配、餐型美学、餐桌氛围布置。"
+    }
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "teacher": {
+    "name": "李雨林（语霖姐）· 主理老师 / 孙文彬 · 主厨老师",
+    "title": "梵霖素造 · 双师联合授课"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "大理玩场（云南省大理市大理镇）"
+   },
+   "pricePerPerson": 198000,
+   "sellerKey": "meishi",
+   "capacity": 4,
+   "schedule": "once",
+   "camp": false,
+   "durMin": 0
+  },
+  {
+   "id": "A-FANLIN-3980",
+   "type": "course",
+   "title": "梵霖素造 · 素食主理人·私享厨房班",
+   "subtitle": "5-10人小班 · 3天系统密训 · 菜单设计/节气食材/实操全流程落地",
+   "tags": [
+    "主理人班",
+    "5-10人小班",
+    "3天系统密训",
+    "3980元"
+   ],
+   "summary": "以素为媒，食美共生。5-10 人小班，3 天系统密训，菜单设计、节气食材、系统实操全流程落地，从体验到主理人的一站式进阶。　报名时间：11月12日—30日；开课时间：12月5日—9日",
+   "cover": "assets/v56-fanlin-poster.webp",
+   "coverAlt": "梵霖素造素食美学课程体系海报（文字以活动介绍为准）",
+   "audience": [
+    "对素食美学、餐桌美学感兴趣的学员",
+    "希望从体验到主理人系统进阶的人"
+   ],
+   "includes": [
+    "5-10人小班",
+    "3天系统密训",
+    "菜单设计",
+    "节气食材",
+    "系统实操全流程落地"
+   ],
+   "notices": [
+    "报名：11月12日—30日",
+    "开课：12月5日—9日",
+    "授课地址：大理玩场",
+    "具体时段以场次为准"
+   ],
+   "agenda": [
+    {
+     "time": "三天",
+     "title": "主理人系统密训",
+     "desc": "菜单设计、节气食材、系统实操全流程落地。"
+    }
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "teacher": {
+    "name": "李雨林（语霖姐）· 主理老师 / 孙文彬 · 主厨老师",
+    "title": "梵霖素造 · 双师联合授课"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "大理玩场（云南省大理市大理镇）"
+   },
+   "pricePerPerson": 398000,
+   "sellerKey": "meishi",
+   "capacity": 10,
+   "schedule": "once",
+   "camp": false,
+   "durMin": 0
+  }
+ ],
+ "activityDetails": {
+  "A-OPEN": {
+   "audience": [],
+   "includes": [
+    "农场参观与讲解",
+    "时令蔬菜采摘",
+    "田间餐食",
+    "农事体验"
+   ],
+   "notices": [
+    "请穿便于活动的衣物与鞋",
+    "儿童需成人陪同"
+   ],
+   "dims": [
+    "食物",
+    "运动"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "",
+   "teacher": null,
+   "location": {
+    "name": "听湖农场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-LAMB": {
+   "audience": [],
+   "includes": [
+    "羊肉锅与配菜",
+    "自种时令蔬菜",
+    "围炉席位"
+   ],
+   "notices": [
+    "如需忌口请在备注中说明"
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "",
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-CURED": {
+   "audience": [],
+   "includes": [
+    "腊味双拼",
+    "时令冬蔬",
+    "暖桌席位"
+   ],
+   "notices": [],
+   "dims": [
+    "食物"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "",
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-TEA": {
+   "audience": [],
+   "includes": [
+    "白族菜品",
+    "餐具",
+    "席位"
+   ],
+   "notices": [],
+   "dims": [
+    "情绪",
+    "睡眠"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "/人",
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-EDU": {
+   "audience": [
+    "亲子活动，对种菜感兴趣人群，大理旅居人群，向往田野美景人群"
+   ],
+   "includes": [
+    "自然导师带队",
+    "田间实践",
+    "蔬菜采摘",
+    "牛排沙拉套餐"
+   ],
+   "notices": [
+    "建议 5–12 岁儿童参加",
+    "儿童需成人陪同"
+   ],
+   "dims": [
+    "运动",
+    "情绪"
+   ],
+   "subtitle": "",
+   "tags": [
+    "农场采摘体验，农场牛排蔬菜沙拉美食套餐"
+   ],
+   "agenda": [],
+   "priceUnit": "/人",
+   "teacher": {
+    "name": "安老师",
+    "title": "自然农法实践学者"
+   },
+   "location": {
+    "name": "大理听湖农场",
+    "address": "云南省大理市大理镇文献楼停车场向东100米"
+   }
+  },
+  "A-PIZZA": {
+   "audience": [],
+   "includes": [
+    "窑烤体验",
+    "食材",
+    "席位"
+   ],
+   "notices": [],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "",
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-TEAJIAO": {
+   "audience": [],
+   "includes": [
+    "古树普洱茶灸",
+    "湖畔微运动带教",
+    "课后复盘"
+   ],
+   "notices": [
+    "每日清晨 6:30–7:30",
+    "体验描述：温润滋养、舒缓疲惫，不构成医疗建议"
+   ],
+   "dims": [
+    "睡眠",
+    "情绪"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "/人",
+   "teacher": {
+    "name": "曦曦",
+    "title": "自然疗法倡导者 · 课程主理人"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-ONEDAY": {
+   "audience": [],
+   "includes": [
+    "全天饮食（早 / 午 / 晚）",
+    "全程带教",
+    "四季生活课 1 堂"
+   ],
+   "notices": [
+    "营费不含住宿，住宿自行预订，管家可推荐周边民宿"
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "/人 · 不含住宿",
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-CAMP3": {
+   "audience": [],
+   "includes": [
+    "全程饮食（3 天）",
+    "全程带教",
+    "手作课 2 堂",
+    "每日往返农场与住处的接送"
+   ],
+   "notices": [
+    "每周二至周四 / 周五至周日两档",
+    "营费不含住宿，住宿自行预订，管家可推荐周边民宿"
+   ],
+   "dims": [
+    "食物",
+    "睡眠"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "/人 · 不含住宿",
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-CAMP7": {
+   "audience": [],
+   "includes": [
+    "每日三餐（农场直供）",
+    "每日晨间行走与呼吸练习",
+    "私宴 1 场 + 手作课 2 堂",
+    "每日往返农场与住处的接送",
+    "全程管家"
+   ],
+   "notices": [
+    "限 10 人起（满员开营，未满自动全额退款）",
+    "营费不含住宿，住宿自行预订，管家可推荐周边民宿"
+   ],
+   "dims": [
+    "睡眠",
+    "运动"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "/人 · 不含住宿",
+   "teacher": null,
+   "location": {
+    "name": "听湖农场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-CHEF": {
+   "audience": [],
+   "includes": [
+    "7 天封闭集训",
+    "全套食材工具",
+    "结业伴手礼"
+   ],
+   "notices": [
+    "限额招募，报满即止"
+   ],
+   "dims": [
+    "食物",
+    "营养补充"
+   ],
+   "subtitle": "",
+   "tags": [],
+   "agenda": [],
+   "priceUnit": "",
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-XIAOXUE": {
+   "audience": [
+    "原文未提及"
+   ],
+   "includes": [
+    "五色五味节气午餐",
+    "农场采摘",
+    "赠送一箱蔬菜（约3公斤）"
+   ],
+   "notices": [
+    "穿宽松舒适衣物即可，场地备有毯子",
+    "席位有限，缴费锁定名额，谢绝空降"
+   ],
+   "dims": [
+    "睡眠",
+    "情绪"
+   ],
+   "subtitle": "顺时收神｜站桩·导引·钵音·茶叙",
+   "tags": [
+    "八部金刚功",
+    "站桩导引",
+    "颂钵静憩",
+    "节气茶叙"
+   ],
+   "agenda": [
+    {
+     "time": "10:00–11:30",
+     "title": "晨修共修",
+     "desc": "八部金刚功 + 站桩导引；顺应冬藏，缓缓舒展，收摄心神。"
+    },
+    {
+     "time": "11:30–12:00",
+     "title": "休整",
+     "desc": ""
+    },
+    {
+     "time": "12:00–13:30",
+     "title": "五色五味节气午餐",
+     "desc": "依小雪冬藏节律搭配应季食材，品尝本味。"
+    },
+    {
+     "time": "13:30–15:30",
+     "title": "钵音静憩 · 静心茶叙",
+     "desc": "颂钵静定放松，接续暖茶闲谈，向内安顿。"
+    },
+    {
+     "time": "15:30",
+     "title": "农场采摘",
+     "desc": "主环节结束，一同前往农场采摘；赠送一箱蔬菜（约3公斤）。"
+    }
+   ],
+   "priceUnit": "",
+   "teacher": null,
+   "location": {
+    "name": "大理玩场",
+    "address": "云南省大理市大理镇博南巷（南天财神庙旁）"
+   }
+  },
+  "A-HARVEST": {
+   "audience": [
+    "带上家人一起参与",
+    "原文未提及人群年龄/人数上限"
+   ],
+   "includes": [
+    "当季蔬菜一份（田间现摘带走）",
+    "农学专家现场讲解",
+    "全品类蔬菜可随意搭配"
+   ],
+   "notices": [
+    "报名截止：每周日下午2点，名额统计好要提前准备，截止后不再接收报名",
+    "集合位置：导航直接搜【听湖农场】",
+    "活动时间：16:00–17:00"
+   ],
+   "dims": [],
+   "subtitle": "优质 · 自家农场 · 全品类现摘新鲜",
+   "tags": [
+    "当季现摘 · 农场直供",
+    "品类丰富可随意搭配",
+    "优质自家农场",
+    "农学专家讲解"
+   ],
+   "agenda": [
+    {
+     "time": "16:00–17:00",
+     "title": "田园集体采摘",
+     "desc": "全品类生态蔬菜现摘，可随意搭配；农学专家现场讲解。"
+    }
+   ],
+   "priceUnit": "/份",
+   "teacher": null,
+   "location": {
+    "name": "听湖农场",
+    "address": "导航直接搜【听湖农场】"
+   }
+  },
+  "A-FANLIN-298": {
+   "audience": [
+    "对素食美学、餐桌美学感兴趣的学员",
+    "希望从体验到主理人系统进阶的人"
+   ],
+   "includes": [
+    "3-5小时沉浸式体验",
+    "学习3道创意素食",
+    "含餐桌美学、插花",
+    "主理老师李雨林（语霖姐）与主厨老师孙文彬联合授课"
+   ],
+   "notices": [
+    "报名：11月12日—30日",
+    "开课：12月5日—9日",
+    "授课地址：大理玩场",
+    "具体时段以场次为准"
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "subtitle": "3-5小时沉浸式体验 · 学3道创意素食 · 含餐桌美学与插花",
+   "tags": [
+    "一日体验",
+    "3道创意素食",
+    "餐桌美学·插花",
+    "298元"
+   ],
+   "agenda": [
+    {
+     "time": "一日（3-5小时）",
+     "title": "沉浸式素食体验",
+     "desc": "学习3道创意素食，含餐桌美学与插花。"
+    }
+   ],
+   "priceUnit": "/人",
+   "teacher": {
+    "name": "李雨林（语霖姐）· 主理老师 / 孙文彬 · 主厨老师",
+    "title": "梵霖素造 · 双师联合授课"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "大理玩场（云南省大理市大理镇）"
+   }
+  },
+  "A-FANLIN-980": {
+   "audience": [
+    "对素食美学、餐桌美学感兴趣的学员",
+    "希望从体验到主理人系统进阶的人"
+   ],
+   "includes": [
+    "两天系统研习",
+    "学习6-8道特色素食",
+    "定制菜单",
+    "精细摆盘",
+    "美食拍摄"
+   ],
+   "notices": [
+    "报名：11月12日—30日",
+    "开课：12月5日—9日",
+    "授课地址：大理玩场",
+    "具体时段以场次为准"
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "subtitle": "两天系统研习 · 6-8道特色素食 · 定制菜单/精细摆盘/美食拍摄",
+   "tags": [
+    "两天系统课",
+    "6-8道特色素食",
+    "定制菜单·摆盘·拍摄",
+    "980元"
+   ],
+   "agenda": [
+    {
+     "time": "两天",
+     "title": "系统研习",
+     "desc": "6-8道特色素食，定制菜单、精细摆盘、美食拍摄。"
+    }
+   ],
+   "priceUnit": "/人",
+   "teacher": {
+    "name": "李雨林（语霖姐）· 主理老师 / 孙文彬 · 主厨老师",
+    "title": "梵霖素造 · 双师联合授课"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "大理玩场（云南省大理市大理镇）"
+   }
+  },
+  "A-FANLIN-1980": {
+   "audience": [
+    "对素食美学、餐桌美学感兴趣的学员",
+    "希望从体验到主理人系统进阶的人"
+   ],
+   "includes": [
+    "专属定制教学",
+    "精学10道特色素食",
+    "食材搭配",
+    "餐型美学",
+    "餐桌氛围布置"
+   ],
+   "notices": [
+    "报名：11月12日—30日",
+    "开课：12月5日—9日",
+    "授课地址：大理玩场",
+    "具体时段以场次为准"
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "subtitle": "专属定制教学 · 精学10道特色素食 · 食材搭配/餐型美学/餐桌氛围布置",
+   "tags": [
+    "一对一私教",
+    "10道特色素食",
+    "食材搭配·餐型美学",
+    "1980元"
+   ],
+   "agenda": [
+    {
+     "time": "按预约（专属定制）",
+     "title": "一对一私教",
+     "desc": "精学10道特色素食，食材搭配、餐型美学、餐桌氛围布置。"
+    }
+   ],
+   "priceUnit": "/人",
+   "teacher": {
+    "name": "李雨林（语霖姐）· 主理老师 / 孙文彬 · 主厨老师",
+    "title": "梵霖素造 · 双师联合授课"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "大理玩场（云南省大理市大理镇）"
+   }
+  },
+  "A-FANLIN-3980": {
+   "audience": [
+    "对素食美学、餐桌美学感兴趣的学员",
+    "希望从体验到主理人系统进阶的人"
+   ],
+   "includes": [
+    "5-10人小班",
+    "3天系统密训",
+    "菜单设计",
+    "节气食材",
+    "系统实操全流程落地"
+   ],
+   "notices": [
+    "报名：11月12日—30日",
+    "开课：12月5日—9日",
+    "授课地址：大理玩场",
+    "具体时段以场次为准"
+   ],
+   "dims": [
+    "食物",
+    "情绪"
+   ],
+   "subtitle": "5-10人小班 · 3天系统密训 · 菜单设计/节气食材/实操全流程落地",
+   "tags": [
+    "主理人班",
+    "5-10人小班",
+    "3天系统密训",
+    "3980元"
+   ],
+   "agenda": [
+    {
+     "time": "三天",
+     "title": "主理人系统密训",
+     "desc": "菜单设计、节气食材、系统实操全流程落地。"
+    }
+   ],
+   "priceUnit": "/人",
+   "teacher": {
+    "name": "李雨林（语霖姐）· 主理老师 / 孙文彬 · 主厨老师",
+    "title": "梵霖素造 · 双师联合授课"
+   },
+   "location": {
+    "name": "大理玩场",
+    "address": "大理玩场（云南省大理市大理镇）"
+   }
+  }
+ },
+ "sessionConfig": {
+  "overrides": {
+   "S-XIAOXUE-U1": {
+    "startAt": "2026-11-22T10:00:00.000+08:00",
+    "endAt": "2026-11-22T15:30:00.000+08:00",
+    "capacity": 8,
+    "pinned": true
+   },
+   "S-XIAOXUE-U2": {
+    "startAt": "2026-12-05T10:00:00.000+08:00",
+    "endAt": "2026-12-05T15:30:00.000+08:00",
+    "capacity": 12,
+    "pinned": true
+   },
+   "S-HARVEST-U1": {
+    "startAt": "2026-11-29T16:00:00.000+08:00",
+    "endAt": "2026-11-29T17:00:00.000+08:00",
+    "capacity": 12,
+    "pinned": true
+   },
+   "S-FANLIN-298-1": {
+    "startAt": "2026-12-05T10:00:00.000+08:00",
+    "endAt": "2026-12-05T15:00:00.000+08:00",
+    "capacity": 12,
+    "pinned": true
+   },
+   "S-FANLIN-980-1": {
+    "startAt": "2026-12-06T10:00:00.000+08:00",
+    "endAt": "2026-12-07T17:00:00.000+08:00",
+    "capacity": 10,
+    "pinned": true
+   },
+   "S-FANLIN-1980-1": {
+    "startAt": "2026-12-08T10:00:00.000+08:00",
+    "endAt": "2026-12-08T17:00:00.000+08:00",
+    "capacity": 4,
+    "pinned": true
+   },
+   "S-FANLIN-3980-1": {
+    "startAt": "2026-12-07T10:00:00.000+08:00",
+    "endAt": "2026-12-09T17:00:00.000+08:00",
+    "capacity": 10,
+    "pinned": true
+   },
+   "S-EDU-U1": {
+    "startAt": "2026-12-06T09:00:00.000+08:00",
+    "endAt": "2026-12-06T12:00:00.000+08:00",
+    "capacity": 12,
+    "pinned": true
+   },
+   "S-EDU": {
+    "startAt": "2026-11-29T09:00:00.000+08:00",
+    "endAt": "2026-11-29T12:00:00.000+08:00",
+    "capacity": 15,
+    "pinned": true
+   }
+  },
+  "additions": [
+   {
+    "id": "S-XIAOXUE-U1",
+    "activityId": "A-XIAOXUE",
+    "startAt": "2026-11-22T10:00:00.000+08:00",
+    "endAt": "2026-11-22T15:30:00.000+08:00",
+    "capacity": 8,
+    "pinned": true
+   },
+   {
+    "id": "S-XIAOXUE-U2",
+    "activityId": "A-XIAOXUE",
+    "startAt": "2026-12-05T10:00:00.000+08:00",
+    "endAt": "2026-12-05T15:30:00.000+08:00",
+    "capacity": 12,
+    "pinned": true
+   },
+   {
+    "id": "S-HARVEST-U1",
+    "activityId": "A-HARVEST",
+    "startAt": "2026-11-29T16:00:00.000+08:00",
+    "endAt": "2026-11-29T17:00:00.000+08:00",
+    "capacity": 12,
+    "pinned": true
+   },
+   {
+    "id": "S-FANLIN-298-1",
+    "activityId": "A-FANLIN-298",
+    "startAt": "2026-12-05T10:00:00.000+08:00",
+    "endAt": "2026-12-05T15:00:00.000+08:00",
+    "capacity": 12,
+    "pinned": true
+   },
+   {
+    "id": "S-FANLIN-980-1",
+    "activityId": "A-FANLIN-980",
+    "startAt": "2026-12-06T10:00:00.000+08:00",
+    "endAt": "2026-12-07T17:00:00.000+08:00",
+    "capacity": 10,
+    "pinned": true
+   },
+   {
+    "id": "S-FANLIN-1980-1",
+    "activityId": "A-FANLIN-1980",
+    "startAt": "2026-12-08T10:00:00.000+08:00",
+    "endAt": "2026-12-08T17:00:00.000+08:00",
+    "capacity": 4,
+    "pinned": true
+   },
+   {
+    "id": "S-FANLIN-3980-1",
+    "activityId": "A-FANLIN-3980",
+    "startAt": "2026-12-07T10:00:00.000+08:00",
+    "endAt": "2026-12-09T17:00:00.000+08:00",
+    "capacity": 10,
+    "pinned": true
+   },
+   {
+    "id": "S-EDU-U1",
+    "activityId": "A-EDU",
+    "startAt": "2026-12-06T16:00:00.000+08:00",
+    "endAt": "2026-12-06T18:00:00.000+08:00",
+    "capacity": 12,
+    "pinned": true
+   }
+  ],
+  "mode": {
+   "A-XIAOXUE": "fixed",
+   "A-HARVEST": "fixed",
+   "A-FANLIN-298": "fixed",
+   "A-FANLIN-980": "fixed",
+   "A-FANLIN-1980": "fixed",
+   "A-FANLIN-3980": "fixed",
+   "A-TEA": "fixed",
+   "A-EDU": "fixed",
+   "A-TEAJIAO": "fixed",
+   "A-ONEDAY": "fixed",
+   "A-CAMP3": "fixed"
+  },
+  "seq": 0
+ },
+ "activityPriceUnits": {
+  "A-TEA": "/人",
+  "A-EDU": "/人",
+  "A-TEAJIAO": "/人",
+  "A-ONEDAY": "/人 · 不含住宿",
+  "A-CAMP3": "/人 · 不含住宿",
+  "A-CAMP7": "/人 · 不含住宿",
+  "A-HARVEST": "/份",
+  "A-FANLIN-298": "/人",
+  "A-FANLIN-980": "/人",
+  "A-FANLIN-1980": "/人",
+  "A-FANLIN-3980": "/人"
+ },
+ "boxImages": {
+  "B-FAM": {
+   "cover": "assets/v31-box-veg.webp",
+   "coverAlt": "家庭蔬菜箱 · 农场时令蔬菜"
+  },
+  "B-FAM2": {
+   "cover": "assets/real-farm-rows.webp",
+   "coverAlt": "菜地实拍 · 应季轮作"
+  },
+  "B-FAM4": {
+   "cover": "assets/img-f68d2bae.webp",
+   "coverAlt": "家庭蔬菜箱 · 四人箱"
+  },
+  "B-FAM5": {
+   "cover": "assets/real-farm-greenhouse.webp",
+   "coverAlt": "大棚实拍 · 应季菜畦"
+  }
+ }
+}

@@ -1,110 +1,90 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>禾安四季 · 大理听湖农场与玩场</title>
-<style>
-*{box-sizing:border-box;margin:0}
-body{background:#e9e4d6;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#2b3a2a;line-height:1.5}
-.wrap{max-width:430px;margin:0 auto;background:#f7f3e8;min-height:100vh;position:relative;overflow:hidden}
-.bar{background:#3f5b3a;color:#f5e6b8;font-size:13px;padding:8px 16px;text-align:center}
-.hero{position:relative;height:220px;background:#3f5b3a url(img/hero.jpg) center/cover}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(30,45,28,.75))}
-.hero div{position:absolute;left:16px;bottom:14px;right:16px;color:#fff;z-index:1}
-.hero h1{font-size:28px;letter-spacing:4px}
-.hero p{font-size:14px;opacity:.92;margin-top:2px}
-h2{font-size:16px;margin:18px 16px 8px}
-.card{display:flex;gap:12px;margin:0 16px 12px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 4px rgba(60,70,40,.12)}
-.card img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:none}
-.info{flex:1;display:flex;flex-direction:column;min-width:0}
-.info b{font-size:15px}
-.info small{color:#7a8570;font-size:12px}
-.price{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.cny{font-size:13px;color:#8a6d3b}
-.rice{font-size:15px;font-weight:700;color:#b8791c}
-button{font:inherit;cursor:pointer;border:0}
-.pay{background:#b8791c;color:#fff;border-radius:16px;padding:5px 12px;font-size:13px}
-.foot{padding:20px 16px 36px;font-size:12px;color:#7a8570;text-align:center}
-.foot p{margin-top:6px}.foot a,.foot u{color:#3f5b3a;cursor:pointer}
-.mask{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:9}
-.mask.on{display:flex}
-.sheet{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:18px 20px 24px;position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:430px}
-.mask{position:fixed}
-.sheet h3{font-size:17px;text-align:center;margin-bottom:12px}
-.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
-.row span:first-child{color:#7a8570}
-.amt{text-align:center;font-size:30px;font-weight:700;color:#b8791c;margin:14px 0 4px}
-.demo{text-align:center;font-size:12px;color:#c0392b;margin-bottom:12px}
-.btn{display:block;width:100%;text-align:center;background:#3f5b3a;color:#fff;border-radius:22px;padding:12px;font-size:16px;text-decoration:none}
-.btn:disabled{background:#aaa}
-.ghost{background:none;color:#7a8570;margin-top:6px;font-size:14px;width:100%;padding:8px}
-.ok{text-align:center;font-size:44px;color:#3f5b3a}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1F5C3D">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>禾安四季 V2</title>
+<!-- 内联主背景色：外链 app.css 解析完成前 WebView 默认纯白底，
+     DOM 全量替换的节点销毁空档会露出这层白，形成"白闪"。内联样式随 HTML 同步解析、
+     先于外链 CSS 生效，从根源消除白底暴露；深色模式同步兜底，避免深浅切换闪白。 -->
+<style>html,body{background-color:#FAF8F4}@media (prefers-color-scheme:dark){html,body{background-color:#1C1A17}}</style>
+<link rel="stylesheet" href="app.css?v=824">
 </head>
 <body>
-<div class="wrap">
-  <div class="bar">乡建 DAO 合作商家 · 支持稻米支付</div>
-  <div class="hero"><div><h1>禾安四季</h1><p>大理洱海边的听湖农场与玩场：当季菜箱、私房菜、茶席与手作体验</p></div></div>
-
-  <h2>农场 · 听湖农场</h2>
-  <div id="list1"></div>
-  <h2>玩场 · 大理玩场</h2>
-  <div id="list2"></div>
-
-  <div class="foot">
-    <p>演示 · 未真实扣款（路演示例页，不接任何真实支付）</p>
-    <p>接入方式：商家在乡建 DAO 注册收款应用即可接入稻米支付（xjdao 积分支付接口）</p>
-    <p><a href="/alliance/exchange">返回乡建 DAO</a> · <u id="reset">重置演示余额</u></p>
-  </div>
-
-  <div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
-</div>
-<script>
-var ITEMS=[
- {g:1,n:"本周菜箱 · 双人箱",d:"两人份当季菜，按节气搭配，含配送",cny:139,rice:420,img:"box.jpg"},
- {g:1,n:"红菜薹 500g",d:"自然农法种植，嫩苔清甜脆嫩",cny:19.9,rice:60,img:"caitai.jpg"},
- {g:1,n:"听湖秘境 · 小黄姜（黄盒）",d:"老品种小黄姜约 1.5kg，炖汤泡茶",cny:119.4,rice:360,img:"ginger.jpg"},
- {g:2,n:"白族私房菜 · 私厨一桌",d:"农场的菜当天送到，预约制",cny:128,rice:380,img:"meal.jpg"},
- {g:2,n:"茶灸体验",d:"晨间茶席与艾灸，一位",cny:48,rice:150,img:"teajiu.jpg"},
- {g:2,n:"茶见 · 茶空间 2 小时",d:"茶席 / 私密洽谈，最多 6 人",cny:260,rice:520,img:"space.jpg"}
-];
-var KEY="heaosi_demo_balance",$=function(i){return document.getElementById(i)};
-var bal=function(){var v=localStorage.getItem(KEY);return v===null?700:+v};
-ITEMS.forEach(function(it,i){
-  $("list"+it.g).insertAdjacentHTML("beforeend",
-   '<div class="card"><img src="img/'+it.img+'" alt=""><div class="info"><b>'+it.n+'</b><small>'+it.d+'</small>'+
-   '<div class="price"><div><div class="cny">¥'+it.cny+'</div><div class="rice">'+it.rice+' 稻米</div></div>'+
-   '<button class="pay" data-i="'+i+'">稻米支付</button></div></div></div>');
-});
-function open(h){$("sheet").innerHTML=h;$("mask").classList.add("on")}
-function close(){$("mask").classList.remove("on")}
-function cashier(i){
-  var it=ITEMS[i],b=bal(),enough=b>=it.rice;
-  open('<h3>稻米收银台</h3><div class="row"><span>商家</span><span>禾安四季</span></div>'+
-   '<div class="row"><span>商品</span><span>'+it.n+'</span></div>'+
-   '<div class="row"><span>付款账号</span><span>示例用户</span></div>'+
-   '<div class="row"><span>当前余额</span><span>'+b+' 稻米</span></div>'+
-   '<div class="amt">'+it.rice+' 稻米</div><div class="demo">演示 · 未真实扣款</div>'+
-   '<button class="btn" id="go"'+(enough?'':' disabled')+'>'+(enough?'确认支付':'余额不足')+'</button>'+
-   '<button class="ghost" id="no">取消</button>');
-  $("no").onclick=close;
-  $("go").onclick=function(){
-    var nb=bal()-it.rice;localStorage.setItem(KEY,nb);
-    open('<div class="ok">✓</div><h3>支付成功</h3><div class="row"><span>交易号</span><span>DEMO-0000-EXAMPLE</span></div>'+
-     '<div class="row"><span>支付</span><span>'+it.rice+' 稻米 · '+it.n+'</span></div>'+
-     '<div class="row"><span>余额</span><span>'+nb+' 稻米</span></div>'+
-     '<div class="demo" style="margin-top:12px">演示 · 未真实扣款</div>'+
-     '<a class="btn" href="/alliance/exchange">返回乡建 DAO</a><button class="ghost" id="no">留在商家页</button>');
-    $("no").onclick=close;
-  };
-}
-document.addEventListener("click",function(e){
-  var t=e.target;
-  if(t.dataset&&t.dataset.i!==undefined&&t.className==="pay")cashier(+t.dataset.i);
-  else if(t.id==="mask")close();
-});
-$("reset").onclick=function(){localStorage.removeItem(KEY);alert("演示余额已重置为 700 稻米")};
-</script>
+<!-- 独立滚动容器：页面滚动由 window 迁移到 #app-scroll，
+     WebKit 对"window 滚动 + 同帧 DOM 替换"存在合成层闪白缺陷，容器滚动予以绕开。
+     v70：移除 -webkit-overflow-scrolling:touch（iOS 私有合成层属性）、dvh 改 svh、
+     滚动定位与回顶改为容器内瞬时赋值，修复「iOS 点击跳、安卓正常」。
+     v71：tabbar/客服FAB 提升到 body 层的 #app-fixed，脱离滚动容器以修复 iOS fixed 不吸底。
+     v72：同页重渲染复用已解码图片节点（按 src），消除 iOS 上点击按钮后图片闪跳。
+     v73：移除全局悬浮客服按钮，联系方式收拢到「我的/联系客服」页二维码；采摘/茶会只在活动页出现。
+     v76：UI 聚焦提升——P0 首屏主推箱升级决策卡（价值语→价格/余量/截单→主按钮，清单后置）；
+          P1 结果页闭环三动作（保存凭证/加日历/分享）、数量变化金额 0.2s 高亮、日历三级文字层级+本周采收呼应。
+          仅改展示层，交易内核/价格/订单/快照数据零改动。
+     v76.1（bundle v761）修复：决策卡误继承 .list-card 的横向 flex 导致文字竖排、封面图宽度归零；
+          覆盖为 display:block 恢复纵向堆叠。资源查询串 76→761 强制刷新缓存，链接不变。
+     v762：① 稀缺信号贴近 CTA——主按钮上沿加「仅剩N箱·截单日」轻量小字（读快照，仅可售有库存时显示）；
+           ② 箱含→日志的定性桥接句「这一箱的菜，来自农场当周采收」+ 直达日志链接（无具体日期/地块，零推断）。
+           两处纯展示层，交易内核/价格/订单/快照零改动；资源查询串 761→762。
+     v763（bundle v763）微交互参数对齐：按钮按下 scale(.97)+transform 120ms；处理态按钮加 CSS 伪元素 spinner，
+           延迟 .3s 防闪烁（挂现有 data-processing 钩子、零交易 JS 改动、减动效降级为静态）。
+           其余方案项（token/字阶/圆角/44px/shimmer/骨架/aspect-ratio/reduced-motion）项目已具备，不重复改。资源查询串 762→763。
+     v764（bundle v764）详情页体验：① 全站说明/须知类折叠区（infoFold/feeTicketFold 共7处）移除 details 折叠，
+           默认展开常显、完整披露（合规零删）；② 详情页/浏览页底栏 9 处取消吸底（.no-dock → position:static，落到内容末尾），
+           结账/支付确认页底栏保留 sticky 吸底（交易 CTA 不变）。纯展示层，交易内核/价格/订单/快照零改动。资源查询串 763→764。
+     v765（bundle v765）按最终确认撤销 v764 的 ②：移除 9 处 .no-dock，详情/浏览页底栏恢复 sticky 吸底，
+           全站底栏（含结账/支付确认页）统一吸底；① 折叠常显保留不变。交易内核/价格/订单/快照零改动。资源查询串 764→765。
+     v766（bundle v766）合规专项（用户拍板全量整改，P0 四项）：
+           ① 玩场现制酱品（主体归位 meishi）详情页/履约/购物车一律「仅玩场自提、不配送到家」，含酱品订单强制自提（视图+下单内核双拦截）；
+           ② 12 款酱品 sellerKey 由 platform 归位 meishi（用户确认「玩场厨房现做」）；后台新增酱品默认 meishi；
+           ③ 清理用户端禁用词（顶级→专业、修复之旅→田园生活体验营、0农残/0超标→符合国标/优选品质等 66 处快照+种子+视图文案）；
+           ④ 检测报告 result「未检出(ND)」为客观检测结论、合规免责声明与注释保留不动。
+           快照 version 151→152（强制用户端重放新文案）；价格/库存/订单结构/交易内核零改动。资源查询串 765→766。
+     v767（bundle v767）主体与场地规则（用户拍板）：① 收款主体归位——活动 A-OPEN(tinghu→meishi)、A-EDU(platform→meishi)、
+           礼盒 G-N1(platform→tinghu)；后台新增生鲜/礼盒默认 sellerKey platform→tinghu（原 platform 安瑞禾不再作收款主体）。
+           ② 场地显示名统一——VENUES.play-meishi.name 与承接主体 meishi.name「大理玩场」→「大理玩场」（门头口径，自提点/核销地点/场所/首页 hero 等约20处）。
+           保留：MERCHANTS 公司全称（大理市美拾玩场文创有限公司）、合规披露 complianceNote、检测报告客户名；商标「禾安四季」不变。
+           快照 version 152→153；价格/库存/订单结构/交易内核零改动。资源查询串 766→767。
+     v768（bundle v768）协议正式版（上线审核必查项）：legal/ 下 5 份协议（用户协议/隐私政策/个人信息收集清单/活动退改规则/次卡使用规则）
+           全部由 V1 内测口径升级为 V2.0 正式版，同步 legal.js 内嵌文本；① 去除演示环境/模拟支付/V1内测字样；
+           ② 对齐多主体分账（农场→听湖农业，其余→大理玩场，安瑞禾运营方/商标不作收款）、场地门头大理玩场/听湖农场；
+           ③ 修正次卡线上不提供点单错误口径→支持线上点单抵扣；④ 补全业务覆盖（酱品自提/订阅/餐饮/空间/配送）与退款分则、隐私政策法定要素。
+           POLICY_VERSION V2.0.0-P3→V2.1.0。交易内核/价格/订单/快照零改动。资源查询串 767→768。
+     v769（bundle v769）补齐第 6 份协议（P0-A 幽灵协议）：按律师定稿版（2026-11-18）接入《美好生活订阅服务协议》
+           全文（季付/年付双模式、价格表、退改签、升级续约、违约争议、附件说明），新建 legal/06-订阅服务协议.md 并生成进 legal.js；
+           设置页协议清单 + LEGAL_TITLES 增加入口，订阅页/consult/退订测算器 4 处协议引用改为可点击链接，用户可点开看全文。
+           三处口径处理：① 年付订金口径加"线上一次性付档位全款"展示说明（不动交易内核）；② 名额补 1001 户总上限（视图原已展示）；
+           ③ 修正原协议加价句病句；按合规口径隐去协议内对公账号。价格/库存/订单/交易内核/快照零改动。资源查询串 768→769。
+     v770（bundle v770）P0-B 协议版本统一 + 二次授权（合规红线）：① 版本号三套收敛——6份协议正文标题与 legal.js 内嵌文本 V2.0→V2.1.0，
+           对外仅保留 POLICY_VERSION=V2.1.0 一个版本号；② 老用户重新授权——actions.js A.login 登录时比对 agreedPolicyVersion，
+           落后则弹「协议已更新，请重新确认」列明 V2 五项重大变更，同意后刷新同意版本再建立登录态，新用户/已同意用户不受影响。
+           仅改协议展示层与登录授权交互；价格/库存/订单/交易内核/快照零改动。资源查询串 769→770。
+     v771（bundle v771）P1 协议承诺与事实对齐（纯文案，零内核改动）：① C 用户协议第三条2「自动拆单分别支付开票」→「不同主体商品请分别下单，系统不混单收款」（代码本就整车单一主体，无拆单）；
+           ② D 第三条4「收款方以支付页面及订单详情展示为准」→「以微信支付收银台实际显示为准，本小程序内不另行展示」（对齐 v63 起订单详情隐藏主体）；
+           ③ E 用户协议/隐私政策首部明确安瑞禾仅运营及技术支持方、非合同相对方/收款方/履约方，各业务合同相对方为对应经营主体（农场→听湖，其余→大理玩场）。
+           同步 legal.js 内嵌文本；交易内核/价格/库存/订单/快照零改动。资源查询串 770→771。
+     v772（bundle v772）F+P2 协议补强（纯文案）：① F 未成年人专章——用户协议新增「八、未成年人保护」（18周岁以下监护人陪同/报名信息/营期退款/信息权利），原八→九；
+           隐私政策第七条扩为未成年人专章（监护人同意/必要信息/不画像不营销/监护人权利/误收集删除）；② P2 措辞——收集清单「不开采集」→「不采集」，
+           次卡规则写死历史日期改为「自支付成功起365天、以卡包显示为准」，隐私政策存储条改为「本地保存一份副本+服务方按规定保存履约记录」消除审核观感问题。
+           交易内核/价格/库存/订单/快照零改动。资源查询串 771→772。
+     v773（bundle v773）三端一致性复核整改（P0主体错配/P1协议失实/P2版本双轨）：① P0-A 混主体拦截——core.js 新增 checkoutSellerKeys/checkoutMixedSeller 纯函数，
+           actions.js 结算入口 toCheckoutBox 两分支命中混主体则弹「请分别下单」阻止结算，createOrder 内核兜底拒绝跨主体订单，views.js 购物车混主体提前红字提示（三道防线，对齐酱品做法，不改订单结构/价格/库存/快照）；
+           ② P1-① 用户协议第三条2 删失实半句「结算页会按所选商品提示对应主体」→「系统会提示并阻止合并结算」，同步 legal.js（结算页本就不展示主体，原句与同条4矛盾）；
+           ③ P2 磁盘 version.json.version 0→153 与动态接口对齐、后台 core.js 缓存串 v60→v773 与用户端一致。资源查询串 772→773。 -->
+<div id="app-scroll"><div id="app"></div></div>
+<div id="app-fixed"></div>
+<script src="core.js?v=824"></script>
+<script src="ui.js?v=824"></script>
+<script src="views.js?v=824"></script>
+<script src="actions.js?v=824"></script>
+<script src="staff.js?v=824"></script>
+<script src="debug.js?v=824"></script>
+<script src="legal.js?v=824"></script>
+<script src="version.js?v=824"></script>
+<script src="boot.js?v=824"></script>
 </body>
 </html>
