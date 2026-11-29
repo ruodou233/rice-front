@@ -6,8 +6,8 @@
  * 拿到总高后建正式画布，paintPoster(draw=true) 用同一套代码真画，量和画不会对不上。
  */
 
-import type { Daily } from '~/features/content/api'
-import { canvasToBlob, download, loadImage, svgDataUrl } from '../grains/qr-export'
+import type { Daily, DailyRef } from '~/features/content/api'
+import { canvasToBlob, loadImage, svgDataUrl } from '../grains/qr-export'
 import { parseDailyDate } from './format'
 
 export const POSTER_WIDTH = 1080
@@ -43,6 +43,82 @@ export function posterQrUrl(): string {
 export function posterFileName(date: string): string {
   const safe = date.trim().replace(/[\\/:*?"<>|]/g, '-')
   return `乡建日报-${safe || 'daily'}.png`
+}
+
+/** 微信内置浏览器（§4.1）：不让下载文件，保存按钮换成「长按图片」。 */
+export function isWeChatUA(userAgent: string): boolean {
+  return /MicroMessenger/i.test(userAgent)
+}
+
+// ---------- §5.1 段落取数 ----------
+
+/** 段落卡里的一条：事项（带引用行）或群消息摘录。 */
+export type PosterBlock =
+  | { kind: 'item'; title: string; ref: string | null; amount: string | null; closed: boolean }
+  | { kind: 'chat'; text: string }
+
+export type PosterSegment = {
+  no: string
+  name: string
+  blocks: PosterBlock[]
+  /** 这一段没画出来的条数，「还有 N 条，扫码看全文」 */
+  more: number
+  /** 有 node.id、没有群消息、也没有溢出行时画「今天没有群消息」 */
+  foot: boolean
+  /** 画出来的 chats 条数 > 0 才画「群里在说」组头 */
+  chatHead: boolean
+}
+
+/**
+ * 引用行（§4.2 补充规则）：活动「活动 · 报名 N 稻米」、任务「任务 · 奖励 N 稻米/人」、
+ * 谢谢卡「谢谢卡 · from 帮了 to」、帖子「帖子 · 作者」，后面用「 · 」接 meta。
+ * 谢谢卡不接 meta：日报页标题本身就是那条事由，再拼一次会重复（同 §5.1 样张）。
+ * 已取消的整行前置「已取消 · 」，由调用方改成弱色。
+ */
+export function posterRefLine(ref: DailyRef | undefined): { ref: string | null; amount: string | null; closed: boolean } {
+  if (!ref) return { ref: null, amount: null, closed: false }
+  let head = ''
+  let amount: string | null = null
+  if (ref.type === 'event') {
+    head = '活动 · 报名'
+    if (ref.amount) amount = `${ref.amount.toLocaleString('en-US')} 稻米`
+  } else if (ref.type === 'task') {
+    head = '任务 · 奖励'
+    if (ref.amount) amount = `${ref.amount.toLocaleString('en-US')} 稻米${ref.per ? `/${ref.per}` : ''}`
+  } else if (ref.type === 'thanks') {
+    head = `谢谢卡 · ${ref.from ?? ''} 帮了 ${ref.to ?? ''}`
+  } else {
+    head = `帖子 · ${ref.author ?? ''}`
+  }
+  const parts = [head + (amount ? ` ${amount}` : ''), ...(ref.type === 'thanks' ? [] : ref.meta)]
+  const text = (ref.closed ? `${ref.closed} · ` : '') + parts.filter(Boolean).join(' · ')
+  return { ref: text, amount, closed: Boolean(ref.closed) }
+}
+
+/**
+ * 把 `day.segments` 切成要画的段落（§5.1）：最多前 8 段；每段 items 在前、chats 在后，
+ * 合计最多 4 条，剩下的名额先给 items 再给 chats；没画出来的条数进 `more`。
+ * 超过 8 段的节点数进 `moreSegments`，画一张兜底卡。
+ */
+export function posterSegments(day: Pick<Daily, 'segments'>, perSegment = 4, maxSegments = 8): { segments: PosterSegment[]; moreSegments: number } {
+  const segments = day.segments.slice(0, maxSegments).map((segment, index) => {
+    const items = segment.items.slice(0, perSegment)
+    const chats = segment.chats.slice(0, Math.max(0, perSegment - items.length))
+    const more = Math.max(0, segment.items.length + segment.chats.length - items.length - chats.length)
+    const blocks: PosterBlock[] = [
+      ...items.map((item) => ({ kind: 'item' as const, title: item.text, ...posterRefLine(item.ref) })),
+      ...chats.map((text) => ({ kind: 'chat' as const, text })),
+    ]
+    return {
+      no: String(index + 1).padStart(2, '0'),
+      name: segment.node.name,
+      blocks,
+      more,
+      foot: Boolean(segment.node.id) && segment.chats.length === 0 && more === 0,
+      chatHead: chats.length > 0,
+    }
+  })
+  return { segments, moreSegments: Math.max(0, day.segments.length - maxSegments) }
 }
 
 // ---------- §4.3 中文断行 ----------
@@ -117,8 +193,8 @@ function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: n
   ctx.closePath()
 }
 
-/** 要画的日报字段（3a 只用这些，3b 会再加 segments）。 */
-type PosterDay = Pick<Daily, 'nodes' | 'date' | 'empty' | 'empty_text' | 'ledger' | 'overview'>
+/** 要画的日报字段：报头 / 账目 / 总览 / 各节点段落（3b），取数规则见 §5.1。 */
+type PosterDay = Pick<Daily, 'nodes' | 'date' | 'empty' | 'empty_text' | 'ledger' | 'overview' | 'segments'>
 
 // ---------- ① 报头 ② 双线 ③ 日期 ④ 细线 ----------
 
@@ -248,13 +324,167 @@ function paintOverview(ctx: CanvasRenderingContext2D, top: number, draw: boolean
       ctx.fillText(line.text, innerX + line.indent, y)
       if (line.bullet) {
         ctx.fillStyle = COLORS.accent
-        ctx.fillRect(innerX + 10, y + 34, 12, 12)
+        ctx.fillRect(innerX + 10, y + 17, 12, 12)
         ctx.fillStyle = COLORS.text
       }
       y += lineHeight
     }
   }
   return top + cardHeight
+}
+
+// ---------- ⑦ 各节点段落 ----------
+
+/**
+ * 每段一张白卡：序号 + 节点名，细线下面按 §5.1 画事项 / 群消息 / 溢出行 / 空节点脚注。
+ * 最多 8 段，更多节点画一张浅色兜底卡。返回最后一张卡的下边缘；和引流区之间的 64 由 paintFooter 自己留。
+ */
+function paintSegments(ctx: CanvasRenderingContext2D, top: number, draw: boolean, day: PosterDay): number {
+  const { segments, moreSegments } = posterSegments(day)
+  if (!segments.length) return top
+  const innerX = MARGIN + PAD
+  const innerWidth = CONTENT - PAD * 2
+  const measure = measureWith(ctx)
+  const wrapLines = (text: string, weight: number, size: number, width: number, max: number) => {
+    setFont(ctx, weight, size)
+    return clampLines(wrapText(text, width, measure), max, width, measure)
+  }
+  /** 一段文字按行盒竖直居中（比 top 更贴样张的段头对齐）。 */
+  const drawLine = (text: string, x: number, lineTop: number, lineHeight: number, weight: number, size: number, color: string, align: CanvasTextAlign = 'left') => {
+    if (!draw) return
+    setFont(ctx, weight, size)
+    ctx.fillStyle = color
+    ctx.textAlign = align
+    ctx.textBaseline = 'middle'
+    ctx.fillText(text, x, lineTop + lineHeight / 2)
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'top'
+  }
+
+  let y = top + 28
+  for (const segment of segments) {
+    const items = segment.blocks
+      .filter((block): block is Extract<PosterBlock, { kind: 'item' }> => block.kind === 'item')
+      .map((block) => ({
+        ...block,
+        titleLines: wrapLines(block.title, 600, 46, innerWidth, 3),
+        refLines: block.ref ? wrapLines(block.ref, 400, 38, innerWidth, 2) : [],
+      }))
+    const chats = segment.blocks
+      .filter((block): block is Extract<PosterBlock, { kind: 'chat' }> => block.kind === 'chat')
+      .map((block) => wrapLines(block.text, 400, 44, innerWidth - 28, 3))
+
+    let height = PAD + 72 + 28 + 2 + 28
+    items.forEach((item, index) => {
+      height += (index ? 36 : 0) + item.titleLines.length * 72
+      if (item.refLines.length) height += 8 + item.refLines.length * 58
+    })
+    if (chats.length) {
+      height += 36 + 56
+      for (const lines of chats) height += 24 + lines.length * 72
+    }
+    if (segment.more) height += 28 + 56
+    if (segment.foot) height += 28 + 56
+    height += PAD
+
+    if (draw) {
+      // 阴影只作用于卡底：save → 设阴影 → 只 fill 圆角矩形 → restore，再画卡里的字
+      ctx.save()
+      ctx.shadowColor = 'rgba(23,61,47,.08)'
+      ctx.shadowBlur = 32
+      ctx.shadowOffsetY = 8
+      ctx.fillStyle = COLORS.card
+      roundRectPath(ctx, MARGIN, y, CONTENT, height, RADIUS)
+      ctx.fill()
+      ctx.restore()
+    }
+
+    let ty = y + PAD
+    setFont(ctx, 650, 40)
+    const noWidth = measure(segment.no)
+    drawLine(segment.no, innerX, ty, 72, 650, 40, COLORS.weak)
+    drawLine(segment.name, innerX + noWidth + 24, ty, 72, 720, 52, COLORS.text)
+    ty += 72 + 28
+    if (draw) {
+      ctx.fillStyle = COLORS.line
+      ctx.fillRect(innerX, ty, innerWidth, 2)
+    }
+    ty += 2 + 28
+
+    items.forEach((item, index) => {
+      if (index) ty += 36
+      for (const line of item.titleLines) {
+        drawLine(line, innerX, ty, 72, 600, 46, COLORS.text)
+        ty += 72
+      }
+      if (!item.refLines.length) return
+      ty += 8
+      for (const line of item.refLines) {
+        const color = item.closed ? COLORS.weak : COLORS.sub
+        const at = item.amount && !item.closed ? line.indexOf(item.amount) : -1
+        if (at < 0) {
+          drawLine(line, innerX, ty, 58, 400, 38, color)
+        } else {
+          const head = line.slice(0, at)
+          const tail = line.slice(at + item.amount!.length)
+          setFont(ctx, 400, 38)
+          const headWidth = measure(head)
+          setFont(ctx, 650, 38)
+          const amountWidth = measure(item.amount!)
+          drawLine(head, innerX, ty, 58, 400, 38, color)
+          drawLine(item.amount!, innerX + headWidth, ty, 58, 650, 38, COLORS.gold)
+          drawLine(tail, innerX + headWidth + amountWidth, ty, 58, 400, 38, color)
+        }
+        ty += 58
+      }
+    })
+
+    if (chats.length) {
+      ty += 36
+      drawLine('群里在说', innerX, ty, 56, 650, 40, COLORS.sub)
+      ty += 56
+      for (const lines of chats) {
+        ty += 24
+        if (draw) {
+          ctx.fillStyle = COLORS.lineStrong
+          ctx.fillRect(innerX, ty + 10, 5, lines.length * 72 - 20)
+        }
+        for (const line of lines) {
+          drawLine(line, innerX + 28, ty, 72, 400, 44, COLORS.text)
+          ty += 72
+        }
+      }
+    }
+    if (segment.more) {
+      ty += 28
+      drawLine(`还有 ${segment.more} 条，扫码看全文`, innerX, ty, 56, 600, 38, COLORS.accent)
+      ty += 56
+    }
+    if (segment.foot) {
+      ty += 28
+      drawLine('今天没有群消息', innerX, ty, 56, 400, 38, COLORS.weak)
+      ty += 56
+    }
+
+    y += height + 28
+  }
+
+  if (moreSegments) {
+    if (draw) {
+      ctx.fillStyle = COLORS.tint
+      roundRectPath(ctx, MARGIN, y, CONTENT, 120, RADIUS)
+      ctx.fill()
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      setFont(ctx, 600, 40)
+      ctx.fillStyle = COLORS.accent
+      ctx.fillText(`还有 ${moreSegments} 个节点有动态，扫码看全文`, POSTER_WIDTH / 2, y + 60)
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'top'
+    }
+    return y + 120
+  }
+  return y - 28
 }
 
 // ---------- ⑧ 引流区：二维码 + 一句话 ----------
@@ -287,6 +517,14 @@ function paintFooter(ctx: CanvasRenderingContext2D, top: number, draw: boolean, 
       ctx.fillText(line, textX, y)
       y += 72
     }
+    // §4.2 ⑧：金色短线 + 「乡建 DAO」。正式站日报页还没部署，不印 /daily/<日期> 的小字（会变 404 地址）。
+    y += 28
+    ctx.fillStyle = COLORS.gold
+    ctx.fillRect(textX, y, 48, 4)
+    y += 4 + 28
+    setFont(ctx, 720, 44)
+    ctx.fillStyle = COLORS.accent
+    ctx.fillText('乡建 DAO', textX, y)
   }
   return top + 64 + 2 + 64 + box + 64
 }
@@ -295,7 +533,7 @@ function paintFooter(ctx: CanvasRenderingContext2D, top: number, draw: boolean, 
 
 /**
  * 画（或只量）整张长图，返回总高。同一个函数跑两遍：draw=false 只量字，draw=true 真画。
- * 目前只有报头 / 总览 / 引流区三段（3a）；3b 在总览和引流区之间插各节点段落卡。
+ * 顺序按 §4.2：报头 → 账目 → 总览 → 各节点段落 → 引流区。
  */
 export function paintPoster(ctx: CanvasRenderingContext2D, day: PosterDay, qr: HTMLImageElement | null, draw: boolean): number {
   ctx.textAlign = 'left'
@@ -304,12 +542,15 @@ export function paintPoster(ctx: CanvasRenderingContext2D, day: PosterDay, qr: H
   y = paintMasthead(ctx, y, draw, day)
   y = paintLedger(ctx, y, draw, day)
   y = paintOverview(ctx, y + 40, draw, day)
+  // 空日报不画段落（§4.2）；有内容时段落卡自己留 28 的卡间
+  if (!day.empty) y = paintSegments(ctx, y, draw, day)
   y = paintFooter(ctx, y, draw, qr)
   return y
 }
 
-/** 生成 PNG（只用内存里的 canvas，不落 localStorage）。二维码由调用方从页面里取 <svg>。 */
-export async function renderPosterPng(day: Daily, qrSvg: Element): Promise<Blob> {
+/** 生成长图（只用内存里的 canvas，不落 localStorage）。二维码由调用方从页面里取 <svg>。
+ *  dataUrl 给预览 <img> 和缩略图，blob 给「保存到手机」；关闭预览层后两样都丢掉。 */
+export async function renderPoster(day: Daily, qrSvg: Element): Promise<{ dataUrl: string; blob: Blob }> {
   const qr = await loadImage(svgDataUrl(qrSvg), false)
   const draft = document.createElement('canvas')
   draft.width = POSTER_WIDTH
@@ -326,10 +567,5 @@ export async function renderPosterPng(day: Daily, qrSvg: Element): Promise<Blob>
   ctx.fillStyle = COLORS.bg
   ctx.fillRect(0, 0, POSTER_WIDTH, height)
   paintPoster(ctx, day, qr, true)
-  return canvasToBlob(canvas)
-}
-
-/** 生成并下载（3a 不做预览层）。失败往上抛，由按钮弹 toast。 */
-export async function savePoster(day: Daily, qrSvg: Element): Promise<void> {
-  download(await renderPosterPng(day, qrSvg), posterFileName(day.date))
+  return { dataUrl: canvas.toDataURL('image/png'), blob: await canvasToBlob(canvas) }
 }
