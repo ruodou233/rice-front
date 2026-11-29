@@ -6,7 +6,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 type El = ReactElement<Record<string, any>>
 const mock = vi.hoisted(() => ({
   hooks: [] as unknown[], index: 0,
-  onTabChange: vi.fn(), onRetry: vi.fn(), toast: vi.fn(),
+  onTabChange: vi.fn(), onRetry: vi.fn(), toast: vi.fn(), onRegionChange: vi.fn(),
 }))
 
 vi.mock('react', async (original) => ({
@@ -32,6 +32,7 @@ import {
   isExchangeEvent, isExchangeTask, parseExchangePrice, productExchangeItem, productTitle, sortExchangeItems, taskExchangeItem,
   TradeCard, vendorExchangeItem, type ExchangeData, type ExchangeItem, type ExchangeTab,
 } from './ExchangePage'
+import { NodeCard } from '~/features/market/NodeCard'
 
 function elements(node: ReactNode): El[] {
   if (Array.isArray(node)) return node.flatMap(elements)
@@ -56,10 +57,10 @@ const data = (overrides: Partial<ExchangeData> = {}): ExchangeData => ({
   ...overrides,
 })
 
-function renderPage(tab: ExchangeTab = 'events', pageData: ExchangeData = data(), keep = false) {
+function renderPage(tab: ExchangeTab = 'events', pageData: ExchangeData = data(), keep = false, region = '') {
   if (!keep) { mock.hooks = []; mock.index = 0 }
   mock.index = 0
-  const tree = ExchangePage({ data: pageData, tab, onTabChange: mock.onTabChange, onRetry: mock.onRetry })
+  const tree = ExchangePage({ data: pageData, tab, region, onTabChange: mock.onTabChange, onRegionChange: mock.onRegionChange, onRetry: mock.onRetry })
   return { tree, all: elements(tree), text: textOf(tree) }
 }
 const chips = (all: El[]) => all.filter((node) => node.type === 'button' && String(node.props.className).includes('xj-chip'))
@@ -78,16 +79,16 @@ const cardLinks = (all: El[]) => all.filter((node) => typeof node.props.to === '
 
 beforeEach(() => {
   mock.hooks = []; mock.index = 0
-  mock.onTabChange.mockReset(); mock.onRetry.mockReset(); mock.toast.mockReset()
+  mock.onTabChange.mockReset(); mock.onRetry.mockReset(); mock.toast.mockReset(); mock.onRegionChange.mockReset()
 })
 
-it('四栏胶囊按活动 / 商品 / 任务 / 摊位排列，并带各栏条数', () => {
+it('五栏胶囊按节点 / 活动 / 商品 / 任务 / 摊位排列，并带各栏条数', () => {
   const { all } = renderPage('events', data({
     events: { items: [item({ id: 'e1' }), item({ id: 'e2' })], error: '' },
     goods: { items: [item({ id: 'g1', target: { kind: 'post', id: 'at://g1' } })], error: '' },
     stalls: { items: [item({ id: 's1', sample: true, target: null })], error: '' },
   }))
-  expect(chips(all).map((node) => textOf(node))).toEqual(['活动2', '商品1', '任务0', '摊位1'])
+  expect(chips(all).map((node) => textOf(node))).toEqual(['节点29', '活动2', '商品1', '任务0', '摊位1'])
   expect(chipFor(all, '活动').props['aria-pressed']).toBe(true)
   expect(chipFor(all, '商品').props['aria-pressed']).toBe(false)
   // 某栏 0 条：数字写 0，不置灰（D §3.1）
@@ -211,7 +212,7 @@ it('出错状态：只影响本栏，胶囊条数空着，点「重试」回到 
   retry.props.onClick()
   expect(mock.onRetry).toHaveBeenCalledTimes(1)
   // 出错栏的条数位置空着，其余栏照常（D §6.1）
-  expect(chips(all).map((node) => textOf(node))).toEqual(['活动', '商品0', '任务0', '摊位1'])
+  expect(chips(all).map((node) => textOf(node))).toEqual(['节点29', '活动', '商品0', '任务0', '摊位1'])
 })
 
 it('默认栏兜底：按活动 → 商品 → 任务 → 摊位取第一个有内容的栏，四栏全空返回 null 仍显示活动', () => {
@@ -235,23 +236,48 @@ it('默认栏兜底：按活动 → 商品 → 任务 → 摊位取第一个有�
   expect(chipFor(renderPage('events', allEmpty).all, '活动').props['aria-pressed']).toBe(true)
 })
 
+it('节点栏：默认 29 张，地区胶囊过滤；没有节点的地区显示「这个地区还没有节点」', () => {
+  const all = renderPage('nodes').all
+  const nodeCards = all.filter((node) => node.type === NodeCard)
+  expect(nodeCards).toHaveLength(29)
+  // 「全部」胶囊选中
+  expect(chipFor(all, '全部').props['aria-pressed']).toBe(true)
+
+  // 点「福建」→ 回调带上省名；region=福建 只剩 7 张
+  chipFor(all, '福建').props.onClick()
+  expect(mock.onRegionChange).toHaveBeenCalledWith('福建')
+  expect(renderPage('nodes', data(), false, '福建').all.filter((node) => node.type === NodeCard)).toHaveLength(7)
+
+  // 「全国·线上」= multi，5 张
+  expect(renderPage('nodes', data(), false, 'multi').all.filter((node) => node.type === NodeCard)).toHaveLength(5)
+
+  // 没有节点的地区：空状态 + 「看全部地区」清空 region
+  const empty = renderPage('nodes', data(), false, '西藏').all
+  const emptyState = emptyStateIn(empty)!
+  expect(emptyState.props.title).toBe('这个地区还没有节点')
+  const button = elements(emptyState.props.actions as ReactNode).find((node) => node.type === 'button')!
+  expect(textOf(button)).toBe('看全部地区')
+  button.props.onClick()
+  expect(mock.onRegionChange).toHaveBeenCalledWith('')
+})
+
 it('入口卡：摆出最便宜的三样、总数和「最少 N 稻米起」，整卡链到兑换页', () => {
   const tree = ExchangeEntryView({ summary: { pile: [{ name: '乡建DAO …', price: 5 }, { name: '茶位一小时', price: 50 }, { name: '国民下饭菜…', price: 50 }], total: 15, cheapest: 5 } })
   const all = elements(tree)
   const text = textOf(tree)
-  expect(text).toContain('稻米能换什么')
+  expect(text).toContain('乡建市集')
   expect(text).toContain('15 样')
   expect(text).toContain('最少 5 稻米起，活动、商品、摊位都有')
   expect(all.filter((node) => node.type === PriceTag).map((node) => node.props.size)).toEqual(['sm', 'sm', 'sm'])
   expect(all.find((node) => node.props.to === '/alliance/exchange')).toBeTruthy()
 })
 
-it('入口卡：数据没到写「看看稻米能换到的东西」，全空写「节点正在上架」', () => {
+it('入口卡：数据没到写「按地区找节点、买东西、订体验」，全空写「节点正在上架」', () => {
   const hint = (summary: Parameters<typeof ExchangeEntryView>[0]['summary']) => textOf(ExchangeEntryView({ summary }))
-  expect(hint(null)).toContain('看看稻米能换到的东西')
+  expect(hint(null)).toContain('按地区找节点、买东西、订体验')
   expect(hint({ pile: [], total: 0, cheapest: null })).toContain('节点正在上架，过几天再来看看')
-  // 四栏有条目但都没标价：也退回「看看稻米能换到的东西」
-  expect(hint({ pile: [], total: 3, cheapest: null })).toContain('看看稻米能换到的东西')
+  // 四栏有条目但都没标价：也退回「按地区找节点、买东西、订体验」
+  expect(hint({ pile: [], total: 3, cheapest: null })).toContain('按地区找节点、买东西、订体验')
 })
 
 it('parseExchangePrice：照 05 的规则解析「参考稻米：N」与「N 稻米」，含糊就返回 null', () => {

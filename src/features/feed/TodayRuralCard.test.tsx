@@ -39,7 +39,7 @@ it('renders one daily cell and three small cells with numbers or 去看看, neve
   expect(body).toContain('求助')
   expect(body).toContain('4')
   expect(body).toContain('条')
-  expect(body).toContain('能换什么')
+  expect(body).toContain('乡建市集')
   expect(body).toContain('去看看')
   expect(html).toContain('href="/thanks"')
   expect(html).toContain('href="/tasks?tab=help"')
@@ -47,7 +47,7 @@ it('renders one daily cell and three small cells with numbers or 去看看, neve
   // 四格都是整块可点，各带全句 aria-label
   expect(html).toContain('aria-label="谢谢卡 12 张"')
   expect(html).toContain('aria-label="求助 4 条"')
-  expect(html).toContain('aria-label="能换什么，去看看"')
+  expect(html).toContain('aria-label="乡建市集，去看看"')
   expect(html).toContain('aria-label="乡建日报，11月27日，2 个节点有动态 · 9 条，')
   // 没有 emoji，没有 0
   expect(html).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u)
@@ -71,20 +71,20 @@ it('shows the exchange count when the server fn returns a number', async () => {
   expect(mockExchange.getExchangeSummary).toHaveBeenCalledTimes(1)
   const html = renderToStaticMarkup(<TodayRuralCardView exchangeCount={count} />)
   const body = text(html)
-  // 能换什么：数字 40 + 单位「样」，aria-label 写全句
-  expect(body).toContain('能换什么')
+  // 乡建市集：数字 40 + 单位「样」，aria-label 写全句
+  expect(body).toContain('乡建市集')
   expect(body).toContain('40')
   expect(body).toContain('样')
-  expect(body).not.toContain('能换什么 去看看')
-  expect(html).toContain('aria-label="能换什么 40 样"')
+  expect(body).not.toContain('乡建市集 去看看')
+  expect(html).toContain('aria-label="乡建市集 40 样"')
 })
 
 it('keeps 去看看 when the server fn fails', async () => {
   mockExchange.getExchangeSummary.mockRejectedValueOnce(new Error('网络不太好'))
   expect(await loadExchangeTodayCount()).toBeNull()
   const html = renderToStaticMarkup(<TodayRuralCardView exchangeCount={null} />)
-  expect(text(html)).toContain('能换什么 去看看')
-  expect(html).toContain('aria-label="能换什么，去看看"')
+  expect(text(html)).toContain('乡建市集 去看看')
+  expect(html).toContain('aria-label="乡建市集，去看看"')
   expect(html).toContain('href="/alliance/exchange"')
 })
 

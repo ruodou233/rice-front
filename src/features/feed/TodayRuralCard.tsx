@@ -53,7 +53,7 @@ export function todayCells(thanksCount: number | null, helpCount: number | null,
   return [
     { key: 'thanks', label: '谢谢卡', unit: '张', count: thanksCount, zero: '还没有' },
     { key: 'help', label: '求助', unit: '条', count: helpCount, zero: '都帮完了' },
-    { key: 'exchange', label: '能换什么', unit: '样', count: exchangeCount, zero: '去看看' },
+    { key: 'exchange', label: '乡建市集', unit: '样', count: exchangeCount, zero: '去看看' },
   ]
 }
 

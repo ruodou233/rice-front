@@ -31,8 +31,29 @@ export function splitNodeDescription(description: string | null | undefined): { 
 /** 「138 0000 0000」按 3-4-4 显示；href 另用纯数字 */
 export const formatPhone = (phone: string) => phone.length === 11 ? `${phone.slice(0, 3)} ${phone.slice(3, 7)} ${phone.slice(7)}` : phone
 
-/** 节点详情里的联系方式卡 + 介绍卡（12 §4.2 ⑩、12-A §7.3）。介绍超过 4 行折叠，「展开」后不收高。 */
-export function NodeIntro({ description }: { description: string | null }) {
+const icons = { phone: Phone, wechat: MessageCircle, address: MapPin, text: MapPin }
+
+/** 节点详情里的联系方式卡（12 §4.2 ⑩、12-A §7.3）。电话可拨、微信可复制。 */
+export function NodeContactCard({ description }: { description: string | null }) {
+  const { contact } = splitNodeDescription(description)
+  if (!contact.length) return null
+  return <section className="xj-card node-contact-card">
+    <h2 className="xj-field-label">联系方式</h2>
+    {contact.map((row, index) => {
+      const Icon = icons[row.kind]
+      return <div className="xj-contact-row" key={`${row.kind}:${row.value}:${index}`}>
+        <Icon strokeWidth={1.75} aria-hidden="true" />
+        <span>{row.kind === 'phone'
+          ? <>{row.label} <a className="xj-link" href={`tel:${row.value}`}>{formatPhone(row.value)}</a></>
+          : row.kind === 'wechat' ? <>微信 {row.value}</> : <>{row.label} {row.value}</>}</span>
+        {row.kind === 'wechat' && <CopyButton text={row.value} />}
+      </div>
+    })}
+  </section>
+}
+
+/** 节点详情里的介绍卡（12 §4.2 ⑩）。介绍超过 4 行折叠，「展开」后不收高。 */
+export function NodeIntroCard({ description }: { description: string | null }) {
   const { intro, contact } = splitNodeDescription(description)
   const [open, setOpen] = useState(false)
   const [overflow, setOverflow] = useState(false)
@@ -44,27 +65,17 @@ export function NodeIntro({ description }: { description: string | null }) {
     if (!element) return
     setOverflow(element.scrollHeight > element.clientHeight + 1)
   }, [intro, open])
-  const icons = { phone: Phone, wechat: MessageCircle, address: MapPin, text: MapPin }
-  return <>
-    {contact.length > 0 && <section className="xj-card node-contact-card">
-      <h2 className="xj-field-label">联系方式</h2>
-      {contact.map((row, index) => {
-        const Icon = icons[row.kind]
-        return <div className="xj-contact-row" key={`${row.kind}:${row.value}:${index}`}>
-          <Icon strokeWidth={1.75} aria-hidden="true" />
-          <span>{row.kind === 'phone'
-            ? <>{row.label} <a className="xj-link" href={`tel:${row.value}`}>{formatPhone(row.value)}</a></>
-            : row.kind === 'wechat' ? <>微信 {row.value}</> : <>{row.label} {row.value}</>}</span>
-          {row.kind === 'wechat' && <CopyButton text={row.value} />}
-        </div>
-      })}
-    </section>}
-    {intro && <section className="xj-card node-intro-card">
-      <h2 className="xj-field-label">{contact.length ? '节点介绍' : '介绍'}</h2>
-      <p ref={text} className={`business-description xj-clamp${open ? ' xj-rise-in' : ''}`} data-open={open || undefined}>{intro}</p>
-      {(overflow || open) && <button type="button" className="xj-btn xj-btn--text xj-expand-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? '收起' : '展开'}<ChevronDown strokeWidth={1.75} aria-hidden="true" />
-      </button>}
-    </section>}
-  </>
+  if (!intro) return null
+  return <section className="xj-card node-intro-card">
+    <h2 className="xj-field-label">{contact.length ? '节点介绍' : '介绍'}</h2>
+    <p ref={text} className={`business-description xj-clamp${open ? ' xj-rise-in' : ''}`} data-open={open || undefined}>{intro}</p>
+    {(overflow || open) && <button type="button" className="xj-btn xj-btn--text xj-expand-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+      {open ? '收起' : '展开'}<ChevronDown strokeWidth={1.75} aria-hidden="true" />
+    </button>}
+  </section>
+}
+
+/** 联系方式卡 + 介绍卡（保留给旧调用与测试：等于 NodeContactCard + NodeIntroCard）。 */
+export function NodeIntro({ description }: { description: string | null }) {
+  return <><NodeContactCard description={description} /><NodeIntroCard description={description} /></>
 }

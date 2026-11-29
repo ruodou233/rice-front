@@ -1813,3 +1813,87 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .xj-coop-bar__confirmed, .xj-coop-bar__pending { animation-delay: 0s; }
 }
+
+/* ===== 13 乡建市集与回乡青年（放 app.css 末尾） ===== */
+/* 地区胶囊行：和栏位胶囊同款，上方一个小标题 */
+.xj-region-label { margin: 20px 0 4px; font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-text-soft); }
+.xj-region-row { margin-bottom: 12px; }
+.xj-chip small { font-size: var(--xj-font-small); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+.xj-chip[aria-pressed="true"] small { color: rgba(255,255,255,.8); }
+
+/* 地名戳 */
+.xj-place-stamp { flex: none; width: 56px; height: 60px; border-radius: var(--xj-radius-sm); background: var(--xj-surface-tint);
+  display: grid; place-content: center; text-align: center; line-height: 1.1; }
+.xj-place-stamp b { font-size: var(--xj-font-body); font-weight: 720; color: var(--xj-accent); }
+.xj-place-stamp small { margin-top: 4px; font-size: 16px; font-weight: 500; color: var(--xj-text-soft); }
+.xj-place-stamp--multi { background: var(--xj-surface-soft); }
+.xj-place-stamp--multi b { color: var(--xj-text-soft); }
+.xj-place-stamp--sm { width: 44px; height: 48px; border-radius: 10px; }
+.xj-place-stamp--sm b { font-size: var(--xj-font-small); }
+.xj-place-stamp--sm small { font-size: 14px; margin-top: 2px; }
+
+/* 节点名片 */
+.xj-node-card { display: grid; gap: 12px; text-align: left; color: inherit; text-decoration: none; }
+.xj-node-card__head { display: flex; gap: 14px; align-items: flex-start; }
+.xj-node-card__name { margin: 0 0 6px; font-size: var(--xj-font-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.xj-node-card__sum { margin: 0; font-size: var(--xj-font-small); line-height: 1.6; color: var(--xj-text-soft);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.xj-node-card__offers { display: flex; flex-wrap: wrap; gap: 8px; }
+.xj-node-card__foot { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--xj-line);
+  font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-node-card__more { margin-left: auto; display: inline-flex; align-items: center; color: var(--xj-accent); font-weight: 600; }
+.xj-node-card__more svg { width: 18px; height: 18px; }
+.xj-node-card__extra { align-self: center; font-size: var(--xj-font-caption); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+/* S1：切地区后一张张落定 */
+@keyframes xj-settle { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.xj-node-list[data-settle] .xj-node-card { animation: xj-settle var(--xj-dur-state) var(--xj-ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+
+/* 「我们缺人」卡 & 年轻人页演示条 */
+.xj-need-card, .xj-need-bar { display: grid; gap: 10px; }
+.xj-need-bar__who { display: flex; align-items: center; gap: 8px; font-size: var(--xj-font-body); font-weight: 680; }
+.xj-need-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+
+/* 来信卡 */
+.xj-letter { padding: 20px 20px 16px 28px; display: grid; gap: 12px; text-align: left; color: inherit; }
+.xj-letter__top { min-height: 28px; padding-right: 72px; display: flex; flex-wrap: wrap; gap: 8px; }
+.xj-letter__story { margin: 0; font-size: var(--xj-font-body); line-height: 1.7; text-indent: -.5em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.xj-letter__row { display: flex; gap: 8px; font-size: var(--xj-font-small); line-height: 1.6; color: var(--xj-text-soft); }
+.xj-letter__row > b { flex: none; width: 2.5em; font-weight: 500; color: var(--xj-muted); }
+.xj-letter__sign { margin: 0; text-align: right; font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-text-soft); }
+.xj-letter__foot { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--xj-line); }
+.xj-postmark { position: absolute; top: 14px; right: 14px; width: 64px; height: 64px; border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--xj-accent) 70%, transparent);
+  display: grid; place-content: center; text-align: center; line-height: 1.15;
+  color: var(--xj-accent); font-size: 16px; font-weight: 500; transform: rotate(-8deg); opacity: .85; }
+.xj-postmark b { font-weight: 720; white-space: nowrap; }
+.xj-sheet .xj-postmark { position: static; flex: none; animation: xj-postmark-in 280ms var(--xj-ease-out) 120ms both; }
+@keyframes xj-postmark-in {
+  0%   { opacity: 0;   transform: rotate(-8deg) scale(1.06); }
+  70%  { opacity: .85; transform: rotate(-8deg) scale(.97); }
+  100% { opacity: .85; transform: rotate(-8deg) scale(1); }
+}
+.xj-youth-foot { margin: 32px 0 0; text-align: center; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+
+/* 减少动态：全局规则不清延迟，这里补上 */
+@media (prefers-reduced-motion: reduce) {
+  .xj-node-list[data-settle] .xj-node-card, .xj-sheet .xj-postmark { animation-delay: 0s !important; }
+}
+
+/* ===== 13 批 1 节点在地名片（§4.2，样张里用内联样式、这里落成类） ===== */
+.xj-node-detail-sub { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; }
+.xj-node-detail-summary { margin: 0 0 4px; font-size: var(--xj-font-small); line-height: 1.6; color: var(--xj-text-soft); }
+.xj-node-place { display: grid; gap: 16px; }
+.xj-node-place-line { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: var(--xj-font-body); line-height: 1.5; color: var(--xj-text); }
+.xj-node-place-line svg { width: 20px; height: 20px; margin-top: 4px; flex: none; color: var(--xj-accent); }
+.xj-node-place-serve { margin: 4px 0 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-node-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 0; margin: 0; list-style: none; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-node-highlights li { display: flex; gap: 8px; align-items: baseline; }
+.xj-node-highlights li::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--xj-grain); }
+.xj-node-market-link { display: inline-flex; align-items: center; gap: 2px; min-height: var(--xj-tap); margin: 4px 0; }
+.xj-node-market-link svg { width: 18px; height: 18px; }
+.xj-need-card__head { display: flex; align-items: center; gap: 8px; }
+.xj-need-card__head h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--xj-font-lead); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-need-card__demo { margin: 0; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.xj-need-card__text { margin: 0; font-size: var(--xj-font-body); font-weight: 600; line-height: 1.45; }
+.xj-need-card__provide { margin: 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }

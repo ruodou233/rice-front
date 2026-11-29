@@ -1,8 +1,8 @@
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { createServerFn } from '@tanstack/react-start'
 import { Link } from '@tanstack/react-router'
-import { CalendarDays, ChevronRight, CloudOff, Gift, HandHelping, Info, Store, Wheat, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { CalendarDays, ChevronRight, CloudOff, Gift, HandHelping, Info, MapPin, Store, Wheat, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { PriceTag } from '~/components/PriceTag'
 import { SampleTag } from '~/components/SampleTag'
@@ -16,19 +16,26 @@ import { attachmentImages } from '~/lib/attachments'
 import { beijingDateTimeValue } from '~/lib/date-time'
 import { authorDisplayName } from '~/lib/format'
 import type { PostView } from '~/lib/models'
+import { NodeCard } from '~/features/market/NodeCard'
+import { marketNodes, regionChips, regionOf } from '~/features/market/profile'
 
 // 稻米能换什么（12 §4.2⑤、D §1–3）：活动 / 商品 / 任务走线上真实数据，摊位读 vendors.json。
 // 筛选与价格解析照 05（demo/05-稻米兑换目录）的 filterEvents / filterTasks / parsePrice，不重新发明规则。
 // 四栏互相独立：一栏接口失败只影响自己（D §6.1）。
 
-export type ExchangeTab = 'events' | 'goods' | 'tasks' | 'stalls'
+export type ExchangeTab = 'nodes' | 'events' | 'goods' | 'tasks' | 'stalls'
 
-/** 栏位顺序：胶囊左右排、切栏动画方向都用它。 */
-export const EXCHANGE_TAB_ORDER: readonly ExchangeTab[] = ['events', 'goods', 'tasks', 'stalls']
+/** 栏位顺序：胶囊左右排、切栏动画方向都用它（「节点」在最前，是默认栏）。 */
+export const EXCHANGE_TAB_ORDER: readonly ExchangeTab[] = ['nodes', 'events', 'goods', 'tasks', 'stalls']
+
+/** 走线上数据的四栏：兜底、空状态「看看别的」都在四栏里找，不把静态的「节点」栏算进去。 */
+type DataTab = Exclude<ExchangeTab, 'nodes'>
+const DATA_TAB_ORDER: readonly DataTab[] = ['events', 'goods', 'tasks', 'stalls']
 
 type TabMeta = { key: ExchangeTab; label: string; go: string; icon: LucideIcon; empty: string }
 
 export const EXCHANGE_TABS: readonly TabMeta[] = [
+  { key: 'nodes', label: '节点', go: '详情', icon: MapPin, empty: '这个地区还没有节点' },
   { key: 'events', label: '活动', go: '去报名', icon: CalendarDays, empty: '节点办活动时会出现在这里' },
   { key: 'goods', label: '商品', go: '去换', icon: Gift, empty: '节点在广场发带 #商品 的帖子就会出现' },
   { key: 'tasks', label: '任务', go: '去做', icon: HandHelping, empty: '节点发任务时会出现在这里' },
@@ -36,7 +43,7 @@ export const EXCHANGE_TABS: readonly TabMeta[] = [
 ]
 
 const TAB_META: Record<ExchangeTab, TabMeta> = {
-  events: EXCHANGE_TABS[0], goods: EXCHANGE_TABS[1], tasks: EXCHANGE_TABS[2], stalls: EXCHANGE_TABS[3],
+  nodes: EXCHANGE_TABS[0], events: EXCHANGE_TABS[1], goods: EXCHANGE_TABS[2], tasks: EXCHANGE_TABS[3], stalls: EXCHANGE_TABS[4],
 }
 
 /** 「去换」的站内目标（12 §3.3、D §3.3）。摊位示例条目没有目标，点了只弹 toast。 */
@@ -235,9 +242,10 @@ export async function loadExchangeSummary(): Promise<ExchangeSummary> {
 
 export const getExchangeSummary = createServerFn({ method: 'POST' }).handler(() => loadExchangeSummary())
 
-/** 地址不带 tab 时的兜底栏：按活动 → 商品 → 任务 → 摊位的顺序取第一个有内容的栏；四栏全空返回 null。 */
+/** 地址不带 tab 时的兜底栏：按活动 → 商品 → 任务 → 摊位的顺序取第一个有内容的栏；四栏全空返回 null。
+ *  13 批 1 起「节点」是默认栏（静态 29 个，不会空），路由不再用它，但函数保留给测试。 */
 export function firstExchangeTabWithItems(data: ExchangeData): ExchangeTab | null {
-  return EXCHANGE_TAB_ORDER.find((key) => data[key].items.length > 0) ?? null
+  return DATA_TAB_ORDER.find((key) => data[key].items.length > 0) ?? null
 }
 
 // ---------- 页面 ----------
@@ -245,28 +253,39 @@ export function firstExchangeTabWithItems(data: ExchangeData): ExchangeTab | nul
 export type ExchangePageProps = {
   data: ExchangeData
   tab: ExchangeTab
+  region: string
   onTabChange: (tab: ExchangeTab) => void
+  onRegionChange: (region: string) => void
   onRetry?: () => void
 }
 
-export function ExchangePage({ data, tab, onTabChange, onRetry }: ExchangePageProps) {
+export function ExchangePage({ data, tab, region, onTabChange, onRegionChange, onRetry }: ExchangePageProps) {
   const { toast, toastNode } = useToast()
   // 新列表从胶囊所在方向进来 8px（D §7 M4）；首次进入只淡入。
   const [dir, setDir] = useState<'' | 'left' | 'right'>('')
-  const list = data[tab]
+  const list = tab === 'nodes' ? null : data[tab]
   const meta = TAB_META[tab]
   const EmptyIcon = meta.icon
+
+  // 「节点」栏是静态 JSON（29 个，按 JSON 原顺序），地区胶囊只在节点栏显示（13 总方案 §2.1）。
+  const marketNodeList = marketNodes()
+  const regions = regionChips(marketNodeList)
+  const filteredNodes = region
+    ? marketNodeList.filter((node) => regionOf(node) === region)
+    : marketNodeList
 
   const changeTab = (next: ExchangeTab) => {
     if (next === tab) return
     setDir(EXCHANGE_TAB_ORDER.indexOf(next) > EXCHANGE_TAB_ORDER.indexOf(tab) ? 'right' : 'left')
     onTabChange(next)
   }
-  // 「看看别的」：切到下一个有内容的栏；全空时不放按钮。
-  const nextWithItems = EXCHANGE_TAB_ORDER
-    .slice(EXCHANGE_TAB_ORDER.indexOf(tab) + 1)
-    .concat(EXCHANGE_TAB_ORDER.slice(0, EXCHANGE_TAB_ORDER.indexOf(tab)))
-    .find((key) => data[key].items.length > 0)
+  // 「看看别的」：切到下一个有内容的栏；全空时不放按钮（只在四栏里找）。
+  const nextWithItems = tab === 'nodes'
+    ? null
+    : DATA_TAB_ORDER
+      .slice(DATA_TAB_ORDER.indexOf(tab) + 1)
+      .concat(DATA_TAB_ORDER.slice(0, DATA_TAB_ORDER.indexOf(tab)))
+      .find((key) => data[key].items.length > 0)
 
   const notice = tab === 'stalls'
     ? <p className="xj-vendor-notice"><Info size={18} strokeWidth={1.75} aria-hidden="true" /><span>摊位由节点自己填，路演现场以实际为准。</span></p>
@@ -274,12 +293,25 @@ export function ExchangePage({ data, tab, onTabChange, onRetry }: ExchangePagePr
 
   return <div className="page xj-exchange-page">
     <header className="xj-exchange-head">
-      <h1>稻米能换什么</h1>
-      <p>用稻米能换到的活动、东西和帮忙</p>
+      <h1>乡建市集</h1>
+      <p>按地区找节点：买东西、订体验，也能用稻米换</p>
     </header>
+    {tab === 'nodes' && <>
+      <p className="xj-region-label">在哪儿</p>
+      <div className="xj-chip-row xj-region-row" role="group" aria-label="地区">
+        <button type="button" className="xj-chip" aria-pressed={region === ''} onClick={() => onRegionChange('')}>
+          全部<small>{marketNodeList.length}</small>
+        </button>
+        {regions.map(({ region: key, label, count }) => (
+          <button key={key} type="button" className="xj-chip" aria-pressed={region === key} onClick={() => onRegionChange(key)}>
+            {label}<small>{count}</small>
+          </button>
+        ))}
+      </div>
+    </>}
     <div className="xj-chip-row xj-exchange-tabs" role="group" aria-label="兑换分类">
       {EXCHANGE_TABS.map(({ key, label }) => {
-        const column = data[key]
+        const column = key === 'nodes' ? { items: marketNodeList, error: '' } : data[key]
         return <button key={key} type="button" className="xj-chip" aria-pressed={tab === key} onClick={() => changeTab(key)}>
           {label}
           {column.error ? null : <small>{column.items.length}</small>}
@@ -287,26 +319,41 @@ export function ExchangePage({ data, tab, onTabChange, onRetry }: ExchangePagePr
       })}
     </div>
     <div key={tab} className="xj-exchange-list" data-dir={dir || undefined}>
-      {notice}
-      {list.error
-        ? <div className="xj-exchange-fail">
-          <EmptyState
-            className="xj-empty"
-            icon={<span className="xj-empty__icon"><CloudOff size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
-            title="没加载出来"
-            description="网络不太好，再试一次"
-            actions={<button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={onRetry}>重试</button>}
-          />
-        </div>
-        : list.items.length
-          ? <div className="xj-card-stack">{list.items.map((item) => <TradeCard key={item.id} tab={tab} item={item} onSample={() => toast('这是示例，不会真的转出')} />)}</div>
+      {tab === 'nodes'
+        ? filteredNodes.length
+          ? <div key={region} className="xj-card-stack xj-node-list" data-settle>
+            {filteredNodes.map((node, index) => (
+              <NodeCard key={node.id} profile={node} style={{ ['--i' as string]: Math.min(index, 5) } as CSSProperties} />
+            ))}
+          </div>
           : <EmptyState
             className="xj-empty xj-exchange-empty"
-            icon={<span className="xj-empty__icon"><EmptyIcon size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
-            title="这一栏暂时没有"
-            description={meta.empty}
-            actions={nextWithItems ? <button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={() => changeTab(nextWithItems)}>看看别的</button> : undefined}
-          />}
+            icon={<span className="xj-empty__icon"><MapPin size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
+            title="这个地区还没有节点"
+            actions={<button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={() => onRegionChange('')}>看全部地区</button>}
+          />
+        : <>
+          {notice}
+          {list!.error
+            ? <div className="xj-exchange-fail">
+              <EmptyState
+                className="xj-empty"
+                icon={<span className="xj-empty__icon"><CloudOff size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
+                title="没加载出来"
+                description="网络不太好，再试一次"
+                actions={<button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={onRetry}>重试</button>}
+              />
+            </div>
+            : list!.items.length
+              ? <div className="xj-card-stack">{list!.items.map((item) => <TradeCard key={item.id} tab={tab} item={item} onSample={() => toast('这是示例，不会真的转出')} />)}</div>
+              : <EmptyState
+                className="xj-empty xj-exchange-empty"
+                icon={<span className="xj-empty__icon"><EmptyIcon size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
+                title="这一栏暂时没有"
+                description={meta.empty}
+                actions={nextWithItems ? <button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={() => changeTab(nextWithItems)}>看看别的</button> : undefined}
+              />}
+        </>}
     </div>
     {toastNode}
   </div>
@@ -316,10 +363,10 @@ export function ExchangePage({ data, tab, onTabChange, onRetry }: ExchangePagePr
 
 /** 兑换页骨架：点入口卡后立刻有反馈，不等旧页面停留（D §6.1）。胶囊条数位置空着；卡片只留轮廓 + 两行文字条 + 底部按钮条，不放封面大灰块。 */
 export function ExchangeSkeleton() {
-  return <div className="page xj-exchange-page" aria-busy="true" aria-label="正在加载稻米能换什么">
+  return <div className="page xj-exchange-page" aria-busy="true" aria-label="正在加载乡建市集">
     <header className="xj-exchange-head">
-      <h1>稻米能换什么</h1>
-      <p>用稻米能换到的活动、东西和帮忙</p>
+      <h1>乡建市集</h1>
+      <p>按地区找节点：买东西、订体验，也能用稻米换</p>
     </header>
     <div className="xj-chip-row xj-exchange-tabs" role="group" aria-label="兑换分类">
       {EXCHANGE_TABS.map(({ key, label }) => <span key={key} className="xj-chip" aria-hidden="true">{label}</span>)}
@@ -408,11 +455,11 @@ export function ExchangeEntryView({ summary }: { summary: ExchangeSummary | null
     ? '节点正在上架，过几天再来看看'
     : pile.length
       ? `最少 ${pile[0].price} 稻米起，活动、商品、摊位都有`
-      : '看看稻米能换到的东西'
+      : '按地区找节点、买东西、订体验'
   return <Link to="/alliance/exchange" className="xj-card xj-card--tint xj-card--press xj-exchange-entry">
     <span className="xj-exchange-entry__head">
       <Wheat size={24} strokeWidth={1.75} aria-hidden="true" className="xj-exchange-entry__wheat" />
-      <span className="xj-exchange-entry__title">稻米能换什么</span>
+      <span className="xj-exchange-entry__title">乡建市集</span>
       {total > 0 ? <span className="xj-exchange-entry__more">{total} 样<ChevronRight size={20} strokeWidth={1.75} aria-hidden="true" /></span> : null}
     </span>
     {pile.length ? <span className="xj-exchange-entry__pile">
