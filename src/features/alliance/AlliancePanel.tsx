@@ -16,6 +16,7 @@ import { LoginLink } from '../session/LoginLink'
 import { readStoredSession, useStoredSession } from '../session/session'
 import { getAnnouncement, getAnnouncements, getFoundation, getGovernanceBody, getGrainGrants, getProposal, getProposals, voteOnProposal, type Announcement, type Foundation, type Proposal, type ProposalStatus, type VoteChoice } from './api'
 import { ExchangeEntry } from './ExchangePage'
+import { YouthEntry } from '../youth/YouthPage'
 import { ProposalComments } from './ProposalComments'
 import { useGovernanceList } from './useGovernanceList'
 import { errorMessage } from '~/lib/util'
@@ -46,6 +47,8 @@ export function AlliancePanel({ proposalStatus, onProposalStatusChange }: { prop
       </div>}
       {/* 稻米能换什么入口卡（12 §4.2⑤、D §2）：紧接金库两格统计，公告栏之前。 */}
       <ExchangeEntry />
+      {/* 想来乡村的年轻人入口卡（13 批 2 §3.3）：市集卡正下方。 */}
+      <YouthEntry />
     </section>
     <Announcements />
     <NodePreview />

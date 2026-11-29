@@ -320,18 +320,21 @@ export function ExchangePage({ data, tab, region, onTabChange, onRegionChange, o
     </div>
     <div key={tab} className="xj-exchange-list" data-dir={dir || undefined}>
       {tab === 'nodes'
-        ? filteredNodes.length
-          ? <div key={region} className="xj-card-stack xj-node-list" data-settle>
-            {filteredNodes.map((node, index) => (
-              <NodeCard key={node.id} profile={node} style={{ ['--i' as string]: Math.min(index, 5) } as CSSProperties} />
-            ))}
-          </div>
-          : <EmptyState
-            className="xj-empty xj-exchange-empty"
-            icon={<span className="xj-empty__icon"><MapPin size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
-            title="这个地区还没有节点"
-            actions={<button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={() => onRegionChange('')}>看全部地区</button>}
-          />
+        ? <>
+          {filteredNodes.length
+            ? <div key={region} className="xj-card-stack xj-node-list" data-settle>
+              {filteredNodes.map((node, index) => (
+                <NodeCard key={node.id} profile={node} style={{ ['--i' as string]: Math.min(index, 5) } as CSSProperties} />
+              ))}
+            </div>
+            : <EmptyState
+              className="xj-empty xj-exchange-empty"
+              icon={<span className="xj-empty__icon"><MapPin size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
+              title="这个地区还没有节点"
+              actions={<button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={() => onRegionChange('')}>看全部地区</button>}
+            />}
+          <Link to="/alliance/youth" className="xj-link xj-youth-link">有 5 个节点在找人 → 想来乡村的年轻人</Link>
+        </>
         : <>
           {notice}
           {list!.error

@@ -28,6 +28,7 @@ import { Route as AllianceDocumentsRouteImport } from './routes/alliance.documen
 import { Route as AllianceExchangeRouteImport } from './routes/alliance.exchange'
 import { Route as AllianceGrainGrantsRouteImport } from './routes/alliance.grain-grants'
 import { Route as AllianceNodesRouteImport } from './routes/alliance.nodes'
+import { Route as AllianceYouthRouteImport } from './routes/alliance.youth'
 import { Route as DailyIndexRouteImport } from './routes/daily.index'
 import { Route as DailyDateRouteImport } from './routes/daily.$date'
 import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
@@ -157,6 +158,11 @@ const AllianceGrainGrantsRoute = AllianceGrainGrantsRouteImport.update({
 const AllianceNodesRoute = AllianceNodesRouteImport.update({
   id: '/nodes',
   path: '/nodes',
+  getParentRoute: () => AllianceRoute,
+} as any)
+const AllianceYouthRoute = AllianceYouthRouteImport.update({
+  id: '/youth',
+  path: '/youth',
   getParentRoute: () => AllianceRoute,
 } as any)
 const DailyIndexRoute = DailyIndexRouteImport.update({
@@ -356,6 +362,7 @@ export interface FileRoutesByFullPath {
   '/alliance/exchange': typeof AllianceExchangeRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/alliance/youth': typeof AllianceYouthRoute
   '/daily/$date': typeof DailyDateRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
@@ -409,6 +416,7 @@ export interface FileRoutesByTo {
   '/alliance/exchange': typeof AllianceExchangeRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/alliance/youth': typeof AllianceYouthRoute
   '/daily/$date': typeof DailyDateRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
@@ -464,6 +472,7 @@ export interface FileRoutesById {
   '/alliance/exchange': typeof AllianceExchangeRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/alliance/youth': typeof AllianceYouthRoute
   '/daily/$date': typeof DailyDateRoute
   '/events_/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
@@ -522,6 +531,7 @@ export interface FileRouteTypes {
     | '/alliance/exchange'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/alliance/youth'
     | '/daily/$date'
     | '/events/$eventId'
     | '/me/events'
@@ -575,6 +585,7 @@ export interface FileRouteTypes {
     | '/alliance/exchange'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/alliance/youth'
     | '/daily/$date'
     | '/events/$eventId'
     | '/me/events'
@@ -629,6 +640,7 @@ export interface FileRouteTypes {
     | '/alliance/exchange'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/alliance/youth'
     | '/daily/$date'
     | '/events_/$eventId'
     | '/me/events'
@@ -830,6 +842,13 @@ declare module '@tanstack/react-router' {
       path: '/nodes'
       fullPath: '/alliance/nodes'
       preLoaderRoute: typeof AllianceNodesRouteImport
+      parentRoute: typeof AllianceRoute
+    }
+    '/alliance/youth': {
+      id: '/alliance/youth'
+      path: '/youth'
+      fullPath: '/alliance/youth'
+      preLoaderRoute: typeof AllianceYouthRouteImport
       parentRoute: typeof AllianceRoute
     }
     '/daily/': {
@@ -1085,6 +1104,7 @@ interface AllianceRouteChildren {
   AllianceExchangeRoute: typeof AllianceExchangeRoute
   AllianceGrainGrantsRoute: typeof AllianceGrainGrantsRoute
   AllianceNodesRoute: typeof AllianceNodesRoute
+  AllianceYouthRoute: typeof AllianceYouthRoute
   AllianceIndexRoute: typeof AllianceIndexRoute
   AllianceAnnouncementsIdRoute: typeof AllianceAnnouncementsIdRoute
   AllianceProposalsIdRoute: typeof AllianceProposalsIdRoute
@@ -1095,6 +1115,7 @@ const AllianceRouteChildren: AllianceRouteChildren = {
   AllianceExchangeRoute: AllianceExchangeRoute,
   AllianceGrainGrantsRoute: AllianceGrainGrantsRoute,
   AllianceNodesRoute: AllianceNodesRoute,
+  AllianceYouthRoute: AllianceYouthRoute,
   AllianceIndexRoute: AllianceIndexRoute,
   AllianceAnnouncementsIdRoute: AllianceAnnouncementsIdRoute,
   AllianceProposalsIdRoute: AllianceProposalsIdRoute,
