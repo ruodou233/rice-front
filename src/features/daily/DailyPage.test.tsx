@@ -113,6 +113,16 @@ it('shows “这一天没有日报” with a link to the latest issue when the d
   expect(without(render({ date: 'abc', day: null, prev: null, next: null, latest: null }))).toContain('abc')
 })
 
+it('bottom actions: 保存图片（主）和 分享到广场（次）并排，旁边藏一张给长图用的二维码', () => {
+  const html = render()
+  expect(html).toContain('xj-daily-share-row')
+  expect(html.match(/<button[^>]*xj-poster-btn[^>]*>/)?.[0]).toContain('xj-btn--primary')
+  expect(html.match(/<button[^>]*xj-daily-share[^>]*>/)?.[0]).toContain('xj-btn--secondary')
+  expect(without(html)).toContain('保存图片')
+  expect(html).toContain('xj-sr-only')
+  expect(html).toContain('<svg')
+})
+
 it('shares to the plaza: copy first, toast, then open compose; on copy failure only toast', async () => {
   const copied: string[] = []
   const opened: string[] = []

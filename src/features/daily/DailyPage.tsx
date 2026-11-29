@@ -5,6 +5,7 @@ import type { Daily } from '~/features/content/api'
 
 import { DailyRef } from './DailyRef'
 import { parseDailyDate, shortDate } from './format'
+import { PosterButton } from './PosterButton'
 import { useShareToPlaza } from './share'
 
 export type DailyPageProps = {
@@ -86,10 +87,13 @@ export function DailyPage({ date, day, prev, next, latest }: DailyPageProps) {
         </article>)}
       </div>
 
-      <div className="xj-daily-actions xj-rise-in">
-        <button type="button" className="xj-btn xj-btn--primary xj-daily-share" onClick={() => void share(day.share_text)}>
-          <Share2 strokeWidth={1.75} aria-hidden="true" />分享到广场
-        </button>
+      <div className="xj-daily-actions xj-daily-actions--poster xj-rise-in">
+        <div className="xj-daily-share-row">
+          <PosterButton day={day} />
+          <button type="button" className="xj-btn xj-btn--secondary xj-btn--lg xj-daily-share" onClick={() => void share(day.share_text)}>
+            <Share2 strokeWidth={1.75} aria-hidden="true" />分享到广场
+          </button>
+        </div>
         <div className="xj-daily-pager">
           {prev ? <Link className="xj-btn xj-btn--secondary" to="/daily/$date" params={{ date: prev }}><b>‹ 上一期</b><span>{shortDate(prev)}</span></Link>
             : <button type="button" className="xj-btn xj-btn--secondary" disabled><b>‹ 上一期</b><span>还没有</span></button>}

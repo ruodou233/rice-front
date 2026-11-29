@@ -1,6 +1,6 @@
 /**
  * 04-收款码：把 react-qr-code 的 <svg> 合成为白底 PNG（原生 canvas，不加依赖）。
- * 这里只导出两个纯函数（文件名、感谢文案）给单测用；导出图片的函数在浏览器里跑。
+ * 这里的数据函数（文件名、感谢文案）给单测用；画布 / 下载的底层函数也 export 给 14 批 3 的日报长图复用，函数体不动。
  */
 
 export type QrExportOptions = { handle: string; nickname: string; avatarUrl?: string | null }
@@ -35,9 +35,9 @@ const WHITE = '#FFFFFF'
 const TEXT = '#173D2F'
 const MUTED = '#63776B'
 const FALLBACK_BG = '#DBE9CC'
-const FONT = '"PingFang SC", "Microsoft YaHei", system-ui, sans-serif'
+const FONT = '-apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif'
 
-function svgDataUrl(svg: Element) {
+export function svgDataUrl(svg: Element) {
   let markup = new XMLSerializer().serializeToString(svg)
   if (!/^<svg[^>]*xmlns=/.test(markup)) markup = markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
@@ -51,7 +51,7 @@ export function corsImageUrl(url: string, origin = typeof window === 'undefined'
   return `${absolute}${absolute.includes('?') ? '&' : '?'}cors=1`
 }
 
-function loadImage(src: string, crossOrigin: boolean, timeoutMs = 3000): Promise<HTMLImageElement> {
+export function loadImage(src: string, crossOrigin: boolean, timeoutMs = 3000): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image()
     let settled = false
@@ -130,7 +130,7 @@ function paintCard(qr: HTMLImageElement, opts: QrExportOptions, avatar: HTMLImag
   return canvas
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement) {
+export function canvasToBlob(canvas: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) => {
     try {
       canvas.toBlob((blob) => { if (blob) resolve(blob); else reject(new Error('图片生成失败')) }, 'image/png')
@@ -138,7 +138,7 @@ function canvasToBlob(canvas: HTMLCanvasElement) {
   })
 }
 
-function download(blob: Blob, fileName: string) {
+export function download(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
