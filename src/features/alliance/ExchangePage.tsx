@@ -311,7 +311,7 @@ export function ExchangePage({ data, tab, region, onTabChange, onRegionChange, o
     </>}
     <div className="xj-chip-row xj-exchange-tabs" role="group" aria-label="兑换分类">
       {EXCHANGE_TABS.map(({ key, label }) => {
-        const column = key === 'nodes' ? { items: marketNodeList, error: '' } : data[key]
+        const column = key === 'nodes' ? { items: filteredNodes, error: '' } : data[key]
         return <button key={key} type="button" className="xj-chip" aria-pressed={tab === key} onClick={() => changeTab(key)}>
           {label}
           {column.error ? null : <small>{column.items.length}</small>}

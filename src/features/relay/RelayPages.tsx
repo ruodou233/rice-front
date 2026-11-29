@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Check, ChevronRight, Copy, Wheat } from 'lucide-react'
+import { Check, ChevronRight, Copy, Wheat } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { SampleTag } from '~/components/SampleTag'
@@ -64,10 +64,7 @@ export function RelayDetailPage({ relay }: { relay: Relay }) {
     }
   }
   return <div className="page">
-    <div className="xj-relay-head">
-      <Link to="/relay" className="xj-relay-back" aria-label="返回善意接力列表"><ArrowLeft size={24} strokeWidth={1.75} aria-hidden="true" /></Link>
-      <h1 className="xj-relay-head__title">善意接力</h1>
-    </div>
+    <h1 className="xj-relay-head__title">善意接力</h1>
     <p className="xj-relay-detail-title"><span>{relay.title}</span>{relay.sample && <SampleTag />}</p>
     <p className="xj-relay-origin-text">{relay.origin}</p>
     <div className="xj-relay-ledger">

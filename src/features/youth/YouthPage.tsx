@@ -155,7 +155,7 @@ function YouthSheet({ person, need, onClose, onInvited }: {
             <h2 className="xj-sheet-title">{person.alias}的来信</h2>
             <SampleTag />
           </div>
-          <p className="xj-youth-sheet-meta">{person.age} · {person.from} · 能待 {person.stay}</p>
+          <p className="xj-youth-sheet-meta">{person.age} · {person.from}</p>
         </div>
         <span className="xj-postmark" aria-hidden="true">能待<b>{person.stay}</b></span>
       </div>

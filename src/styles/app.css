@@ -1612,7 +1612,7 @@ button:disabled { cursor: not-allowed; }
 
 /* 四栏胶囊：复用 .xj-chip-row / .xj-chip；条数 <small> 17px，未选 muted、选中白 80%（D §3.1） */
 .xj-exchange-tabs { margin: 0 0 12px; }
-.xj-exchange-tabs .xj-chip { padding: 0 16px; }
+.xj-exchange-tabs .xj-chip { padding: 0 12px; }
 .xj-exchange-tabs .xj-chip small { font-size: var(--xj-font-small); color: var(--xj-muted); font-variant-numeric: tabular-nums; transition: color var(--xj-dur-micro) var(--xj-ease-in-out); }
 .xj-exchange-tabs .xj-chip[aria-pressed="true"] small { color: inherit; opacity: .8; }
 /* 手机：胶囊行全宽 bleed（横滑贴边），四栏等分铺满，390 宽下四栏完整显示、不横向撑破页面（D §3.1）。≥ 960 保持原样。 */
@@ -1950,7 +1950,7 @@ button:disabled { cursor: not-allowed; }
 .xj-tip__q { flex: 1; min-width: 0; margin: 0; font-size: var(--xj-font-body); font-weight: 720; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .xj-tip__meta { margin-top: 8px; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
 .xj-tip__meta > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.xj-tip__steps { margin: 12px 0 0; padding-left: 1.6em; font-size: var(--xj-font-small); line-height: 1.6; }
+.xj-tip__steps { margin: 12px 0 0; padding-left: 1.4em; list-style: decimal; font-size: var(--xj-font-small); line-height: 1.6; }
 .xj-tip__steps li + li { margin-top: 4px; }
 .xj-tip__more, .xj-tip__fit { margin: 6px 0 0; font-size: var(--xj-font-caption); color: var(--xj-muted); }
 .xj-tip__fit { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

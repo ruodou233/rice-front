@@ -1,35 +1,21 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, Home, MessageCircle, Phone, ThumbsUp, Wheat } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ChevronRight, Home, ThumbsUp, Wheat } from 'lucide-react'
 
 import { Avatar } from '~/components/Avatar'
-import { CopyButton } from '~/components/CopyButton'
 import { useToast } from '~/components/Toast'
 import type { Tip } from '~/features/content/api'
-import { getNode, type CommunityNode } from '~/features/nodes/api'
-import { formatPhone, splitNodeDescription } from '~/features/nodes/NodeContact'
 import { SAMPLE_SEND_TOAST } from '~/features/thanks/ThanksCard'
 
 import { baishitongStore, tipTime, useLocalUseful } from './local'
 import { TipCard } from './TipCard'
 
-/** 经验卡详情（13 批 3 §4.4）：完整做法 + 谁分享的 + 联系方式 + 这条有用 + 送稻米。没有「发到广场」（§2.1 删改）。 */
+/** 经验卡详情（13 批 3 §4.4）：完整做法 + 谁分享的 + 这条有用 + 送稻米。没有「发到广场」（§2.1 删改）。
+ *  13 核查：不显示节点真实手机号/微信号，只显示节点名和「去节点页看看」，避免路演投屏露出联系方式。 */
 export function TipDetail({ tip }: { tip: Tip }) {
   const usefulSet = useLocalUseful()
   const mine = usefulSet.has(tip.id)
   const useful = tip.useful + (mine ? 1 : 0)
   const { toast, toastNode } = useToast()
-  const [node, setNode] = useState<CommunityNode | null>(null)
-  useEffect(() => {
-    if (!tip.node.id) return
-    let active = true
-    void getNode({ data: { id: tip.node.id } }).then((value) => { if (active) setNode(value) }).catch(() => undefined)
-    return () => { active = false }
-  }, [tip.node.id])
-
-  const contact = node ? splitNodeDescription(node.description).contact : []
-  const phone = contact.find((row) => row.kind === 'phone')
-  const wechat = contact.find((row) => row.kind === 'wechat')
   const memo = `谢谢你在百事通分享「${tip.question}」`
 
   return <div className="page">
@@ -43,12 +29,6 @@ export function TipDetail({ tip }: { tip: Tip }) {
           <span className="xj-recipient__handle">{tip.node.name} · {tipTime(tip.created_at)}</span>
         </span>
       </div>
-      {tip.node.id && phone && <div className="xj-contact-row" style={{ borderTop: '1px solid var(--xj-line)' }}>
-        <Phone strokeWidth={1.75} aria-hidden="true" /><span>{formatPhone(phone.value)}</span><a className="xj-btn xj-btn--text" href={`tel:${phone.value}`}>拨打</a>
-      </div>}
-      {tip.node.id && wechat && <div className="xj-contact-row" style={{ borderTop: '1px solid var(--xj-line)' }}>
-        <MessageCircle strokeWidth={1.75} aria-hidden="true" /><span>微信 {wechat.value}</span><CopyButton text={wechat.value} />
-      </div>}
       {tip.node.id && <Link className="xj-menu-row" to="/nodes/$nodeId" params={{ nodeId: tip.node.id }} style={{ padding: '10px 0', borderTop: '1px solid var(--xj-line)' }}>
         <span className="xj-menu-row__icon"><Home strokeWidth={1.75} aria-hidden="true" /></span>
         <span className="xj-menu-row__title">去节点页看看</span>
