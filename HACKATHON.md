@@ -66,5 +66,5 @@ https://github.com/ruodou233/xjdao-hackathon-tools
 
 ## 测试
 
-- `tsc --noEmit`：待填（本轮回填）
-- `vitest run`：待填（本轮回填，N 个文件 / N 条用例）
+- `tsc --noEmit`：零输出（2026-11-29，第 15 轮）
+- `CI=true vitest run`：**84 个文件 / 587 条用例全绿**，耗时约 3.1s
