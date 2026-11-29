@@ -1,0 +1,53 @@
+/* 16 批 4：送稻米回执的「保存图片」、信任留言胶囊、回执徽章行。
+   只写本批需要的类；公共按钮 / 胶囊 / 圆点仍用 app.css 的 xj-btn / xj-chip / badge-dot。
+   预览层的 .xj-poster-* 在 daily/poster.css 里也有一份（日报专用），这里复制一份，
+   这样 /me/grains/send 不加载日报模块时也有样式。两处声明相同，不会互相覆盖。 */
+
+/* ---------- 信任留言胶囊：留言框上方一排，可换行 ---------- */
+.xj-memo-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.xj-memo-presets .xj-chip { padding: 0 14px; font-size: var(--xj-font-small); }
+
+/* ---------- 回执徽章行：「随稻米附上」+ 专属徽章 + 已获得的前 3 枚 ---------- */
+.xj-receipt-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.xj-receipt-badges__label { font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-receipt-badges__list { display: flex; align-items: center; gap: 4px; }
+.xj-receipt-badges .badge-dot { cursor: default; }
+
+/* ---------- 「复制给 TA」/「保存图片」并排 ---------- */
+/* 手机窄屏两个按钮的字都放不下，先上下排；≥480 并排（复制给 TA 在左，保存图片在右） */
+.xj-receipt-share-actions { display: grid; gap: 12px; }
+.xj-receipt-share-actions > * { min-width: 0; }
+@media (min-width: 480px) {
+  .xj-receipt-share-actions { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}
+
+/* ---------- 保存图片按钮与预览层（同日报 PosterButton 的交互样式） ---------- */
+.xj-receipt-poster { position: relative; }
+.xj-receipt-poster:disabled { cursor: progress; }
+.xj-receipt-poster .xj-poster-spin { animation: xj-poster-spin 800ms linear infinite; }
+@keyframes xj-poster-spin { to { transform: rotate(360deg); } }
+
+.xj-poster-thumb {
+  position: absolute; left: 50%; bottom: calc(100% + 8px);
+  width: 64px; max-height: 120px; object-fit: cover; object-position: top;
+  border-radius: 8px; box-shadow: var(--xj-shadow-float); pointer-events: none;
+  translate: -50% 0; animation: xj-poster-pop 600ms both;
+}
+@keyframes xj-poster-pop {
+  0%   { opacity: 0; transform: translateY(12px) scale(.6); animation-timing-function: var(--xj-ease-spring); }
+  40%  { opacity: 1; transform: translateY(-20px) scale(1); }
+  73%  { opacity: 1; transform: translateY(-20px) scale(1); animation-timing-function: var(--xj-ease-out); }
+  100% { opacity: 0; transform: translateY(-24px) scale(1); }
+}
+
+.xj-poster-frame { max-height: min(56vh, 520px); overflow-y: auto; padding: 12px; border-radius: var(--xj-radius-sm); background: var(--xj-surface-soft); }
+.xj-poster-frame img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: var(--xj-shadow-card); -webkit-touch-callout: default; }
+.xj-poster-hint { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-poster-hint svg { width: 18px; height: 18px; flex: none; color: var(--xj-accent); }
+.xj-poster-hint b { color: var(--xj-text); }
+.xj-poster-close { min-height: var(--xj-tap); justify-self: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xj-receipt-poster .xj-poster-spin { animation: none; }
+  .xj-poster-thumb { display: none; }
+}

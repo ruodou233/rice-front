@@ -8,9 +8,10 @@ const mock = vi.hoisted(() => ({
   stored: null as RiceSession | null, values: [] as unknown[], index: 0,
   parent: [] as unknown[], child: [] as unknown[], key: '', scanning: false, nodeId: undefined as string | undefined,
   navigate: vi.fn(), to: undefined as string | undefined, card: undefined as string | undefined,
-  canGoBack: false, back: vi.fn(),
+  canGoBack: false, back: vi.fn(), badges: vi.fn(),
 }))
 vi.mock('./api', () => ({ findTransferRecipients: mock.recipient, sendPersonalGrains: mock.send }))
+vi.mock('../profile/api', () => ({ getUserBadges: mock.badges }))
 vi.mock('../session/session', () => ({ useStoredSession: () => ({ session: mock.session }), readStoredSession: () => mock.stored }))
 vi.mock('@tanstack/react-router', async (original) => ({
   ...await original<typeof import('@tanstack/react-router')>(), Link: () => null,
@@ -101,6 +102,7 @@ const confirmSend = () => click(button('确认送出')!)
 beforeEach(() => {
   mock.session = session; mock.stored = session
   mock.recipient.mockResolvedValue(found)
+  mock.badges.mockResolvedValue([])
   mock.nodeId = undefined
   mock.navigate.mockImplementation(async ({ to }: { to: string }) => { mock.scanning = to.endsWith('/scan') })
   vi.stubGlobal('window', Object.assign(new EventTarget(), { location: { origin: 'https://community.example' }, scrollTo: vi.fn(), setTimeout: (fn: () => void) => { fn(); return 1 }, clearTimeout: () => undefined }))
@@ -108,7 +110,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup(); mock.values = []; mock.parent = []; mock.child = []; mock.key = ''
   mock.scanning = false; mock.navigate.mockReset(); mock.recipient.mockReset(); mock.send.mockReset(); vi.unstubAllGlobals()
-  mock.canGoBack = false; mock.back.mockReset()
+  mock.canGoBack = false; mock.back.mockReset(); mock.badges.mockReset()
   mock.to = undefined; mock.card = undefined
 })
 
@@ -337,6 +339,23 @@ it('留言是 3 行多行框', () => {
   const memo = render().find((node) => node.type === TextArea)
   expect(memo?.props).toMatchObject({ label: '留言', rows: 3 })
   expect(render().some((node) => node.type === TextInput && node.props.label === '留言')).toBe(false)
+})
+
+it('留言胶囊：空则直接填，非空追加在末尾，不覆盖已经写的内容', () => {
+  expect(field('留言')?.value).toBe('')
+  ;(button('TA 很靠谱，值得信任')!.props.onClick as () => void)()
+  expect(field('留言')?.value).toBe('TA 很靠谱，值得信任')
+  // 再点一个：接在末尾，用空格隔开
+  ;(button('谢谢你帮了我')!.props.onClick as () => void)()
+  expect(field('留言')?.value).toBe('TA 很靠谱，值得信任 谢谢你帮了我')
+  // 手写过的内容同样只追加不覆盖
+  change('留言', '摊位辛苦啦')
+  ;(button('推荐给大家认识')!.props.onClick as () => void)()
+  expect(field('留言')?.value).toBe('摊位辛苦啦 推荐给大家认识')
+  // 清空后再点：又变回直接填
+  change('留言', '   ')
+  ;(button('谢谢你帮了我')!.props.onClick as () => void)()
+  expect(field('留言')?.value).toBe('谢谢你帮了我')
 })
 
 it('fills the amount from a quick chip, keeps manual edits and re-selects the chip when the value matches', async () => {

@@ -17,7 +17,7 @@ const PAD = 48
 const RADIUS = 36
 
 /** §4.2 颜色（canvas 里写死十六进制，不读 CSS 变量）。 */
-const COLORS = {
+export const COLORS = {
   bg: '#F5F3EC',
   card: '#FFFEFA',
   tint: '#EEF3DF',
@@ -30,7 +30,7 @@ const COLORS = {
   gold: '#B87D2B',
 } as const
 
-const FONT = '-apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif'
+export const FONT = '-apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif'
 
 export const POSTER_FAIL = '长图没生成出来，再点一次试试'
 
@@ -172,7 +172,7 @@ export function clampLines(lines: string[], max: number, maxWidth: number, measu
 
 // ---------- 画字小工具 ----------
 
-function setFont(ctx: CanvasRenderingContext2D, weight: number, size: number, spacing = '0px') {
+export function setFont(ctx: CanvasRenderingContext2D, weight: number, size: number, spacing = '0px') {
   ctx.font = `${weight} ${size}px ${FONT}`
   ctx.letterSpacing = spacing
 }
@@ -182,7 +182,7 @@ function measureWith(ctx: CanvasRenderingContext2D): Measure {
 }
 
 /** roundRect 不可用时用 arcTo 手写四个角（Safari 16 以下）。 */
-function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
   if (typeof ctx.roundRect === 'function') { ctx.roundRect(x, y, w, h, r); return }
   ctx.moveTo(x + r, y)

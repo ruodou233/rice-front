@@ -12,7 +12,6 @@ import { UserIdentity } from '~/components/UserIdentity'
 import { useToast } from '~/components/Toast'
 import { COPY_FAILED } from '~/components/CopyButton'
 import { GrainBurst, originOf, type BurstOrigin } from '~/components/GrainBurst'
-import { beijingDateTimeValue } from '~/lib/date-time'
 import { integerInputError } from '~/lib/integer-input'
 import type { RicePublicUser, RiceSession } from '~/lib/models'
 import { publicAttachmentUrl } from '~/lib/attachments'
@@ -22,6 +21,11 @@ import { LoginLink } from '../session/LoginLink'
 import { findTransferRecipients, getWallet, sendPersonalGrains, type PersonalTransfer, type TransferRecipients } from './api'
 import { GrainScannerPage } from './GrainScannerPage'
 import { exportQrPng, thanksText } from './qr-export'
+import { receiptTime } from './receipt-poster'
+import { ReceiptPosterButton } from './ReceiptPosterButton'
+import { getUserBadges } from '../profile/api'
+import type { Badge } from '../profile/BadgeWall'
+import { ExclusiveBadge } from '~/features/badges/ExclusiveBadge'
 import { errorMessage, requestIdFor, sendErrorMessage } from '~/lib/util'
 
 const QR_SAVE_FAILED = '没能生成图片。长按二维码也可以保存。'
@@ -127,11 +131,48 @@ const QUICK_AMOUNTS = [10, 20, 50, 100]
 /** 后端转账记录带 inserted_at（接口类型里没写，回执小字用它） */
 type GrainReceipt = PersonalTransfer & { inserted_at?: string }
 
-/** 「11月28日 14:32」，北京时间；没有或解析不了就返回空串 */
-function receiptTime(value?: string) {
-  const valid = value && Number.isFinite(new Date(value).getTime()) ? value : Date.now()
-  const [, , month, day, time] = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(beijingDateTimeValue(valid)) ?? []
-  return month ? `${Number(month)}月${Number(day)}日 ${time}` : ''
+/** 16 批 4：留言框上方的信任留言胶囊，点了填进留言框，还能再改。 */
+const MEMO_PRESETS = ['TA 很靠谱，值得信任', '谢谢你帮了我', '推荐给大家认识']
+
+/** 胶囊点击：留言为空（含只有空白）就直接填，非空就接在末尾用空格隔开，不覆盖已经写的内容。 */
+export function appendMemo(current: string, text: string): string {
+  const existing = current.trimEnd()
+  if (!existing.trim()) return text
+  return `${existing} ${text}`
+}
+
+const RECEIPT_BADGES_MAX = 3
+
+/**
+ * 回执「随稻米附上」：专属徽章 + 送出人已获得的最多 3 枚官方勋章（小圆点样式同勋章墙）。
+ * 接口失败或一枚都没有时只显示专属徽章，不报错、不留空白行。
+ */
+function ReceiptBadges({ identifier }: { identifier: string }) {
+  const [badges, setBadges] = useState<Badge[]>([])
+  const [failed, setFailed] = useState<string[]>([])
+  useEffect(() => {
+    if (!identifier) return
+    let active = true
+    void getUserBadges({ data: { identifier } })
+      .then((list) => { if (active) setBadges(list) })
+      .catch(() => { if (active) setBadges([]) })
+    return () => { active = false }
+  }, [identifier])
+  const owned = badges.filter((badge) => badge.awardedAt).slice(0, RECEIPT_BADGES_MAX)
+  return <div className="xj-receipt-badges">
+    <span className="xj-receipt-badges__label">随稻米附上</span>
+    <span className="xj-receipt-badges__list">
+      <ExclusiveBadge size={40} />
+      {owned.map((badge) => {
+        const imageUrl = badge.imageUrl && !failed.includes(badge.id) ? badge.imageUrl : ''
+        return <span className="badge-dot" key={badge.id} role="img" aria-label={badge.name} title={badge.name}>
+          <span>{imageUrl
+            ? <img src={imageUrl} alt="" onError={() => setFailed([...failed, badge.id])} />
+            : Array.from(badge.name.trim())[0] ?? '勋'}</span>
+        </span>
+      })}
+    </span>
+  </div>
 }
 
 // 送之前看一眼还剩多少；读不到就只显示「—」，不挡送稻米
@@ -195,6 +236,7 @@ function SendGrainForm({ session, to, nodeId, card, memo: initialMemo }: { sessi
     memo,
     senderName: session.user.nickname || session.user.handle,
     senderHandle: session.user.handle,
+    recipientHandle: receipt.to.handle,
   }) : ''
   // 复制反馈在按钮上（12-A §6）：成功换字换图标，失败弹 toast
   const copyThanks = async () => {
@@ -299,16 +341,29 @@ function SendGrainForm({ session, to, nodeId, card, memo: initialMemo }: { sessi
       {receipt ? <>
         <section className="xj-receipt xj-rise-in" role="status">
           <div className="xj-receipt__to"><Avatar name={recipientName || receipt.to.handle} src={recipient?.avatar?.url} />{nodeId ? '已发放给 ' : '已送给 '}{receipt.to.nickname || receipt.to.handle}</div>
+          <ReceiptBadges identifier={session.user.handle || session.pds.did} />
           <GrainBurst amount={receipt.amount} origin={burstOrigin} />
           <p className="xj-receipt__meta xj-rise-in">{nodeId ? '已从节点账户支出' : '已记在 TA 的账上'}{receiptTime(receipt.inserted_at) ? ` · ${receiptTime(receipt.inserted_at)}` : ''}</p>
         </section>
         {thanks && <div className="xj-receipt__share">
           <p className="xj-field-label">发到群里，让 TA 知道：</p>
           <pre className="xj-copy-preview" data-copied={copied || undefined}>{thanks}</pre>
-          <button type="button" className="xj-btn xj-btn--lg xj-btn--primary xj-btn--block xj-copy-btn" data-copied={copied || undefined} onClick={() => void copyThanks()}>
-            {copied ? <Check key="ok" className="xj-copy-btn__check" strokeWidth={1.75} aria-hidden="true" /> : <Copy key="copy" strokeWidth={1.75} aria-hidden="true" />}
-            {copied ? '已复制，去微信粘贴' : '复制给 TA'}
-          </button>
+          <div className="xj-receipt-share-actions">
+            <button type="button" className="xj-btn xj-btn--lg xj-btn--primary xj-btn--block xj-copy-btn" data-copied={copied || undefined} onClick={() => void copyThanks()}>
+              {copied ? <Check key="ok" className="xj-copy-btn__check" strokeWidth={1.75} aria-hidden="true" /> : <Copy key="copy" strokeWidth={1.75} aria-hidden="true" />}
+              {copied ? '已复制，去微信粘贴' : '复制给 TA'}
+            </button>
+            <ReceiptPosterButton data={{
+              senderName: session.user.nickname || session.user.handle,
+              senderAvatarUrl: session.user.avatar?.url ? publicAttachmentUrl(avatarUrl(session.user.avatar.url)) : null,
+              recipientName: receipt.to.nickname || receipt.to.handle,
+              recipientHandle: receipt.to.handle,
+              recipientDid: receipt.to.did,
+              amount: receipt.amount,
+              memo,
+              time: receipt.inserted_at,
+            }} />
+          </div>
           <span className="xj-sr-only" aria-live="polite">{copied ? '已复制' : ''}</span>
         </div>}
         {card && !nodeId
@@ -353,6 +408,10 @@ function SendGrainForm({ session, to, nodeId, card, memo: initialMemo }: { sessi
           {amountError && <p className="inline-error" role="alert">{amountError}</p>}
         </div>
         <div className="xj-send-field">
+          {/* 16 批 4：信任留言胶囊，点了填进下面的留言框；空则直接填，非空追加在末尾 */}
+          <div className="xj-memo-presets" role="group" aria-label="常用留言">
+            {MEMO_PRESETS.map((preset) => <button type="button" className="xj-chip xj-chip--topic" key={preset} disabled={busy || confirming} onClick={() => setMemo(appendMemo(memo, preset))}>{preset}</button>)}
+          </div>
           <TextArea label="留言" rows={3} value={memo} onChange={setMemo} isDisabled={busy || confirming} width="100%" isOptional />
           <p className="xj-field-note">这句话会显示在 TA 的主页。</p>
         </div>

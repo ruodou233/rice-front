@@ -19,14 +19,22 @@ export type ThanksInput = {
   senderName: string
   /** 我的 handle，用来拼主页链接 */
   senderHandle: string
+  /** 收款人 handle：给了就在末尾加一行「我在乡建 DAO 给你送了稻米：<TA 的主页>」 */
+  recipientHandle?: string | null
 }
 
 /** 转账成功后要复制的那段话（04 §4.3）。填了留言就以留言开头。 */
-export function thanksText({ recipientName, amount, memo, senderName, senderHandle }: ThanksInput) {
+export function thanksText({ recipientName, amount, memo, senderName, senderHandle, recipientHandle }: ThanksInput) {
   const link = `xjdao.xyz/profile/${senderHandle}`
   const note = memo?.trim()
-  if (note) return `${note}\n—— ${senderName} 送了 ${amount} 稻米\n${link}`
-  return `谢谢${recipientName}，给你送了 ${amount} 稻米 —— ${senderName}\n${link}`
+  const head = note
+    ? `${note}\n—— ${senderName} 送了 ${amount} 稻米\n${link}`
+    : `谢谢${recipientName}，给你送了 ${amount} 稻米 —— ${senderName}\n${link}`
+  // 16 批 4：末尾再给一条收款人主页，方便 TA 点进去看。链接已经出现过（比如送给自己 / 同一个人）就不重复加。
+  const profile = recipientHandle?.trim()
+  const receipt = profile ? `我在乡建 DAO 给你送了稻米：xjdao.xyz/profile/${profile}` : ''
+  if (!receipt || head.includes(`xjdao.xyz/profile/${profile}`)) return head
+  return `${head}\n${receipt}`
 }
 
 const CARD_WIDTH = 720
@@ -70,7 +78,7 @@ export function loadImage(src: string, crossOrigin: boolean, timeoutMs = 3000): 
 }
 
 // 头像加载失败或超时都直接返回 null，由调用方降级画昵称首字，不向上报错。
-async function loadAvatar(url: string) {
+export async function loadAvatar(url: string) {
   try { return await loadImage(corsImageUrl(url), true) } catch { return null }
 }
 
