@@ -14,16 +14,18 @@
 | 乡建日报 | 把群里一天的事整理成一篇日报，账目、群里说、新帖、谢谢卡逐条带出处 | `/daily`、`/daily/$date` |
 | 日报保存长图 | 日报底部「保存图片」生成 1080 宽长图：报头、总览、各节点段落、二维码，先看缩略图再存 | `/daily/$date` |
 | 谢谢卡 | 群里的一句谢谢整理成卡片，可展开原话、确认，一键去送稻米 | `/thanks` |
+| 专属徽章 | 谢谢卡页入口 + 弹层，三种黑猫形象 + 官方勋章 | `/thanks` |
 | 群里求助 | 任务页新增「求助」标签，收群里识别出的求助 | `/tasks?tab=help` |
 | 乡建市集与节点在地名片 | 原「稻米能换什么」改名「乡建市集」，加「节点」栏与地区筛选；节点详情分「在哪 / 能提供什么 / 我们缺人」三块 | `/alliance/exchange`、`/alliance/nodes`、`/nodes/$nodeId` |
 | 布置我的摊位 | 市集摊位栏里可自己摆摊、撤下，最多 10 个，存在浏览器 localStorage | `/alliance/exchange` |
 | 想来乡村的年轻人 | 来信卡片，可按技能胶囊筛人，点卡片复制邀请发给对方 | `/alliance/youth` |
 | 乡建百事通与工具箱 | 问答加经验卡列表与详情，卡片上可送稻米；工具箱收真实作品和演示应用 | `/alliance/baishitong`、`/alliance/baishitong/$id`、`/alliance/baishitong/share` |
 | 善意接力 | 稻穗接力列表与详情，看每一棒传到哪，可复制到群里 | `/relay`、`/relay/$id` |
-| 乡建助手 | 工具箱里的作品：微信需求整理助手，站内打开、五个视图，过程是写死的演示 | `/works/wechat-helper/index.html` |
+| 乡建助手 | 工具箱里的作品：微信需求整理助手，站内打开、五个视图，过程是写死的演示，配色同「微信洞察」 | `/works/wechat-helper/index.html` |
 | 合作商家接入示例·禾安四季 | 市集摊位栏首张卡，打开合作商家网页版镜像；收银面板有「稻米支付」按钮，只演示不扣款 | `/alliance/exchange`、`/works/heaosi/index.html` |
 | 共创活动 | 大家凑稻米办一件事，列表看进度，详情看分段和出资 | `/events/coop`、`/events/coop/$id`、`/events` 入口卡 |
 | 送稻米 | 快捷金额胶囊；送出后「倒米入账」动效，回执可「复制给 TA」、回到谢谢卡 | `/me/grains/send` |
+| 送稻米记录图 | 回执里保存图片，含收款人主页二维码 | `/me/grains/send` |
 | 收款码与打印 | 公开主页加收款码卡片；收款码可保存图片、打印成 6cm×9cm 卡片 | `/profile/$actor`、`/me/grains/receive` |
 | 勋章墙 | 公开主页展示勋章墙与收到的感谢 | `/profile/$actor` |
 | 发帖话题 | 发帖时 `#话题` 自动生成 facet 和 tags，首页可按话题筛 | `/compose`、`/?tag=谢谢` |
@@ -43,7 +45,7 @@ XIANGJIAN_BACKEND_URL=https://xjdao.xyz pnpm dev
 
 路演用一键启动：`bash ../../demo/start.sh`（脚本在仓库外的 `demo/` 下，默认打开模拟账号）；加 `--real` 关掉模拟账号、用真实账号登录。
 
-建议的路径：首页「今日乡建」→ 谢谢卡 → 展开原话、确认一张 → 去送稻米 → 快捷金额 → 送出 → 复制给 TA；再看日报、求助、乡建市集（节点名片、布置我的摊位）、共创活动。
+建议的路径：谢谢卡 → 专属徽章 → 送稻米 → 保存图片 → 日报 → 乡建市集 → 禾安四季 → 百事通 → 乡建助手。
 
 ## 哪些是演示
 
@@ -51,10 +53,12 @@ XIANGJIAN_BACKEND_URL=https://xjdao.xyz pnpm dev
 |---|---|---|
 | 线上公开内容（广场、任务、活动、节点、公开主页） | 官方接口 | 真实 |
 | 送稻米 | 默认模拟账号时只在本机记账；`--real` 时走官方接口 | 默认演示，真实账号下真实 |
+| 送稻米记录图 | 二维码指向收款人公开主页（官网没有单笔转账公开页） | 真实链接 |
 | 模拟账号 | `VITE_XIANGJIAN_DEMO_ACCOUNT=1` 时才开，入口 `src/lib/demo-account.ts`；关掉后代码路径和官方一致 | 演示，不碰真实账号 |
 | 布置摊位 | 浏览器 localStorage（`xj-my-stalls:v1:<did>`） | 只在本机，换设备就没有 |
 | 日报、谢谢卡、求助、经验卡 | `src/content/` 数据文件，来自群聊整理和公开资料 | 内容按真实材料整理，标「示例」的条目是示例 |
 | 乡建助手 | 写死的演示过程 | 演示 |
+| 专属徽章 | 前端展示，后端暂无此勋章 | 演示 |
 | 百事通的话筒 | 写死的演示过程（`/alliance/baishitong/share` 的「说一说」） | 演示 |
 | 禾安四季 | 合作商家网页的静态镜像；稻米支付按钮是演示 | 演示，真实接入走 xjdao 积分支付接口（https://github.com/xjdao2025/integration） |
 
@@ -68,5 +72,5 @@ https://github.com/ruodou233/xjdao-hackathon-tools
 
 ## 测试
 
-- `tsc --noEmit`：零输出（2026-11-29，第 15 轮）
-- `CI=true vitest run`：**84 个文件 / 587 条用例全绿**，耗时约 3.1s
+- `tsc --noEmit`：零输出（2026-11-30，第 16 轮）
+- `CI=true vitest run`：**90 个文件 / 606 条用例全绿**，耗时约 6.4s
