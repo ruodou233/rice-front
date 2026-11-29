@@ -1,7 +1,5 @@
 {
   "apps": [
-    { "id": "flow", "name": "流动圈", "desc": "记需要、记提供、记好人好事的社区小账本", "url": "https://flow.sola.day" },
-    { "id": "xjdao-test", "name": "乡建 DAO 测试站", "desc": "想试发帖、转稻米又怕弄错，就在这练手", "url": "https://xjdao.net" },
     { "id": "xjdao-code", "name": "乡建 DAO 开源代码", "desc": "官网、后端都开源，想一起改的看这里", "url": "https://github.com/xjdao2025" }
   ],
   "works": [

@@ -388,7 +388,7 @@ it('映射：活动 / 任务 / 商品 / 摊位的标题、meta、价格与站内
   expect(vendor).toMatchObject({ title: '茶位一小时', meta: '丹心向阳 · 市集 C1', note: '自带瓶子来装', sample: true, target: null })
 })
 
-it('入口卡摘要：总数 = 四栏条数之和，签堆只从活动 / 商品 / 摊位里取最便宜的四样，名字超 6 字截断', () => {
+it('入口卡摘要：总数 = 四栏条数之和，签堆只从活动 / 商品 / 摊位里取最便宜的四样，示例垫底，名字超 6 字截断', () => {
   const pageData = data({
     events: { items: [item({ id: 'e1', title: '乡建DAO App线上发布会', price: 5 }), item({ id: 'e2', price: 4000 })], error: '' },
     goods: { items: [item({ id: 'g1', title: '国民下饭菜「生态榨菜丝」', price: 50, target: { kind: 'post', id: 'at://g1' } }), item({ id: 'g2', price: null, target: { kind: 'post', id: 'at://g2' } })], error: '' },
@@ -398,11 +398,22 @@ it('入口卡摘要：总数 = 四栏条数之和，签堆只从活动 / 商品 
   const summary = buildExchangeSummary(pageData)
   expect(summary.total).toBe(6)
   expect(summary.cheapest).toBe(5)
-  // 任务的 1 不算（任务是挣稻米），面议排最后不占签堆
-  expect(summary.pile.map((entry) => entry.price)).toEqual([5, 50, 50, 4000])
-  expect(summary.pile.map((entry) => entry.name)).toEqual(['乡建DAO …', '国民下饭菜「…', '茶位一小时', '面饼换稻米'])
+  // 任务的 1 不算（任务是挣稻米），面议排最后不占签堆；示例摊位比真实条目便宜也垫在真实条目之后
+  expect(summary.pile.map((entry) => entry.price)).toEqual([5, 50, 4000, 50])
+  expect(summary.pile.map((entry) => entry.name)).toEqual(['乡建DAO …', '国民下饭菜「…', '面饼换稻米', '茶位一小时'])
   expect(cutExchangeName('一二三四五六')).toBe('一二三四五六')
   expect(cutExchangeName('一二三四五六七')).toBe('一二三四五六…')
+})
+
+it('入口卡签堆：真实条目排在示例前面，示例再便宜也不抢先', () => {
+  const pageData = data({
+    events: { items: [item({ id: 'e1', title: '禾安四季', price: 480 })], error: '' },
+    stalls: { items: [item({ id: 's1', title: '茶位一小时', price: 1, sample: true, target: null })], error: '' },
+  })
+  const summary = buildExchangeSummary(pageData)
+  expect(summary.pile.map((entry) => entry.name)).toEqual(['禾安四季', '茶位一小时'])
+  // 签堆真实在前，但「最少 N 稻米起」照全体最小价，不说错文案
+  expect(summary.cheapest).toBe(1)
 })
 
 // ---------- 14 批 2「布置我的摊位」 ----------

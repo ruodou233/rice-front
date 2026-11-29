@@ -90,7 +90,7 @@ export function BaishitongPage({ tips, toolbox, search, onSearch }: {
     }
   } else {
     const nodes = new Set(allTips.map((tip) => tip.node.name)).size
-    const sorted = [...pool].sort((a, b) => (Number(b.id.startsWith('local-')) - Number(a.id.startsWith('local-'))) || (b.useful - a.useful))
+    const sorted = [...pool].sort((a, b) => (Number(b.id.startsWith('local-')) - Number(a.id.startsWith('local-'))) || (Number(a.sample) - Number(b.sample)) || (b.useful - a.useful))
     listArea = sorted.length
       ? <>
         <div className="xj-card xj-card--tint xj-share-cta">

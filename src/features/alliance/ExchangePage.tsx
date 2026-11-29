@@ -110,6 +110,9 @@ export function sortExchangeItems(items: ExchangeItem[]): ExchangeItem[] {
   })
 }
 
+/** 真实条目排在示例前面，组内保持传进来的顺序（16 批 1：摊位栏与入口卡签堆）。 */
+const realFirst = <T extends { sample?: boolean }>(list: T[]) => [...list.filter((x) => !x.sample), ...list.filter((x) => x.sample)]
+
 /** 入口卡签堆的名字：超过 6 个字截断加「…」（D §2）。 */
 export function cutExchangeName(name: string): string {
   const chars = Array.from(name)
@@ -235,19 +238,20 @@ export async function loadExchangeData(): Promise<ExchangeData> {
       items: postPage.value ? sortExchangeItems(postPage.value.posts.map(productExchangeItem)) : [],
       error: postPage.error,
     },
-    stalls: { items: sortExchangeItems(loadVendors().filter(isActiveVendor).map(vendorExchangeItem)), error: '' },
+    stalls: { items: realFirst(sortExchangeItems(loadVendors().filter(isActiveVendor).map(vendorExchangeItem))), error: '' },
   }
 }
 
 export const getExchangeData = createServerFn({ method: 'POST' }).handler(() => loadExchangeData())
 
 export function buildExchangeSummary(data: ExchangeData): ExchangeSummary {
-  const priced = sortExchangeItems([...data.events.items, ...data.goods.items, ...data.stalls.items].filter((item) => item.price != null))
+  const priced = realFirst(sortExchangeItems([...data.events.items, ...data.goods.items, ...data.stalls.items].filter((item) => item.price != null)))
   const pile = priced.slice(0, 4).map((item) => ({ name: cutExchangeName(item.title), price: item.price as number }))
   return {
     pile,
     total: data.events.items.length + data.goods.items.length + data.tasks.items.length + data.stalls.items.length,
-    cheapest: pile.length ? pile[0].price : null,
+    // 签堆按真实在前排，但「最少 N 稻米起」说全体的最小价（16 批 1 复核）
+    cheapest: priced.length ? Math.min(...priced.map((item) => item.price as number)) : null,
   }
 }
 

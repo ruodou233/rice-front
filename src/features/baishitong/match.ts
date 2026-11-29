@@ -45,7 +45,7 @@ export function matchTips(q: string, tips: Tip[]): MatchResult {
     grams.forEach((g) => { if (g.length < 2) return; if (t.question.includes(g)) { score += 1; hits.add(g) } else if ((t.steps.join('') + t.fit).includes(g)) { score += 0.5; hits.add(g) } })
     if (score >= 2) hits.forEach((h) => allHits.add(h))
     return { t, score, hits: [...hits] }
-  }).filter((x) => x.score >= 2).sort((a, b) => b.score - a.score || b.t.useful - a.t.useful).slice(0, 5)
+  }).filter((x) => x.score >= 2).sort((a, b) => b.score - a.score || (Number(a.t.sample) - Number(b.t.sample)) || b.t.useful - a.t.useful).slice(0, 5)
   return { list: scored, hits: [...allHits].filter((h) => h.length >= 2).slice(0, 3) }
 }
 
