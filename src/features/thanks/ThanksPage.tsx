@@ -124,7 +124,7 @@ export function ThanksPage({ cards: initialCards, tab = 'pending', newHelp, sent
 
     <div className="xj-thanks-badges">
       <ExclusiveBadge size={40} />
-      <button type="button" className="xj-btn xj-btn--text" onClick={() => setBadgesOpen(true)}>看看专属徽章 ›</button>
+      <button type="button" className="xj-btn xj-btn--text" onClick={() => setBadgesOpen(true)}>看看我的徽章 ›</button>
     </div>
 
     {empty ? (tab === 'pending' && counts.all ? (

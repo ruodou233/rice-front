@@ -4,44 +4,43 @@ import { getUserBadges } from '../profile/api'
 import type { Badge } from '../profile/BadgeWall'
 import { useStoredSession } from '../session/session'
 import { Sheet } from '../thanks/ThanksSheets'
+import { BADGE_CATALOG, DEFAULT_BADGE_ID } from './catalog'
 import './badges.css'
 
-/** 一行最多放 6 枚，多的往右滑。 */
-const OFFICIAL_MAX = 6
-
-export const BADGE_SHEET_LEAD = '以后每个人都会有一枚自己的专属徽章，送稻米时可以附上。'
+export const BADGE_SHEET_LEAD = '以后每个人都会有一枚自己的专属徽章，现在把全部样子都摆在这里，送稻米时可以挑一枚附上。'
 export const BADGE_SHEET_NOTE = '示例：作者辛凯歌的黑猫形象。专属徽章目前只在前端展示，还没有接到后端勋章。'
 
 type SheetProps = { onClose: () => void }
 
-/** 弹层里的「官方勋章」行：拉本人勋章，取已获得的前 6 枚；失败或为空就整行不显示。 */
-function OfficialBadges() {
-  const { session } = useStoredSession()
-  const identifier = session?.user.handle || session?.pds.did || ''
-  const [badges, setBadges] = useState<Badge[] | null>(null)
-  const [failed, setFailed] = useState<string[]>([])
-  useEffect(() => {
-    if (!identifier) { setBadges([]); return }
-    let active = true
-    void getUserBadges({ data: { identifier } })
-      .then((list) => { if (active) setBadges(list) })
-      .catch(() => { if (active) setBadges([]) })
-    return () => { active = false }
-  }, [identifier])
+/** 专属徽章格：清单里全部徽章，圆头像 + 名字，默认那枚挂个「默认」。 */
+export function CatalogBadges() {
+  return <div className="xj-badge-sheet-catalog" role="list" aria-label="专属徽章">
+    {BADGE_CATALOG.map((badge) => <div className="xj-badge-sheet-item" role="listitem" key={badge.id} data-badge-id={badge.id}>
+      <span className="xj-badge-sheet-avatar">
+        <img src={badge.anim} alt={badge.name} width={64} height={64} loading="lazy" />
+      </span>
+      <span className="xj-badge-sheet-name">{badge.name}</span>
+      {badge.id === DEFAULT_BADGE_ID ? <span className="xj-badge-sheet-default">默认</span> : null}
+    </div>)}
+  </div>
+}
 
-  const owned = (badges ?? []).filter((badge) => badge.awardedAt).slice(0, OFFICIAL_MAX)
-  if (!owned.length) return null
+/** 官方勋章整行：接口返回的就是全集，`awardedAt` 为 null 的灰显；失败时整行不出现。 */
+export function OfficialBadgeRow({ badges }: { badges: Badge[] }) {
+  const [failed, setFailed] = useState<string[]>([])
+  if (!badges.length) return null
   return <div className="xj-badge-sheet-official">
-    <h3>官方勋章</h3>
-    <div className="xj-badge-sheet-dots">
-      {owned.map((badge) => {
+    <h3>官方勋章 <span className="xj-badge-sheet-hint">灰的是还没获得的</span></h3>
+    <div className="xj-badge-sheet-dots" role="list" aria-label="官方勋章">
+      {badges.map((badge) => {
+        const locked = !badge.awardedAt
         const initial = Array.from(badge.name.trim())[0] ?? '勋'
         const imageUrl = badge.imageUrl && !failed.includes(badge.id) ? badge.imageUrl : ''
-        return <span className="badge-dot" key={badge.id} role="img" aria-label={badge.name} title={badge.name}>
+        return <span className={`badge-dot xj-badge-sheet-dot${locked ? ' xj-badge-sheet-dot--locked' : ''}`}
+          key={badge.id} role="listitem" data-awarded={locked ? 'false' : 'true'}
+          aria-label={`${badge.name}${locked ? '，还没获得' : ''}`} title={locked ? `${badge.name}（还没获得）` : badge.name}>
           <span>
-            {imageUrl
-              ? <img src={imageUrl} alt="" onError={() => setFailed((ids) => [...ids, badge.id])} />
-              : initial}
+            {imageUrl ? <img src={imageUrl} alt="" loading="lazy" onError={() => setFailed((ids) => [...ids, badge.id])} /> : initial}
           </span>
         </span>
       })}
@@ -49,30 +48,43 @@ function OfficialBadges() {
   </div>
 }
 
-/** 底部弹层「专属徽章」：三格展示 + 官方勋章一行 + 底部小字。开合由页面用 useState 管。 */
+/** 拉本人勋章全集；失败就当没有，整行不显示。 */
+function OfficialBadges() {
+  const { session } = useStoredSession()
+  const identifier = session?.user.handle || session?.pds.did || ''
+  const [badges, setBadges] = useState<Badge[] | null>(null)
+  useEffect(() => {
+    if (!identifier) { setBadges([]); return }
+    let active = true
+    setBadges(null)
+    void getUserBadges({ data: { identifier } })
+      .then((list) => { if (active) setBadges(list) })
+      .catch(() => { if (active) setBadges([]) })
+    return () => { active = false }
+  }, [identifier])
+  if (!badges?.length) return null
+  return <OfficialBadgeRow badges={badges} />
+}
+
+/** 底部弹层「我的徽章」：全部专属徽章 + 两段视频 + 官方勋章全集 + 底部小字。 */
 export function ExclusiveBadgeSheet({ onClose }: SheetProps) {
-  return <Sheet title="专属徽章" onClose={onClose}>
+  return <Sheet title="我的徽章" onClose={onClose}>
     <p className="xj-badge-sheet-lead">{BADGE_SHEET_LEAD}</p>
-    <div className="xj-badge-sheet-grid">
-      <figure className="xj-badge-sheet-cell">
-        <div className="xj-badge-sheet-media">
-          <img src="/badges/blackcat.webp" alt="最终版：黑猫在忙，四秒循环" />
-        </div>
-        <figcaption className="xj-badge-sheet-caption">最终版</figcaption>
-      </figure>
+    <CatalogBadges />
+    <div className="xj-badge-sheet-videos">
       <figure className="xj-badge-sheet-cell">
         <div className="xj-badge-sheet-media">
           <video src="/badges/wukong-pluck.mp4" poster="/badges/wukong.jpg" autoPlay muted loop playsInline
             onLoadedMetadata={(e) => { e.currentTarget.muted = true }} />
         </div>
-        <figcaption className="xj-badge-sheet-caption">孙悟空版</figcaption>
+        <figcaption className="xj-badge-sheet-caption">拔毫毛</figcaption>
       </figure>
       <figure className="xj-badge-sheet-cell">
         <div className="xj-badge-sheet-media">
           <video src="/badges/wukong-clones.mp4" autoPlay muted loop playsInline
             onLoadedMetadata={(e) => { e.currentTarget.muted = true }} />
         </div>
-        <figcaption className="xj-badge-sheet-caption">孙悟空分身</figcaption>
+        <figcaption className="xj-badge-sheet-caption">分身</figcaption>
       </figure>
     </div>
     <OfficialBadges />

@@ -123,14 +123,23 @@ const DEMO_RECEIVED_ENTRIES: DemoWalletEntry[] = [
   },
 ]
 
+// 官网后台的 13 枚勋章全集（id、名字照真实接口抄），没获得的 awarded_at 为 null。
 // 图片是官网真实勋章图（压到 160px 存成 jpg），放在 public/badges/ 里，路演现场不依赖网络。
+// official-1~6 是原有六张，official-7~13 按接口的 image.id 新下载。
 const DEMO_BADGES = [
-  { id: 'demo-badge-1', name: '乡建新秀', image: { url: '/badges/official-1.jpg' }, awarded_at: '2026-11-02T03:00:00Z' },
-  { id: 'demo-badge-2', name: '服务标兵', image: { url: '/badges/official-2.jpg' }, awarded_at: '2026-11-12T08:30:00Z' },
-  { id: 'demo-badge-3', name: '传播达人', image: { url: '/badges/official-3.jpg' }, awarded_at: '2026-11-21T06:10:00Z' },
-  { id: 'demo-badge-4', name: '乡建之星', image: { url: '/badges/official-4.jpg' }, awarded_at: null },
-  { id: 'demo-badge-5', name: '开拓先锋', image: { url: '/badges/official-5.jpg' }, awarded_at: null },
-  { id: 'demo-badge-6', name: '终身成就', image: { url: '/badges/official-6.jpg' }, awarded_at: null },
+  { id: '3mtluowzvhgr5', name: 'badge', image: { url: '/badges/official-7.jpg' }, awarded_at: null },
+  { id: '3mtluox3ugkr5', name: '乡建之星', image: { url: '/badges/official-8.jpg' }, awarded_at: null },
+  { id: '3mtluox5fifr5', name: '终身成就', image: { url: '/badges/official-6.jpg' }, awarded_at: null },
+  { id: '3mtluox6e6rr5', name: '乡建之星', image: { url: '/badges/official-9.jpg' }, awarded_at: null },
+  { id: '3mtluox7e3lr5', name: '乡建之星“25周年”', image: { url: '/badges/official-10.jpg' }, awarded_at: null },
+  { id: '3mtluoxae57r5', name: '开拓先锋', image: { url: '/badges/official-5.jpg' }, awarded_at: null },
+  { id: '3mtluoxbdber5', name: '特殊贡献', image: { url: '/badges/official-11.jpg' }, awarded_at: null },
+  { id: '3mtluoxcolzr5', name: '传播达人', image: { url: '/badges/official-3.jpg' }, awarded_at: '2026-11-21T06:10:00Z' },
+  { id: '3mtluoxdtsar5', name: '“思”路行者', image: { url: '/badges/official-12.jpg' }, awarded_at: null },
+  { id: '3mtluoxesrrr5', name: '鼎力支持', image: { url: '/badges/official-13.jpg' }, awarded_at: null },
+  { id: '3mtluoxfuetr5', name: '服务标兵', image: { url: '/badges/official-2.jpg' }, awarded_at: '2026-11-12T08:30:00Z' },
+  { id: '3mtluoxgycpr5', name: '乡建新秀', image: { url: '/badges/official-1.jpg' }, awarded_at: '2026-11-02T03:00:00Z' },
+  { id: '3mtluoxhwsdr5', name: '乡建之星', image: { url: '/badges/official-4.jpg' }, awarded_at: null },
 ]
 
 // 本进程内「已送出」的总额和流水。dev server 重启清零；dev server 可能在服务端执行，所以不碰 window。
