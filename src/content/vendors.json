@@ -1,6 +1,12 @@
 {
   "vendors": [
     {
+      "name": "合作商家 · 禾安四季", "handle": "heaosi.web5.xjdao.xyz",
+      "item": "茶灸体验一位", "price": 150, "spot": "点开商家网页",
+      "note": "大理玩场 · 可用稻米支付（演示）", "active": true, "sample": false,
+      "url": "/works/heaosi/index.html"
+    },
+    {
       "name": "绿手指份额农园", "handle": "greenfingers.web5.xjdao.xyz",
       "item": "有机花生油一升", "price": 650, "spot": "市集 A1",
       "note": "自带瓶子来装", "active": true, "sample": true

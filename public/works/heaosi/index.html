@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>禾安四季 · 大理听湖农场与玩场</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#e9e4d6;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#2b3a2a;line-height:1.5}
+.wrap{max-width:430px;margin:0 auto;background:#f7f3e8;min-height:100vh;position:relative;overflow:hidden}
+.bar{background:#3f5b3a;color:#f5e6b8;font-size:13px;padding:8px 16px;text-align:center}
+.hero{position:relative;height:220px;background:#3f5b3a url(img/hero.jpg) center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(30,45,28,.75))}
+.hero div{position:absolute;left:16px;bottom:14px;right:16px;color:#fff;z-index:1}
+.hero h1{font-size:28px;letter-spacing:4px}
+.hero p{font-size:14px;opacity:.92;margin-top:2px}
+h2{font-size:16px;margin:18px 16px 8px}
+.card{display:flex;gap:12px;margin:0 16px 12px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 4px rgba(60,70,40,.12)}
+.card img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:none}
+.info{flex:1;display:flex;flex-direction:column;min-width:0}
+.info b{font-size:15px}
+.info small{color:#7a8570;font-size:12px}
+.price{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cny{font-size:13px;color:#8a6d3b}
+.rice{font-size:15px;font-weight:700;color:#b8791c}
+button{font:inherit;cursor:pointer;border:0}
+.pay{background:#b8791c;color:#fff;border-radius:16px;padding:5px 12px;font-size:13px}
+.foot{padding:20px 16px 36px;font-size:12px;color:#7a8570;text-align:center}
+.foot p{margin-top:6px}.foot a,.foot u{color:#3f5b3a;cursor:pointer}
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:9}
+.mask.on{display:flex}
+.sheet{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:18px 20px 24px;position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:430px}
+.mask{position:fixed}
+.sheet h3{font-size:17px;text-align:center;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+.row span:first-child{color:#7a8570}
+.amt{text-align:center;font-size:30px;font-weight:700;color:#b8791c;margin:14px 0 4px}
+.demo{text-align:center;font-size:12px;color:#c0392b;margin-bottom:12px}
+.btn{display:block;width:100%;text-align:center;background:#3f5b3a;color:#fff;border-radius:22px;padding:12px;font-size:16px;text-decoration:none}
+.btn:disabled{background:#aaa}
+.ghost{background:none;color:#7a8570;margin-top:6px;font-size:14px;width:100%;padding:8px}
+.ok{text-align:center;font-size:44px;color:#3f5b3a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">乡建 DAO 合作商家 · 支持稻米支付</div>
+  <div class="hero"><div><h1>禾安四季</h1><p>大理洱海边的听湖农场与玩场：当季菜箱、私房菜、茶席与手作体验</p></div></div>
+
+  <h2>农场 · 听湖农场</h2>
+  <div id="list1"></div>
+  <h2>玩场 · 大理玩场</h2>
+  <div id="list2"></div>
+
+  <div class="foot">
+    <p>演示 · 未真实扣款（路演示例页，不接任何真实支付）</p>
+    <p>接入方式：商家在乡建 DAO 注册收款应用即可接入稻米支付（xjdao 积分支付接口）</p>
+    <p><a href="/alliance/exchange">返回乡建 DAO</a> · <u id="reset">重置演示余额</u></p>
+  </div>
+
+  <div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+</div>
+<script>
+var ITEMS=[
+ {g:1,n:"本周菜箱 · 双人箱",d:"两人份当季菜，按节气搭配，含配送",cny:139,rice:420,img:"box.jpg"},
+ {g:1,n:"红菜薹 500g",d:"自然农法种植，嫩苔清甜脆嫩",cny:19.9,rice:60,img:"caitai.jpg"},
+ {g:1,n:"听湖秘境 · 小黄姜（黄盒）",d:"老品种小黄姜约 1.5kg，炖汤泡茶",cny:119.4,rice:360,img:"ginger.jpg"},
+ {g:2,n:"白族私房菜 · 私厨一桌",d:"农场的菜当天送到，预约制",cny:128,rice:380,img:"meal.jpg"},
+ {g:2,n:"茶灸体验",d:"晨间茶席与艾灸，一位",cny:48,rice:150,img:"teajiu.jpg"},
+ {g:2,n:"茶见 · 茶空间 2 小时",d:"茶席 / 私密洽谈，最多 6 人",cny:260,rice:520,img:"space.jpg"}
+];
+var KEY="heaosi_demo_balance",$=function(i){return document.getElementById(i)};
+var bal=function(){var v=localStorage.getItem(KEY);return v===null?700:+v};
+ITEMS.forEach(function(it,i){
+  $("list"+it.g).insertAdjacentHTML("beforeend",
+   '<div class="card"><img src="img/'+it.img+'" alt=""><div class="info"><b>'+it.n+'</b><small>'+it.d+'</small>'+
+   '<div class="price"><div><div class="cny">¥'+it.cny+'</div><div class="rice">'+it.rice+' 稻米</div></div>'+
+   '<button class="pay" data-i="'+i+'">稻米支付</button></div></div></div>');
+});
+function open(h){$("sheet").innerHTML=h;$("mask").classList.add("on")}
+function close(){$("mask").classList.remove("on")}
+function cashier(i){
+  var it=ITEMS[i],b=bal(),enough=b>=it.rice;
+  open('<h3>稻米收银台</h3><div class="row"><span>商家</span><span>禾安四季</span></div>'+
+   '<div class="row"><span>商品</span><span>'+it.n+'</span></div>'+
+   '<div class="row"><span>付款账号</span><span>示例用户</span></div>'+
+   '<div class="row"><span>当前余额</span><span>'+b+' 稻米</span></div>'+
+   '<div class="amt">'+it.rice+' 稻米</div><div class="demo">演示 · 未真实扣款</div>'+
+   '<button class="btn" id="go"'+(enough?'':' disabled')+'>'+(enough?'确认支付':'余额不足')+'</button>'+
+   '<button class="ghost" id="no">取消</button>');
+  $("no").onclick=close;
+  $("go").onclick=function(){
+    var nb=bal()-it.rice;localStorage.setItem(KEY,nb);
+    open('<div class="ok">✓</div><h3>支付成功</h3><div class="row"><span>交易号</span><span>DEMO-0000-EXAMPLE</span></div>'+
+     '<div class="row"><span>支付</span><span>'+it.rice+' 稻米 · '+it.n+'</span></div>'+
+     '<div class="row"><span>余额</span><span>'+nb+' 稻米</span></div>'+
+     '<div class="demo" style="margin-top:12px">演示 · 未真实扣款</div>'+
+     '<a class="btn" href="/alliance/exchange">返回乡建 DAO</a><button class="ghost" id="no">留在商家页</button>');
+    $("no").onclick=close;
+  };
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.i!==undefined&&t.className==="pay")cashier(+t.dataset.i);
+  else if(t.id==="mask")close();
+});
+$("reset").onclick=function(){localStorage.removeItem(KEY);alert("演示余额已重置为 700 稻米")};
+</script>
+</body>
+</html>

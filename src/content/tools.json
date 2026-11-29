@@ -42,6 +42,18 @@
       "sample": false
     },
     {
+      "id": "work-heaosi",
+      "name": "合作商家接入示例·禾安四季",
+      "desc": "大理听湖农场与玩场的商家网页，商品可用稻米支付（演示，不扣款）",
+      "by": "本队",
+      "edition": "第二届·大理",
+      "mine": true,
+      "cover": null,
+      "links": [{ "label": "打开", "url": "/works/heaosi/index.html" }],
+      "report": null,
+      "sample": false
+    },
+    {
       "id": "work-patrol-robot",
       "name": "多功能巡田机器人",
       "desc": "帮农人巡田的机器人",

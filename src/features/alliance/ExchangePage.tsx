@@ -66,6 +66,7 @@ export type ExchangeTarget =
   | { kind: 'task'; id: string }
   | { kind: 'post'; id: string }
   | { kind: 'send'; id: string }
+  | { kind: 'url'; id: string }
 
 export type ExchangeItem = {
   id: string
@@ -199,7 +200,7 @@ export function vendorExchangeItem(vendor: Vendor): ExchangeItem {
     note: vendor.note ?? '',
     sample: vendor.sample,
     // 摊位条目（目前全是示例）点了不跳转（12 §4.2⑤）；真实摊位照 D §3.3 去送稻米页。
-    target: vendor.sample ? null : { kind: 'send', id: vendor.handle },
+    target: vendor.url ? { kind: 'url', id: vendor.url } : vendor.sample ? null : { kind: 'send', id: vendor.handle },
   }
 }
 
@@ -490,6 +491,7 @@ export function TradeCard({ tab, item, onSample }: { tab: ExchangeTab; item: Exc
   const className = 'xj-card xj-card--press xj-exchange-trade'
   if (item.sample || !item.target) return <button type="button" className={className} onClick={onSample}>{content}</button>
   const target = item.target
+  if (target.kind === 'url') return <a href={target.id} target="_blank" rel="noopener" className={className}>{content}</a>
   if (target.kind === 'event') return <Link to="/events/$eventId" params={{ eventId: target.id }} className={className}>{content}</Link>
   if (target.kind === 'task') return <Link to="/tasks/$taskId" params={{ taskId: target.id }} className={className}>{content}</Link>
   if (target.kind === 'send') return <Link to="/me/grains/send" search={{ to: target.id }} className={className}>{content}</Link>

@@ -92,7 +92,7 @@ export type CoopEvent = {
   uses: { item: string; amount: number }[]
 }
 
-export type Vendor = { name: string; handle: string; item: string; price: number; spot: string; note: string; active: boolean; sample: boolean }
+export type Vendor = { name: string; handle: string; item: string; price: number; spot: string; note: string; active: boolean; sample: boolean; url?: string }
 
 // 百事通经验卡（13 批 3 §5.1）：真实卡 node/author 用节点真实 id/handle；示例卡 node.id 为 null 时详情页不显示联系方式。
 export type TipNode = { id: string | null; name: string }

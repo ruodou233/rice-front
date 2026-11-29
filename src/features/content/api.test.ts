@@ -69,10 +69,10 @@ it('returns two sample coop events, one in progress and one fully funded', () =>
   expect(loadCoopEvent('nope')).toBeNull()
 })
 
-it('returns six sample vendors', () => {
+it('returns six sample vendors plus the heaosi partner', () => {
   const vendors = loadVendors()
-  expect(vendors).toHaveLength(6)
-  expect(vendors.every((vendor) => vendor.sample)).toBe(true)
+  expect(vendors).toHaveLength(7)
+  expect(vendors.filter((vendor) => vendor.sample)).toHaveLength(6)
 })
 
 it('carries no 11-digit mobile numbers in any content data', () => {
