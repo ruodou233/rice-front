@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 import type { RiceSession, RiceUser } from '~/lib/models'
+import { createDemoSession, demoAccountEnabled } from '~/lib/demo-account'
 
 import { getCurrentUser, logoutRice, refreshPdsSession } from './api'
 import { hasSessionCredentials, isPdsSession, isRiceSession, isSessionUser, type SessionCredentials } from './session-data'
@@ -27,6 +28,8 @@ function listen<E extends Event>(target: EventTarget, type: string, listener: (e
 }
 
 function readStoredValue(): unknown {
+  // 模拟账号打开时直接给内置会话，优先于 localStorage 里的真实会话；关闭时这一段不生效。
+  if (demoAccountEnabled()) return createDemoSession()
   if (typeof window === 'undefined') return null
   try {
     const value = window.localStorage.getItem(STORAGE_KEY)

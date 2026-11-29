@@ -1,4 +1,5 @@
 import { businessCopy } from './business-copy'
+import { demoBackend, isDemoRequest } from './demo-account'
 
 export const BACKEND_BASE =
   process.env.XIANGJIAN_BACKEND_URL ?? 'http://localhost:19006'
@@ -97,6 +98,7 @@ export type BackendInit = Omit<RequestInit, 'headers'> & { token?: string; json?
 
 /** Calls the rice backend; `json` becomes the body, and headers stay undefined when none apply. */
 export function backend<T = JsonObject>(path: string, { token, json, headers, ...init }: BackendInit = {}) {
+  if (isDemoRequest(token, path)) return demoBackend<T>(path, { token, json, headers, ...init })
   const merged = { ...bearer(token), ...(json === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers }
   return requestJson<T>(`${BACKEND_BASE}${path}`, {
     ...init,
