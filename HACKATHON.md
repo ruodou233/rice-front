@@ -73,4 +73,4 @@ https://github.com/ruodou233/xjdao-hackathon-tools
 ## 测试
 
 - `tsc --noEmit`：零输出（2026-11-30，第 16 轮）
-- `CI=true vitest run`：**90 个文件 / 606 条用例全绿**，耗时约 6.4s
+- `CI=true vitest run`：**90 个文件 / 607 条用例全绿**，耗时约 6.4s
