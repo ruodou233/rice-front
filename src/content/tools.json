@@ -1,0 +1,69 @@
+{
+  "apps": [
+    { "id": "flow", "name": "流动圈", "desc": "记需要、记提供、记好人好事的社区小账本", "url": "https://flow.sola.day" },
+    { "id": "xjdao-test", "name": "乡建 DAO 测试站", "desc": "想试发帖、转稻米又怕弄错，就在这练手", "url": "https://xjdao.net" },
+    { "id": "xjdao-code", "name": "乡建 DAO 开源代码", "desc": "官网、后端都开源，想一起改的看这里", "url": "https://github.com/xjdao2025" }
+  ],
+  "works": [
+    {
+      "id": "work-xjdao-site",
+      "name": "乡建百事通与官网改版",
+      "desc": "谢谢卡、日报、求助、稻米兑换、共创、百事通做进官网，和稻米接起来",
+      "by": "本队",
+      "edition": "第二届·大理",
+      "mine": true,
+      "cover": null,
+      "links": [{ "label": "看代码", "url": "https://github.com/ruodou233/rice-front/tree/hackathon/demo" }],
+      "report": null,
+      "sample": false
+    },
+    {
+      "id": "work-chat-tools",
+      "name": "群聊整理工具",
+      "desc": "在节点自己电脑上读微信群，整理出谢谢卡、日报、求助草稿",
+      "by": "本队",
+      "edition": "第二届·大理",
+      "mine": true,
+      "cover": null,
+      "links": [{ "label": "看代码", "url": "https://github.com/ruodou233/xjdao-hackathon-tools" }],
+      "report": null,
+      "sample": false
+    },
+    {
+      "id": "work-patrol-robot",
+      "name": "多功能巡田机器人",
+      "desc": "帮农人巡田的机器人",
+      "by": "周宝路、农世星等",
+      "edition": "首届·屏南",
+      "mine": false,
+      "cover": null,
+      "links": [],
+      "report": "https://mp.weixin.qq.com/s?__biz=MzU2MjkzOTk1Mw==&mid=2247580085&idx=1&sn=e5832ba41fb8fa76555bf7f1c7f2a6c6",
+      "sample": false
+    },
+    {
+      "id": "work-huohuang",
+      "name": "非遗黄酒可溯源推广小程序",
+      "desc": "让屏南黄酒能查来历、好推广",
+      "by": "许明鑫与上海、北京、本地新老村民组队",
+      "edition": "首届·屏南",
+      "mine": false,
+      "cover": null,
+      "links": [],
+      "report": "https://mp.weixin.qq.com/s?__biz=MzU2MjkzOTk1Mw==&mid=2247580085&idx=1&sn=e5832ba41fb8fa76555bf7f1c7f2a6c6",
+      "sample": false
+    },
+    {
+      "id": "work-chengxiang",
+      "name": "数字城乡交流小程序",
+      "desc": "对接城乡人才、资源和交流渠道",
+      "by": "胡文亮（龙潭民宿主）与北上广程序员、设计师",
+      "edition": "首届·屏南",
+      "mine": false,
+      "cover": null,
+      "links": [],
+      "report": "https://mp.weixin.qq.com/s?__biz=MzU2MjkzOTk1Mw==&mid=2247580085&idx=1&sn=e5832ba41fb8fa76555bf7f1c7f2a6c6",
+      "sample": false
+    }
+  ]
+}

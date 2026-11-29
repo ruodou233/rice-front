@@ -16,6 +16,7 @@ import { LoginLink } from '../session/LoginLink'
 import { readStoredSession, useStoredSession } from '../session/session'
 import { getAnnouncement, getAnnouncements, getFoundation, getGovernanceBody, getGrainGrants, getProposal, getProposals, voteOnProposal, type Announcement, type Foundation, type Proposal, type ProposalStatus, type VoteChoice } from './api'
 import { ExchangeEntry } from './ExchangePage'
+import { BaishitongEntry } from '../baishitong/BaishitongEntry'
 import { YouthEntry } from '../youth/YouthPage'
 import { ProposalComments } from './ProposalComments'
 import { useGovernanceList } from './useGovernanceList'
@@ -37,6 +38,8 @@ export function AlliancePanel({ proposalStatus, onProposalStatusChange }: { prop
     return () => { active = false }
   }, [revision])
   return <div className="page business-panel list-panel alliance-panel">
+    {/* 乡建百事通入口卡（13 批 3 §3）：金库区块之前、页面最上方。 */}
+    <BaishitongEntry />
     <section aria-label="乡建DAO金库">
       <div className="business-heading"><h2>乡建DAO金库</h2>{!!foundation?.documents.length && <Link to="/alliance/documents" aria-label="查看金库公示文件">更多</Link>}</div>
       {error && <p className="inline-error" role="alert">{error} <Button label="重试" variant="ghost" onClick={() => setRevision((v) => v + 1)} /></p>}

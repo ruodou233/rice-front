@@ -47,6 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // 子页顶栏标题（B §3.2、D §5.1）：日报详情「乡建日报」，共创详情「共创活动」；其它子页照旧只有返回箭头。
   const childTitle = pathname.startsWith('/daily/')
     ? '乡建日报'
+    : pathname.startsWith('/alliance/baishitong') ? '乡建百事通'
     : /^\/events\/coop\/[^/]+$/.test(pathname) ? '共创活动' : null
   const isGrainPage = pathname === '/me/grains' || pathname.startsWith('/me/grains/')
   const nodeChild = pathname.match(/^\/nodes\/([^/]+)\/(?:tasks|events|grains)$/)

@@ -116,11 +116,11 @@ export function PrintSheet({ link, nickname, handle, avatarSrc }: { link: string
   </div>
 }
 
-/** 不带 nodeId 是个人送稻米;带上就是节点管理员从节点账户发放。card 是谢谢卡 id,有值时回执上多一个「回到谢谢卡」(12-A §4.0)。 */
-export function SendGrainPage({ to, nodeId, card }: { to?: string; nodeId?: string; card?: string }) {
+/** 不带 nodeId 是个人送稻米;带上就是节点管理员从节点账户发放。card 是谢谢卡 id,有值时回执上多一个「回到谢谢卡」(12-A §4.0)；memo 是预填留言（13 批 3 百事通）。 */
+export function SendGrainPage({ to, nodeId, card, memo }: { to?: string; nodeId?: string; card?: string; memo?: string }) {
   const { session } = useStoredSession()
   if (!session) return <LoginLink className="primary-link">登录后送稻米</LoginLink>
-  return <SendGrainForm key={session.token} session={session} to={to} nodeId={nodeId} card={card} />
+  return <SendGrainForm key={session.token} session={session} to={to} nodeId={nodeId} card={card} memo={memo} />
 }
 
 const QUICK_AMOUNTS = [10, 20, 50, 100]
@@ -150,7 +150,7 @@ function GrainBalance({ token, nodeId }: { token: string; nodeId?: string }) {
   </p>
 }
 
-function SendGrainForm({ session, to, nodeId, card }: { session: RiceSession; to?: string; nodeId?: string; card?: string }) {
+function SendGrainForm({ session, to, nodeId, card, memo: initialMemo }: { session: RiceSession; to?: string; nodeId?: string; card?: string; memo?: string }) {
   const navigate = useNavigate()
   const router = useRouter()
   // 个人和节点共用这一页。扫码是子路由，组件不换，填过的数量和留言还在。
@@ -159,7 +159,7 @@ function SendGrainForm({ session, to, nodeId, card }: { session: RiceSession; to
   const scanning = nodeId ? nodeScan : personalScan
   const [identifier, setIdentifier] = useState(to ?? '')
   const [amount, setAmount] = useState('')
-  const [memo, setMemo] = useState('')
+  const [memo, setMemo] = useState(initialMemo ?? '')
   const [recipient, setRecipient] = useState<RicePublicUser | null>(null)
   const [candidates, setCandidates] = useState<RicePublicUser[]>([])
   // 带 ?to= 进来时先显示「正在找这位伙伴…」，查完换成收件人卡片或退回输入框
