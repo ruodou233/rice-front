@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>微信需求助手</title>
+<style>
+:root {
+  --xj-bg: #F5F3EC; --xj-surface: #FFFEFA; --xj-surface-soft: #ECECE6; --xj-surface-tint: #EEF3DF;
+  --xj-text: #173D2F; --xj-text-soft: #52675E; --xj-muted: #63776B; --xj-accent: #1F5B43;
+  --xj-line: #E2E2DA; --xj-line-strong: #CFD5CC; --xj-error: #A63E3E;
+  --xj-grain: #B87D2B; --xj-grain-bg: #FBF4E6; --xj-tint-strong: #DBE9CC;
+  --xj-grain-deep: #8A5A17; --xj-accent-press: #184A36;
+  --xj-font-caption: 16px; --xj-font-small: 17px; --xj-font-body: 20px; --xj-font-lead: 22px; --xj-font-heading: 26px;
+  --xj-radius-sm: 12px; --xj-radius-md: 16px; --xj-radius-pill: 999px;
+  --xj-shadow-card: 0 1px 2px rgba(23,61,47,.05), 0 4px 16px rgba(23,61,47,.06);
+  --xj-shadow-float: 0 2px 6px rgba(23,61,47,.06), 0 10px 28px rgba(23,61,47,.12);
+  --xj-focus-ring: 0 0 0 2px var(--xj-bg), 0 0 0 5px var(--xj-accent);
+  --xj-ease-out: cubic-bezier(.2,.8,.2,1); --xj-ease-in-out: cubic-bezier(.4,0,.2,1); --xj-ease-spring: cubic-bezier(.34,1.4,.64,1);
+  --xj-dur-press: 120ms; --xj-dur-micro: 160ms; --xj-dur-state: 240ms;
+  --xj-section-gap: 32px; --xj-card-gap: 12px; --xj-card-pad: 20px; --xj-page-gutter: 16px; --xj-tap: 44px; --xj-btn-h: 52px; --xj-tap-primary: 60px;
+  color: var(--xj-text); background: var(--xj-bg);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--xj-bg); color: var(--xj-text); font-size: var(--xj-font-body); line-height: 1.65; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+:is(button, a, [tabindex]):focus-visible { outline: none; box-shadow: var(--xj-focus-ring); }
+.xj-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 返回条 ---------- */
+.backbar { height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 var(--xj-page-gutter); background: #fff; color: var(--xj-accent); font-size: 17px; font-weight: 600; line-height: 1; text-decoration: none; border-bottom: 1px solid var(--xj-line); }
+.backbar:is(:hover, :active) { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- A 稿公共类（照抄） ---------- */
+.xj-btn { min-height: var(--xj-btn-h); padding: 0 24px; border: 0; border-radius: var(--xj-radius-pill); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: var(--xj-font-body); font-weight: 680; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color var(--xj-dur-micro) var(--xj-ease-in-out), color var(--xj-dur-micro) var(--xj-ease-in-out), box-shadow var(--xj-dur-micro) var(--xj-ease-in-out), transform var(--xj-dur-press) var(--xj-ease-out);
+  -webkit-tap-highlight-color: transparent; }
+.xj-btn:active:not(:disabled) { transform: scale(.98); }
+.xj-btn--lg { min-height: var(--xj-tap-primary); }
+.xj-btn--sm { min-height: var(--xj-tap); padding: 0 18px; }
+.xj-btn--block { width: 100%; }
+.xj-btn--primary { background: var(--xj-accent); color: #fff; }
+.xj-btn--primary:is(:hover, :active):not(:disabled) { background: var(--xj-accent-press); }
+.xj-btn--secondary { background: var(--xj-surface); color: var(--xj-accent); box-shadow: inset 0 0 0 1px var(--xj-line-strong); }
+.xj-btn--secondary:is(:hover, :active):not(:disabled) { background: var(--xj-surface-tint); }
+.xj-btn--text { min-height: var(--xj-tap); min-width: var(--xj-tap); padding: 0 8px; background: transparent; color: var(--xj-accent); font-weight: 600; }
+.xj-btn--text:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+.xj-btn:disabled { background: var(--xj-surface-soft); color: var(--xj-muted); box-shadow: none; cursor: not-allowed; }
+.xj-btn--text:disabled { background: transparent; }
+
+.xj-badge, .xj-sample-tag { flex: none; height: 28px; padding: 0 10px; border-radius: var(--xj-radius-pill); display: inline-flex; align-items: center; gap: 4px;
+  font-size: var(--xj-font-caption); font-weight: 600; line-height: 1; white-space: nowrap; cursor: default; user-select: none; }
+.xj-badge--neutral { background: var(--xj-surface-soft); color: var(--xj-text-soft); }
+.xj-badge--grain { background: var(--xj-grain-bg); color: var(--xj-grain-deep); }
+.xj-badge--tint { background: var(--xj-surface-tint); color: var(--xj-accent); }
+.xj-badge--hot { background: transparent; color: var(--xj-error); box-shadow: inset 0 0 0 1px var(--xj-error); }   /* 本页新增：催过 / 到期 */
+.xj-sample-tag { background: transparent; color: var(--xj-text-soft); box-shadow: inset 0 0 0 1px var(--xj-line-strong); }
+
+.xj-chip { flex: none; min-height: var(--xj-tap); padding: 0 18px; border: 0; border-radius: var(--xj-radius-pill); display: inline-flex; align-items: center; gap: 6px;
+  background: var(--xj-surface); color: var(--xj-text); box-shadow: inset 0 0 0 1px var(--xj-line-strong); font-size: var(--xj-font-body); font-weight: 600; line-height: 1; white-space: nowrap;
+  transition: background-color var(--xj-dur-micro) var(--xj-ease-in-out), color var(--xj-dur-micro) var(--xj-ease-in-out), transform var(--xj-dur-press) var(--xj-ease-out); }
+.xj-chip:hover { background: var(--xj-surface-tint); }
+.xj-chip:active { transform: scale(.96); background: var(--xj-tint-strong); }
+.xj-chip[aria-current="page"] { background: var(--xj-accent); color: #fff; box-shadow: none; }
+
+.xj-card { position: relative; min-width: 0; padding: var(--xj-card-pad); border-radius: var(--xj-radius-md); background: var(--xj-surface); box-shadow: var(--xj-shadow-card); }
+.xj-card--tint { background: var(--xj-surface-tint); box-shadow: none; }
+.xj-section-title { margin: var(--xj-section-gap) 0 12px; min-height: var(--xj-tap); display: flex; align-items: center; gap: 8px; }
+.xj-section-title h2 { flex: 1; min-width: 0; font-size: var(--xj-font-lead); font-weight: 720; line-height: 1.3; }
+.xj-section-title .n { font-size: var(--xj-font-small); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+.xj-link { color: var(--xj-accent); font-weight: 600; text-decoration: none; text-underline-offset: 4px; }
+.xj-link:is(:hover, :active) { text-decoration: underline; }
+
+@keyframes xj-rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.xj-rise-in { animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) both; }
+
+.xj-toast { position: fixed; z-index: 80; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: min(360px, calc(100% - 32px)); min-height: 52px; padding: 0 20px;
+  border-radius: var(--xj-radius-pill); display: flex; align-items: center; gap: 10px; background: var(--xj-text); color: var(--xj-surface); box-shadow: var(--xj-shadow-float);
+  font-size: var(--xj-font-small); font-weight: 500; transform: translateX(-50%); animation: xj-toast-in var(--xj-dur-state) var(--xj-ease-out) both; }
+.xj-toast--error { background: var(--xj-error); }
+@keyframes xj-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+.xj-copy-btn[data-copied] { background: var(--xj-tint-strong); color: var(--xj-accent); }
+.xj-copy-btn[data-copied]:is(:hover, :active) { background: var(--xj-tint-strong); }
+.xj-copy-btn__check { animation: xj-check-in var(--xj-dur-state) var(--xj-ease-spring) both; }
+@keyframes xj-check-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+/* ---------- 布局 ---------- */
+.app { min-height: 100vh; }
+.side { padding: 12px var(--xj-page-gutter) 0; }
+.brand { display: flex; align-items: center; gap: 8px; min-height: var(--xj-tap); font-size: var(--xj-font-lead); font-weight: 720; }
+.brand .logo { width: 32px; height: 32px; border-radius: 10px; background: var(--xj-accent); color: var(--xj-bg); display: grid; place-items: center; }
+.brand .logo svg { width: 20px; height: 20px; }
+.brand .xj-badge { margin-left: auto; }
+.demo-note { font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.nav { display: flex; gap: 8px; margin: 10px 0 4px; overflow-x: auto; scrollbar-width: none; }
+.main { padding: 8px var(--xj-page-gutter) 40px; min-width: 0; }
+.aside { padding: 0 var(--xj-page-gutter) 48px; min-width: 0; }
+.aside .xj-section-title:first-child { margin-top: 8px; }
+
+/* ---------- 页头 ---------- */
+.date { font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.headline { font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.headline em { font-style: normal; color: var(--xj-accent); }
+.subline { font-size: var(--xj-font-small); color: var(--xj-muted); }
+.subline.soft { color: var(--xj-text-soft); }
+.headrow { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.headrow > div { flex: 1; min-width: 220px; }
+/* ---------- 整理前：消息流 ---------- */
+.wx-stream { margin-top: 16px; padding: 4px 0; position: relative; }
+.wx-stream__body { max-height: min(62vh, 560px); overflow-y: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 64px), transparent); mask-image: linear-gradient(#000 calc(100% - 64px), transparent); }
+.wx-stream__more { text-align: center; font-size: var(--xj-font-caption); color: var(--xj-muted); padding: 4px 0 8px; }
+.wx-msg { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; padding: 12px 16px; border-top: 1px solid var(--xj-line);
+  transition: opacity 240ms var(--xj-ease-in-out), background-color 240ms var(--xj-ease-out); transition-delay: calc(min(var(--i, 0), 12) * 25ms); }
+.wx-msg:first-child { border-top: 0; }
+.av { width: 36px; height: 36px; border-radius: 50%; background: var(--xj-surface-soft); color: var(--xj-text-soft); display: grid; place-items: center; font-size: var(--xj-font-caption); font-weight: 600; }
+.av.grp { border-radius: 10px; }
+.wx-msg__who { font-size: var(--xj-font-caption); color: var(--xj-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-msg__who b { color: var(--xj-text-soft); font-weight: 600; }
+.wx-msg__text { font-size: var(--xj-font-small); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.wx-msg__time { font-size: var(--xj-font-caption); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+.is-sorting .wx-msg[data-noise] { opacity: .28; }
+.is-sorting .wx-msg:not([data-noise]) { background-color: var(--xj-tint-strong); }
+@keyframes wx-stream-out { to { opacity: 0; transform: translateY(-8px) scale(.98); } }
+.is-sorting.wx-stream { animation: wx-stream-out 240ms var(--xj-ease-in-out) 480ms both; }
+.sortbar { position: sticky; bottom: 0; padding: 16px 0 calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(245,243,236,0), var(--xj-bg) 30%); }
+
+/* ---------- 整理后：节与卡片 ---------- */
+.wx-sec { animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) both; animation-delay: calc(var(--s, 0) * 60ms); }
+.cards { display: grid; gap: var(--xj-card-gap); }
+.wx-card { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; transition: opacity var(--xj-dur-micro) var(--xj-ease-in-out); }
+.wx-card__top { display: flex; align-items: flex-start; gap: 8px; }
+.wx-card__title { flex: 1; min-width: 0; font-size: var(--xj-font-body); font-weight: 680; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wx-card__ev { margin-top: 4px; font-size: var(--xj-font-small); color: var(--xj-text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-card__meta { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.wx-card__from { font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.wx-card__acts { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.wx-card__acts .xj-btn--secondary { margin-right: 4px; }
+.wx-card.is-done { opacity: .55; }
+.wx-card.is-done .wx-card__title { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.wx-card .evid { grid-column: 1 / -1; margin-top: 12px; border-radius: var(--xj-radius-sm); background: var(--xj-bg); padding: 4px 0; }
+.wx-card .evid .wx-msg { padding: 10px 12px; }
+.empty-line { font-size: var(--xj-font-small); color: var(--xj-muted); padding: 4px 0; }
+
+/* 紧凑行（知道就行、等对方） */
+.crow { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--xj-line); }
+.crow:first-child { border-top: 0; }
+.crow .ct { flex: 1; min-width: 0; }
+.crow .ctt { font-size: var(--xj-font-small); font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crow .csub { font-size: var(--xj-font-caption); color: var(--xj-muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-card { padding: 8px 20px; }
+
+/* 要发的货：账本行 */
+.wx-ledger { width: 100%; border-collapse: collapse; font-size: var(--xj-font-small); }
+.wx-ledger td { padding: 12px 4px; border-top: 1px dashed var(--xj-line-strong); vertical-align: middle; }
+.wx-ledger tr:first-child td { border-top: 0; }
+.wx-ledger .item { font-weight: 600; }
+.wx-ledger .item small { display: block; font-size: var(--xj-font-caption); font-weight: 400; color: var(--xj-muted); }
+.wx-ledger .qty { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--xj-text-soft); }
+.wx-ledger .st { text-align: right; }
+
+/* ---------- 起草回复弹层 ---------- */
+.scrim { position: fixed; inset: 0; z-index: 60; background: rgba(23,61,47,.32); display: flex; align-items: flex-end; justify-content: center; animation: fade-in var(--xj-dur-state) var(--xj-ease-out) both; }
+@keyframes fade-in { from { opacity: 0; } }
+.sheet { width: 100%; max-height: 92vh; overflow-y: auto; background: var(--xj-bg); border-radius: 20px 20px 0 0; padding: 20px var(--xj-page-gutter) calc(20px + env(safe-area-inset-bottom));
+  box-shadow: var(--xj-shadow-float); animation: sheet-in var(--xj-dur-state) var(--xj-ease-out) both; }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } }
+@media (min-width: 768px) {
+  .scrim { align-items: center; }
+  .sheet { width: 480px; border-radius: var(--xj-radius-md); padding: 24px; animation-name: dialog-in; }
+  @keyframes dialog-in { from { opacity: 0; transform: scale(.96); } }
+}
+.sheet__head { display: flex; align-items: center; gap: 8px; }
+.sheet__head h3 { flex: 1; font-size: var(--xj-font-lead); font-weight: 720; }
+.sheet__sub { font-size: var(--xj-font-small); color: var(--xj-muted); margin-bottom: 12px; }
+.drafts { display: grid; gap: 8px; margin-bottom: 16px; }
+.xj-copy-preview { display: block; width: 100%; text-align: left; margin: 0; padding: 14px 16px; border: 0; border-radius: var(--xj-radius-sm); background: var(--xj-surface); box-shadow: inset 0 0 0 1px var(--xj-line);
+  font-size: var(--xj-font-small); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; transition: box-shadow var(--xj-dur-micro) var(--xj-ease-in-out); }
+.xj-copy-preview[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--xj-accent); }
+.sheet .xj-btn + .xj-btn { margin-top: 10px; }
+.sheet__hint { margin-top: 10px; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.later { margin-top: 16px; padding: 14px 16px; font-size: var(--xj-font-caption); color: var(--xj-text-soft); }
+.later b { display: block; color: var(--xj-accent); font-size: var(--xj-font-small); margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<a class="backbar" href="/alliance/baishitong?tab=tools">← 回乡建工具箱</a>
+<div class="app" id="app" data-view="raw">
+  <aside class="side">
+    <div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5z"/><path d="M8.5 10.5l2.2 2.2 4.8-4.7"/></svg></span><span>微信需求助手</span><span class="xj-badge xj-badge--tint">演示</span></div>
+    <nav class="nav" aria-label="视图">
+      <button class="xj-chip" aria-current="page">今天</button>
+    </nav>
+    <p class="demo-note">演示数据 · 不连接任何微信账号</p>
+  </aside>
+  <main class="main" id="main"></main>
+  <aside class="aside" id="aside"></aside>
+</div>
+<div id="layer"></div>
+<div id="toastHost" aria-live="polite"></div>
+<script>
+'use strict';
+const WHEAT = '<svg class="ic" viewBox="0 0 24 24"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/></svg>';
+const COPY = '<svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/></svg>';
+const CHECK = '<svg class="ic xj-copy-btn__check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* 演示数据。src: sample 示例 / real 群里原话 */
+const HACK = '第二届乡建黑客松参赛者群';
+const DEMO = {
+  date: '11 月 27 日 周五',
+  messages: [
+    { id: 'm31', chat: '私聊', who: '周先生', time: '昨天 20:31', text: '元旦想订两间房住两晚，还有吗？', to: 'b1' },
+    { id: 'm1',  chat: '蜂蜜老客户群', who: '小芳', time: '08:02', text: '早上好[玫瑰]', noise: true },
+    { id: 'm3',  chat: '冬至包饺子接龙', who: '老王', time: '08:16', text: '13. 老王 +1', noise: true },
+    { id: 'm4',  chat: '私聊', who: '王姐', time: '09:12', text: '上次说周三发的，今天能发吗？', to: 'a1' },
+    { id: 'm5',  chat: '私聊', who: '李老师', time: '09:20', text: '12 月 6 号想带 30 个孩子来研学，一天，能做吗？大概多少钱一个人', to: 'a3' },
+    { id: 'm6',  chat: '山里人家社员群', who: '小赵', time: '09:31', text: '收到', noise: true },
+    { id: 'm8',  chat: '私聊', who: '陈会计', time: '10:05', text: '11 月的账今天下班前要对完，还差 3 笔转账没有备注', to: 'a2' },
+    { id: 'm12', chat: '私聊', who: '王姐', time: '11:40', text: '我妈等着喝呢，你看看', to: 'a1' },
+    { id: 'm14', chat: '蜂蜜老客户群', who: '张阿姨', time: '13:15', text: '新米还有吗？要 2 袋 5 斤的，寄到昆明', to: 'b2' },
+    { id: 'm19', chat: HACK, who: 'Qijin', time: '15:05', text: '提醒一下：我们住宿提供的是1号退房，大家有30号走的提前说一声哦！', to: 'c1' },
+    { id: 'm20', chat: HACK, who: 'CFCZ-YD Trinlé Chödron', time: '15:07', text: '哇～谢谢提醒… 机票买错了[捂脸]', to: 'c1' },
+    { id: 'm25', chat: HACK, who: '云树', time: '16:31', text: '可以', noise: true },
+    { id: 'm27', chat: HACK, who: 'Hui', time: '17:59', text: '想问一下 https://rice.xjdao.net/ 是咋们的网页吗？好像有点问题，点击 github 好像跳转到另一个项目去了', to: 'c2' },
+    { id: 'm29', chat: HACK, who: '群里', time: '19:05', text: '还没有签到的朋友们，可以直接去自己的酒店，然后明天上午10点前来大理玩场签到领物资。', to: 'c3' },
+    { id: 'm32', chat: HACK, who: '群里', time: '21:10', text: '提醒📣：明天10点大理玩场集合！ 10:30正式开始，大家早点到哦～～～', to: 'c3' },
+  ],
+  sections: [['now', '现在处理'], ['reply', '今天回'], ['ship', '要发的货'], ['xj', '乡建群里']],
+  cards: [
+    { id: 'a1', sec: 'now', title: '老客户催蜂蜜发货', who: '王姐', chat: '私聊', cat: '订单', reason: ['催过', true], src: 'sample', ev: ['m4', 'm12'],
+      drafts: ['王姐，不好意思让您久等了！蜂蜜今天下午 4 点前发出，发了把单号给您。', '王姐，今天一定发，走顺丰，明后天能到，阿姨等急了吧。', '王姐抱歉拖了两天，今天发出，这次给阿姨多放一小瓶槐花蜜。'] },
+    { id: 'a2', sec: 'now', title: '11 月对账，还差 3 笔没备注', who: '陈会计', chat: '私聊', cat: '对账', reason: ['今天 17:00 截止', true], src: 'sample', ev: ['m8'],
+      drafts: ['陈姐，那 3 笔是蜂蜜老客户的货款，我 5 点前把名单和金额发你。', '收到，下午 4 点前补完备注。'] },
+    { id: 'a3', sec: 'now', title: '30 个孩子研学，要报价', who: '李老师', chat: '私聊', cat: '预订', reason: ['要你拍板', false], src: 'sample', ev: ['m5'],
+      drafts: ['李老师好，12 月 6 号可以。一天的研学含午饭和采摘，每人 128 元，30 个孩子我们安排 3 位老师带。今晚把行程单发您。', '李老师，可以做。想先确认一下孩子年级和是否需要接送，我好报准价格。'] },
+    { id: 'b1', sec: 'reply', title: '元旦两间房住两晚', who: '周先生', chat: '私聊', cat: '预订', reason: ['等了 1 天', false], src: 'sample', ev: ['m31'],
+      drafts: ['周先生您好，元旦两间房还有，两晚一共 960 元，含早饭。需要的话我先给您留着。', '还有的，您几位入住？我把房间照片发您看看。'] },
+    { id: 'b2', sec: 'reply', title: '新米 2 袋寄昆明', who: '张阿姨', chat: '蜂蜜老客户群', cat: '订单', reason: ['群里问你', false], src: 'sample', ev: ['m14'],
+      drafts: ['张阿姨，新米有的，2 袋 5 斤装寄昆明一共 136 元含运费，您转好我明天发。'] },
+    { id: 'c1', sec: 'xj', title: 'Qijin 提醒大家 1 号退房 → 一张谢谢卡', who: 'Qijin', chat: HACK, cat: '乡建', src: 'real', ev: ['m19', 'm20'], link: ['在官网看谢谢卡', '/thanks'] },
+    { id: 'c2', sec: 'xj', title: 'rice.xjdao.net 的链接跳错了 → 一个求助任务', who: 'Hui', chat: HACK, cat: '乡建', src: 'real', ev: ['m27'], link: ['在官网看这个求助', '/tasks?tab=help'],
+      drafts: ['@Hui 我们看了一下，链接确实跳错了，已经记成任务，修好回你。'] },
+    { id: 'c3', sec: 'xj', title: '明天 10 点大理玩场集合 → 进了今天的日报', who: '群里', chat: HACK, cat: '乡建', src: 'real', ev: ['m29', 'm32'], link: ['在官网看 11-27 日报', '/daily/2026-11-27'] },
+  ],
+  ledger: [
+    { item: '百花蜜 2 斤装', who: '王姐', qty: '× 3', to: '杭州', st: ['待发', 'neutral'] },
+    { item: '新米 5 斤装', who: '张阿姨', qty: '× 2', to: '昆明', st: ['待付', 'neutral'] },
+  ],
+  waiting: [
+    { who: '顺丰张师傅', text: '我问：明天上门取件能到几点？', days: '等了 1 天' },
+    { who: '印刷厂', text: '我问：礼盒样品寄出了吗？', days: '该催了', hot: true },
+  ],
+};
+</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app = $('#app'), main = $('#main'), aside = $('#aside');
+const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MSG = Object.fromEntries(DEMO.messages.map(m => [m.id, m]));
+const CARDS = DEMO.cards;
+const done = new Set();
+const groupCount = new Set(DEMO.messages.filter(m => m.chat !== '私聊').map(m => m.chat)).size;
+const dmCount = new Set(DEMO.messages.filter(m => m.chat === '私聊').map(m => m.who)).size;
+
+const avatar = (name, grp) => `<span class="av ${grp ? 'grp' : ''}" aria-hidden="true">${esc(grp ? '群' : [...name][0])}</span>`;
+const msgRow = (m, i) => `<div class="wx-msg" ${m.noise ? 'data-noise' : ''} style="--i:${i}">
+  ${avatar(m.who)}
+  <div><div class="wx-msg__who"><b>${esc(m.who)}</b> · ${esc(m.chat)}</div><div class="wx-msg__text">${esc(m.text)}</div></div>
+  <span class="wx-msg__time">${esc(m.time)}</span></div>`;
+const srcTag = c => c.src === 'sample' ? '<span class="xj-sample-tag">示例</span>'
+  : '<span class="xj-badge xj-badge--tint">群里原话</span>';
+
+/* ---------- 整理前 ---------- */
+function renderRaw() {
+  app.dataset.view = 'raw';
+  main.innerHTML = `
+    <p class="date">${DEMO.date}</p>
+    <h1 class="headline">今天收到 ${DEMO.messages.length} 条消息</h1>
+    <p class="subline">来自 ${groupCount} 个群、${dmCount} 个私聊</p>
+    <div class="xj-card wx-stream" id="stream" style="padding:4px 0">
+      <div class="wx-stream__body">${DEMO.messages.map(msgRow).join('')}</div>
+      <div class="wx-stream__more">订单、预订、对账、接龙、闲聊混在一起</div>
+    </div>
+    <div class="sortbar"><button class="xj-btn xj-btn--lg xj-btn--primary xj-btn--block" id="sortBtn">帮我整理</button></div>`;
+  aside.innerHTML = `<div class="xj-section-title"><h2>这是谁的微信</h2></div>
+    <div class="xj-card xj-card--tint" style="font-size:var(--xj-font-small);color:var(--xj-text-soft)">
+      一个合作社负责人周五一天的微信：卖蜂蜜和新米，接研学和民宿，还在乡建黑客松群里。<br>
+      <span class="xj-sample-tag" style="margin-top:8px">示例</span> 小店主的日常是编写的；
+      <span class="xj-badge xj-badge--tint" style="margin-top:8px">群里原话</span> 来自黑客松参赛者群，已登记同意。</div>`;
+  const stream = $('#stream');
+  $('#sortBtn').onclick = () => {
+    if (reduce()) return renderSorted();
+    const b = $('#sortBtn'); b.disabled = true; b.textContent = '正在整理…';
+    stream.classList.add('is-sorting');
+  };
+  stream.addEventListener('animationend', e => { if (e.animationName === 'wx-stream-out') renderSorted(); });
+}
+
+/* ---------- 整理后 ---------- */
+function cardHtml(c) {
+  const ev = c.ev.map(id => MSG[id]);
+  const last = c.src === 'real' ? ev[0] : ev[ev.length - 1];   // 示例卡引最新一句（催的那句），真实卡引发起的那句
+  const reason = c.reason ? `<span class="xj-badge ${c.reason[1] ? 'xj-badge--hot' : 'xj-badge--neutral'}">${esc(c.reason[0])}</span>` : '';
+  const isDone = done.has(c.id);
+  return `<div class="xj-card wx-card ${isDone ? 'is-done' : ''}" id="card-${c.id}">
+    ${avatar(c.who)}
+    <div>
+      <div class="wx-card__top"><h3 class="wx-card__title">${esc(c.title)}</h3>${reason}</div>
+      <p class="wx-card__ev">「${esc(last.text)}」</p>
+      <div class="wx-card__meta"><span>${esc(c.who)} · ${esc(c.chat === '私聊' ? '私聊' : c.chat)} · ${esc(c.cat)}</span>${srcTag(c)}
+        <span class="wx-card__from">来自 ${ev.length} 条消息</span></div>
+      <div class="wx-card__acts">
+        ${c.drafts && !isDone ? `<button class="xj-btn xj-btn--secondary xj-btn--sm" onclick="openDraft('${c.id}')">起草回复</button>` : ''}
+        ${c.link ? `<a class="xj-link" style="min-height:44px;display:inline-flex;align-items:center" href="${c.link[1]}">${esc(c.link[0])} ›</a>` : ''}
+        <button class="xj-btn xj-btn--text" onclick="toggleEv('${c.id}', this)" aria-expanded="false">看原话</button>
+        <button class="xj-btn xj-btn--text" onclick="toggleDone('${c.id}')">${isDone ? '撤回' : '已办'}</button>
+      </div>
+    </div>
+    <div class="evid xj-rise-in" id="ev-${c.id}" hidden>${ev.map(msgRow).join('')}</div>
+  </div>`;
+}
+function headHtml() {
+  const left = CARDS.filter(c => !done.has(c.id));
+  const nowN = left.filter(c => c.sec === 'now').length;
+  const dueN = left.filter(c => c.reason && c.reason[1] && /截止|到期/.test(c.reason[0])).length;
+  return `<div class="headrow wx-sec" style="--s:0"><div>
+      <p class="date">${DEMO.date}</p>
+      <h1 class="headline">${DEMO.messages.length} 条消息 → <em>${left.length}</em> 件事</h1>
+      <p class="subline soft">${nowN} 件现在处理 · 今天到期 ${dueN} · ${DEMO.ledger.length} 单要发货</p></div>
+    <button class="xj-btn xj-btn--text" onclick="renderRaw()">重新演示 ↺</button></div>`;
+}
+function renderSorted() {
+  app.dataset.view = 'sorted';
+  let html = `<div id="head">${headHtml()}</div>`;
+  DEMO.sections.forEach(([k, label], i) => {
+    if (k === 'ship') {
+      html += `<section class="wx-sec" style="--s:${i + 1}"><div class="xj-section-title"><h2>${label}</h2><span class="n">${DEMO.ledger.length}</span></div>
+        <div class="xj-card list-card"><table class="wx-ledger">${DEMO.ledger.map(r => `<tr><td class="item">${esc(r.item)}<small>${esc(r.who)}</small></td>
+          <td class="qty">${esc(r.qty)}</td><td>${esc(r.to)}</td><td class="st"><span class="xj-badge xj-badge--${r.st[1]}">${esc(r.st[0])}</span></td></tr>`).join('')}</table></div></section>`;
+      return;
+    }
+    const list = DEMO.cards.filter(c => c.sec === k);
+    html += `<section class="wx-sec" style="--s:${i + 1}"><div class="xj-section-title"><h2>${label}</h2><span class="n">${list.length}</span></div>
+      <div class="cards">${list.map(cardHtml).join('')}</div>
+      ${k === 'xj' ? '<p class="subline" style="margin-top:12px">同一套整理，用在乡建群里：帮忙 → 谢谢卡，求助 → 任务，动态 → 日报。</p>' : ''}</section>`;
+  });
+  main.innerHTML = html;
+  aside.innerHTML = `<section class="wx-sec" style="--s:2"><div class="xj-section-title"><h2>等对方</h2><span class="n">${DEMO.waiting.length}</span></div>
+    <div class="xj-card list-card">${DEMO.waiting.map(w => `<div class="crow">${avatar(w.who)}<div class="ct"><span class="ctt">${esc(w.who)}</span><span class="csub">${esc(w.text)}</span></div>
+      <span class="xj-badge ${w.hot ? 'xj-badge--hot' : 'xj-badge--neutral'}">${esc(w.days)}</span></div>`).join('')}</div></section>
+    <section class="wx-sec" style="--s:3"><div class="xj-section-title"><h2>知道就行</h2><span class="n">1</span></div>
+    <div class="xj-card list-card"><div class="crow">${avatar('津')}<div class="ct"><span class="ctt">今晚有免费的生态和土地主题放映</span><span class="csub">津宝小废物 · 黑客松参赛者群</span></div>
+      <span class="xj-badge xj-badge--tint">群里原话</span></div></div></section>`;
+}
+function toggleEv(id, btn) {
+  const el = $('#ev-' + id); el.hidden = !el.hidden;
+  btn.textContent = el.hidden ? '看原话' : '收起原话'; btn.setAttribute('aria-expanded', String(!el.hidden));
+}
+function toggleDone(id) {
+  done.has(id) ? done.delete(id) : done.add(id);
+  const c = DEMO.cards.find(x => x.id === id);
+  const old = $('#card-' + id); const tmp = document.createElement('div'); tmp.innerHTML = cardHtml(c); old.replaceWith(tmp.firstElementChild);
+  const h = $('#head'); h.innerHTML = headHtml(); h.firstElementChild.style.animation = 'none';
+}
+
+/* ---------- 起草回复 → 复制 → 打开微信 ---------- */
+let pick = 0, copied = false, copyTimer = 0;
+function openDraft(id) {
+  const c = DEMO.cards.find(x => x.id === id); pick = 0; copied = false;
+  $('#layer').innerHTML = `<div class="scrim" onclick="if(event.target===this)closeDraft()">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <div class="sheet__head"><h3 id="dTitle">回复 ${esc(c.who)}</h3><button class="xj-btn xj-btn--text" onclick="closeDraft()">关闭</button></div>
+      <p class="sheet__sub">${esc(c.title)} · 挑一条</p>
+      <div class="drafts">${c.drafts.map((d, i) => `<button class="xj-copy-preview" aria-pressed="${i === 0}" onclick="pickDraft(${i})">${esc(d)}</button>`).join('')}</div>
+      <button class="xj-btn xj-btn--lg xj-btn--primary xj-btn--block xj-copy-btn" id="copyBtn" onclick="copyDraft('${id}')">${COPY}复制这条</button>
+      <button class="xj-btn xj-btn--secondary xj-btn--block" id="wxBtn" disabled onclick="openWeixin()">打开微信，粘贴发给${esc(c.who.replace(/^@/, ''))}</button>
+      <p class="sheet__hint" id="wxHint">演示里不会真的发出。真实使用时由你在微信里粘贴、自己按发送。</p>
+      <div class="xj-card xj-card--tint later"><b>以后</b>乡建 DAO 认证企业微信后，任务指派、谢谢卡、日报可以直接推到成员的个人微信里，不用复制。</div>
+    </div></div>`;
+  $('#copyBtn').focus();
+}
+function closeDraft() { $('#layer').innerHTML = ''; clearTimeout(copyTimer); }
+function pickDraft(i) {
+  pick = i; document.querySelectorAll('.xj-copy-preview').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+}
+async function copyDraft(id) {
+  const text = DEMO.cards.find(x => x.id === id).drafts[pick];
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); }
+  if (!ok) return toast('没复制成功，长按文字手动复制', true);
+  const b = $('#copyBtn'); b.dataset.copied = ''; b.innerHTML = CHECK + '已复制，去微信粘贴';
+  $('#wxBtn').disabled = false;
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => { const x = $('#copyBtn'); if (x) { delete x.dataset.copied; x.innerHTML = COPY + '复制这条'; } }, 2000);
+}
+function openWeixin() {
+  $('#wxHint').textContent = '没打开的话，手动切到微信粘贴即可。演示里不会真的发出。';
+  location.href = 'weixin://';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDraft(); });
+
+function toast(msg, err) {
+  const h = $('#toastHost'); h.innerHTML = `<div class="xj-toast ${err ? 'xj-toast--error' : ''}">${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => h.innerHTML = '', 2400);
+}
+/^#today\?sorted=1/.test(location.hash) ? renderSorted() : renderRaw();
+</script>
+</body>
+</html>

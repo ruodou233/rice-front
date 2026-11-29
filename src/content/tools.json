@@ -30,6 +30,18 @@
       "sample": false
     },
     {
+      "id": "work-wechat-helper",
+      "name": "微信需求助手",
+      "desc": "群里的需求一句话变成任务（演示版）",
+      "by": "本队",
+      "edition": "第二届·大理",
+      "mine": true,
+      "cover": null,
+      "links": [{ "label": "打开", "url": "/works/wechat-helper/index.html" }],
+      "report": null,
+      "sample": false
+    },
+    {
       "id": "work-patrol-robot",
       "name": "多功能巡田机器人",
       "desc": "帮农人巡田的机器人",
