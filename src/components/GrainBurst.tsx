@@ -19,8 +19,8 @@ type Props = {
 const EASE_OUT = 'cubic-bezier(.2, .8, .2, 1)'
 const EASE_IN_OUT = 'cubic-bezier(.4, 0, .2, 1)'
 const EASE_SPRING = 'cubic-bezier(.34, 1.4, .64, 1)'
-const RICE_PATH = 'M5 .8C7.9 2.6 9.2 6.4 8.6 10.2 8.1 13.4 6.6 15.2 5 15.2S1.9 13.4 1.4 10.2C.8 6.4 2.1 2.6 5 .8Z'
-const GERM_PATH = 'M3.6 12.6c.5.9 1 1.3 1.4 1.3'
+export const RICE_PATH = 'M5 .8C7.9 2.6 9.2 6.4 8.6 10.2 8.1 13.4 6.6 15.2 5 15.2S1.9 13.4 1.4 10.2C.8 6.4 2.1 2.6 5 .8Z'
+export const GERM_PATH = 'M3.6 12.6c.5.9 1 1.3 1.4 1.3'
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
 const format = (n: number) => n.toLocaleString('en-US')

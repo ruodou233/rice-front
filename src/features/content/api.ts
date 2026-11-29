@@ -10,8 +10,13 @@ import thanksJson from '~/content/thanks.json'
 import tipsJson from '~/content/tips.json'
 import toolsJson from '~/content/tools.json'
 import vendorsJson from '~/content/vendors.json'
+import relayJson from '~/content/relay.json'
 import { publicAttachmentUrl } from '~/lib/attachments'
 import { backend } from '~/lib/http'
+import { relayStats } from '~/features/relay/relay'
+import type { Relay } from '~/features/relay/relay'
+
+export type { Relay } from '~/features/relay/relay'
 
 // 只读 JSON，打包进服务端产物（12 号方案 §5.1）。新增一天的日报：把文件放进 src/content/daily/ 并在 dailyFiles 加一行。
 
@@ -136,6 +141,7 @@ const vendors = vendorsJson.vendors as Vendor[]
 const tips = tipsJson.tips as Tip[]
 const toolsApps = toolsJson.apps as { id: string; name: string; desc: string; url: string }[]
 const toolsWorks = toolsJson.works as ToolWork[]
+const relays = relayJson.relays as Relay[]
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -175,6 +181,14 @@ export function loadTip(id: string): Tip | null {
   return tips.find((tip) => tip.id === id) ?? null
 }
 
+export function loadRelays(): Relay[] {
+  return relays
+}
+
+export function loadRelay(id: string): Relay | null {
+  return relays.find((relay) => relay.id === id) ?? null
+}
+
 /** tools.json 手工应用（不带 logo，来源 manual）+ 真实作品，给入口卡首帧同步用。 */
 export function loadToolboxJson(): Toolbox {
   return {
@@ -206,6 +220,14 @@ export const getTips = createServerFn({ method: 'POST' }).handler(() => loadTips
 export const getTip = createServerFn({ method: 'POST' })
   .validator(object({ id: text(64, 1) }))
   .handler(({ data }) => loadTip(data.id))
+
+/** 按最后一棒日期倒序（13 批 5 §4.2：列表只按时间排）。 */
+export const listRelays = createServerFn({ method: 'POST' }).handler(() =>
+  [...loadRelays()].sort((a, b) => relayStats(b).lastAt.localeCompare(relayStats(a).lastAt)))
+
+export const getRelay = createServerFn({ method: 'POST' })
+  .validator(object({ id: text(64, 1) }))
+  .handler(({ data }) => loadRelay(data.id))
 
 type ApiApp = { id: string; name: string; position?: number | null; description?: string | null; url: string; logo: { url: string } | null }
 

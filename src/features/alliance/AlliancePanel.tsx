@@ -18,6 +18,7 @@ import { getAnnouncement, getAnnouncements, getFoundation, getGovernanceBody, ge
 import { ExchangeEntry } from './ExchangePage'
 import { BaishitongEntry } from '../baishitong/BaishitongEntry'
 import { YouthEntry } from '../youth/YouthPage'
+import { RelayEntry } from '../relay/RelayPages'
 import { ProposalComments } from './ProposalComments'
 import { useGovernanceList } from './useGovernanceList'
 import { errorMessage } from '~/lib/util'
@@ -52,6 +53,8 @@ export function AlliancePanel({ proposalStatus, onProposalStatusChange }: { prop
       <ExchangeEntry />
       {/* 想来乡村的年轻人入口卡（13 批 2 §3.3）：市集卡正下方。 */}
       <YouthEntry />
+      {/* 善意接力细行（13 批 5 §3 入口表）：年轻人卡下方，去 /relay。 */}
+      <RelayEntry />
     </section>
     <Announcements />
     <NodePreview />

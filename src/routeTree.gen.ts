@@ -41,6 +41,8 @@ import { Route as MeSettingsRouteImport } from './routes/me.settings'
 import { Route as MeTasksRouteImport } from './routes/me.tasks'
 import { Route as NodesNodeIdRouteImport } from './routes/nodes.$nodeId'
 import { Route as ProfileActorRouteImport } from './routes/profile.$actor'
+import { Route as RelayIndexRouteImport } from './routes/relay.index'
+import { Route as RelayIdRouteImport } from './routes/relay.$id'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
 import { Route as TasksTaskIdRouteImport } from './routes/tasks.$taskId'
 import { Route as TasksNewRouteImport } from './routes/tasks.new'
@@ -228,6 +230,16 @@ const ProfileActorRoute = ProfileActorRouteImport.update({
   path: '/profile/$actor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RelayIndexRoute = RelayIndexRouteImport.update({
+  id: '/relay/',
+  path: '/relay/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RelayIdRoute = RelayIdRouteImport.update({
+  id: '/relay/$id',
+  path: '/relay/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TasksIndexRoute = TasksIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -391,11 +403,13 @@ export interface FileRoutesByFullPath {
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
   '/profile/$actor': typeof ProfileActorRouteWithChildren
+  '/relay/$id': typeof RelayIdRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
   '/daily/': typeof DailyIndexRoute
   '/me/': typeof MeIndexRoute
+  '/relay/': typeof RelayIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/baishitong/$id': typeof AllianceBaishitongIdRoute
@@ -446,11 +460,13 @@ export interface FileRoutesByTo {
   '/me/posts': typeof MePostsRoute
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/relay/$id': typeof RelayIdRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance': typeof AllianceIndexRoute
   '/daily': typeof DailyIndexRoute
   '/me': typeof MeIndexRoute
+  '/relay': typeof RelayIndexRoute
   '/tasks': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/baishitong/$id': typeof AllianceBaishitongIdRoute
@@ -507,11 +523,13 @@ export interface FileRoutesById {
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
   '/profile/$actor': typeof ProfileActorRouteWithChildren
+  '/relay/$id': typeof RelayIdRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
   '/daily/': typeof DailyIndexRoute
   '/me/': typeof MeIndexRoute
+  '/relay/': typeof RelayIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/baishitong/$id': typeof AllianceBaishitongIdRoute
@@ -569,11 +587,13 @@ export interface FileRouteTypes {
     | '/me/tasks'
     | '/nodes/$nodeId'
     | '/profile/$actor'
+    | '/relay/$id'
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance/'
     | '/daily/'
     | '/me/'
+    | '/relay/'
     | '/tasks/'
     | '/alliance/announcements/$id'
     | '/alliance/baishitong/$id'
@@ -624,11 +644,13 @@ export interface FileRouteTypes {
     | '/me/posts'
     | '/me/tasks'
     | '/nodes/$nodeId'
+    | '/relay/$id'
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance'
     | '/daily'
     | '/me'
+    | '/relay'
     | '/tasks'
     | '/alliance/announcements/$id'
     | '/alliance/baishitong/$id'
@@ -684,11 +706,13 @@ export interface FileRouteTypes {
     | '/me/tasks'
     | '/nodes/$nodeId'
     | '/profile/$actor'
+    | '/relay/$id'
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance/'
     | '/daily/'
     | '/me/'
+    | '/relay/'
     | '/tasks/'
     | '/alliance/announcements/$id'
     | '/alliance/baishitong/$id'
@@ -734,7 +758,9 @@ export interface RootRouteChildren {
   EventsEventIdRoute: typeof EventsEventIdRoute
   NodesNodeIdRoute: typeof NodesNodeIdRoute
   ProfileActorRoute: typeof ProfileActorRouteWithChildren
+  RelayIdRoute: typeof RelayIdRoute
   DailyIndexRoute: typeof DailyIndexRoute
+  RelayIndexRoute: typeof RelayIndexRoute
   EventsCoopIdRoute: typeof EventsCoopIdRoute
   NodesNodeIdEventsRoute: typeof NodesNodeIdEventsRoute
   NodesNodeIdFundRoute: typeof NodesNodeIdFundRoute
@@ -969,6 +995,20 @@ declare module '@tanstack/react-router' {
       path: '/profile/$actor'
       fullPath: '/profile/$actor'
       preLoaderRoute: typeof ProfileActorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relay/': {
+      id: '/relay/'
+      path: '/relay'
+      fullPath: '/relay/'
+      preLoaderRoute: typeof RelayIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relay/$id': {
+      id: '/relay/$id'
+      path: '/relay/$id'
+      fullPath: '/relay/$id'
+      preLoaderRoute: typeof RelayIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tasks/': {
@@ -1304,7 +1344,9 @@ const rootRouteChildren: RootRouteChildren = {
   EventsEventIdRoute: EventsEventIdRoute,
   NodesNodeIdRoute: NodesNodeIdRoute,
   ProfileActorRoute: ProfileActorRouteWithChildren,
+  RelayIdRoute: RelayIdRoute,
   DailyIndexRoute: DailyIndexRoute,
+  RelayIndexRoute: RelayIndexRoute,
   EventsCoopIdRoute: EventsCoopIdRoute,
   NodesNodeIdEventsRoute: NodesNodeIdEventsRoute,
   NodesNodeIdFundRoute: NodesNodeIdFundRoute,
