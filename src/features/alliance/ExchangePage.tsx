@@ -1,8 +1,8 @@
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { createServerFn } from '@tanstack/react-start'
 import { Link } from '@tanstack/react-router'
-import { CalendarDays, ChevronRight, CloudOff, Gift, HandHelping, Info, MapPin, Store, Wheat, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { CalendarDays, ChevronRight, CloudOff, Gift, HandHelping, Info, MapPin, Plus, Store, Wheat, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 
 import { PriceTag } from '~/components/PriceTag'
 import { SampleTag } from '~/components/SampleTag'
@@ -18,6 +18,11 @@ import { authorDisplayName } from '~/lib/format'
 import type { PostView } from '~/lib/models'
 import { NodeCard } from '~/features/market/NodeCard'
 import { marketNodes, regionChips, regionOf } from '~/features/market/profile'
+import { useStoredSession } from '~/features/session/session'
+
+import { MyStallCard } from './MyStallCard'
+import { MyStallSheet } from './MyStallSheet'
+import { MY_STALLS_MAX, myStallExchangeItem, useMyStalls, type MyStallDraft } from './my-stalls'
 
 // 稻米能换什么（12 §4.2⑤、D §1–3）：活动 / 商品 / 任务走线上真实数据，摊位读 vendors.json。
 // 筛选与价格解析照 05（demo/05-稻米兑换目录）的 filterEvents / filterTasks / parsePrice，不重新发明规则。
@@ -44,6 +49,15 @@ export const EXCHANGE_TABS: readonly TabMeta[] = [
 
 const TAB_META: Record<ExchangeTab, TabMeta> = {
   nodes: EXCHANGE_TABS[0], events: EXCHANGE_TABS[1], goods: EXCHANGE_TABS[2], tasks: EXCHANGE_TABS[3], stalls: EXCHANGE_TABS[4],
+}
+
+/** 未登录时「登录后布置摊位」登录完回到摊位栏（14 §4.4 四种状态）。 */
+const STALL_RETURN_TO = '/alliance/exchange?tab=stalls'
+
+/** 减少动态时滚动不用 smooth（14 §4.5 M2）。 */
+function reducedMotion() {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 /** 「去换」的站内目标（12 §3.3、D §3.3）。摊位示例条目没有目标，点了只弹 toast。 */
@@ -263,9 +277,47 @@ export function ExchangePage({ data, tab, region, onTabChange, onRegionChange, o
   const { toast, toastNode } = useToast()
   // 新列表从胶囊所在方向进来 8px（D §7 M4）；首次进入只淡入。
   const [dir, setDir] = useState<'' | 'left' | 'right'>('')
+
+  // 14 §4.4：摊主是当前登录账号，自己的摊位只在浏览器里读（localStorage 按 did 分键）。
+  const { session } = useStoredSession()
+  const { stalls: myStalls, add: addStall, remove: removeStall } = useMyStalls(session?.user.did ?? null)
+  const [composing, setComposing] = useState(false)
+  const [placedId, setPlacedId] = useState<string | null>(null)
+  const stallTop = useRef<HTMLButtonElement>(null)
+  const placedTimer = useRef<number | null>(null)
+  useEffect(() => () => { if (placedTimer.current) window.clearTimeout(placedTimer.current) }, [])
+
   const list = tab === 'nodes' ? null : data[tab]
   const meta = TAB_META[tab]
   const EmptyIcon = meta.icon
+  const myItems = tab === 'stalls' ? myStalls.map(myStallExchangeItem) : []
+  const stallFull = myStalls.length >= MY_STALLS_MAX
+
+  // 摆上摊位：写 localStorage → 关弹层 → 滚到摊位栏顶 → 新卡落下（M2）→ toast。
+  const placeStall = (draft: MyStallDraft): boolean => {
+    const stall = addStall(draft)
+    if (!stall) { toast('这台手机存不了，换个浏览器试试', 'error'); return false }
+    setComposing(false)
+    setPlacedId(stall.id)
+    if (placedTimer.current) window.clearTimeout(placedTimer.current)
+    placedTimer.current = window.setTimeout(() => setPlacedId((current) => current === stall.id ? null : current), 1300)
+    stallTop.current?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' })
+    toast('摊位摆好了')
+    return true
+  }
+
+  // 撤下：不用 confirm，点了直接删（小项目不做撤销）。
+  const takeDown = (id: string) => {
+    removeStall(id)
+    setPlacedId((current) => current === id ? null : current)
+    toast('已撤下，可以重新布置')
+  }
+
+  const stallAction = (ref?: Ref<HTMLButtonElement>) => session
+    ? <button ref={ref} type="button" className="xj-btn xj-btn--primary xj-btn--lg xj-btn--block xj-stall-open" disabled={stallFull} onClick={() => setComposing(true)}>
+      <Plus size={20} strokeWidth={1.75} aria-hidden="true" />布置我的摊位
+    </button>
+    : <Link to="/login" search={{ returnTo: STALL_RETURN_TO }} className="xj-btn xj-btn--secondary xj-btn--lg xj-btn--block xj-stall-open">登录后布置摊位</Link>
 
   // 「节点」栏是静态 JSON（29 个，按 JSON 原顺序），地区胶囊只在节点栏显示（13 总方案 §2.1）。
   const marketNodeList = marketNodes()
@@ -288,8 +340,14 @@ export function ExchangePage({ data, tab, region, onTabChange, onRegionChange, o
       .find((key) => data[key].items.length > 0)
 
   const notice = tab === 'stalls'
-    ? <p className="xj-vendor-notice"><Info size={18} strokeWidth={1.75} aria-hidden="true" /><span>摊位由节点自己填，路演现场以实际为准。</span></p>
+    ? <p className="xj-vendor-notice"><Info size={18} strokeWidth={1.75} aria-hidden="true" /><span>摊位由节点和大家自己填，路演现场以实际为准。</span></p>
     : null
+
+  const nextButton = nextWithItems
+    ? <button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={() => changeTab(nextWithItems)}>看看别的</button>
+    : null
+  // 自己的摊位都撤下、示例也不在时，空状态里也放一个「布置我的摊位」（14 §4.4）。
+  const emptyActions = tab === 'stalls' ? <>{stallAction()}{nextButton}</> : nextButton ?? undefined
 
   return <div className="page xj-exchange-page">
     <header className="xj-exchange-head">
@@ -312,9 +370,11 @@ export function ExchangePage({ data, tab, region, onTabChange, onRegionChange, o
     <div className="xj-chip-row xj-exchange-tabs" role="group" aria-label="兑换分类">
       {EXCHANGE_TABS.map(({ key, label }) => {
         const column = key === 'nodes' ? { items: filteredNodes, error: '' } : data[key]
+        // 「摊位」条数加上自己摆的（14 §4.4）；首页「乡建市集」格的计数不走这里，保持原口径。
+        const mine = key === 'stalls' ? myStalls.length : 0
         return <button key={key} type="button" className="xj-chip" aria-pressed={tab === key} onClick={() => changeTab(key)}>
           {label}
-          {column.error ? null : <small>{column.items.length}</small>}
+          {column.error ? null : <small>{column.items.length + mine}</small>}
         </button>
       })}
     </div>
@@ -336,6 +396,8 @@ export function ExchangePage({ data, tab, region, onTabChange, onRegionChange, o
           <Link to="/alliance/youth" className="xj-link xj-youth-link">有 5 个节点在找人 → 想来乡村的年轻人</Link>
         </>
         : <>
+          {tab === 'stalls' && stallAction(stallTop)}
+          {tab === 'stalls' && session && stallFull ? <p className="xj-field-note xj-stall-full-note">最多摆 {MY_STALLS_MAX} 个摊位，撤下一个再摆</p> : null}
           {notice}
           {list!.error
             ? <div className="xj-exchange-fail">
@@ -347,17 +409,21 @@ export function ExchangePage({ data, tab, region, onTabChange, onRegionChange, o
                 actions={<button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={onRetry}>重试</button>}
               />
             </div>
-            : list!.items.length
-              ? <div className="xj-card-stack">{list!.items.map((item) => <TradeCard key={item.id} tab={tab} item={item} onSample={() => toast('这是示例，不会真的转出')} />)}</div>
+            : myItems.length + list!.items.length
+              ? <div className="xj-card-stack">
+                {myItems.map((item) => <MyStallCard key={item.id} item={item} placed={item.id === placedId} onRemove={() => takeDown(item.id)} />)}
+                {list!.items.map((item) => <TradeCard key={item.id} tab={tab} item={item} onSample={() => toast('这是示例，不会真的转出')} />)}
+              </div>
               : <EmptyState
                 className="xj-empty xj-exchange-empty"
                 icon={<span className="xj-empty__icon"><EmptyIcon size={40} strokeWidth={1.75} aria-hidden="true" /></span>}
                 title="这一栏暂时没有"
                 description={meta.empty}
-                actions={nextWithItems ? <button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={() => changeTab(nextWithItems)}>看看别的</button> : undefined}
+                actions={emptyActions}
               />}
         </>}
     </div>
+    {composing && session ? <MyStallSheet onSubmit={placeStall} onClose={() => setComposing(false)} /> : null}
     {toastNode}
   </div>
 }

@@ -2150,3 +2150,38 @@ textarea.xj-input { padding: 12px 16px; min-height: 96px; resize: vertical; line
 @media (prefers-reduced-motion: reduce) {
   .xj-relay-grain, .xj-relay-row__body, .xj-relay-knot, .xj-relay-strip { animation-delay: 0ms !important; }
 }
+
+/* ============================================================
+   14 批 2 · 布置我的摊位（总方案 §3「布置摊位」、14 §4.4、§4.5 M2）
+   自己的摊位卡：左侧强调竖条 + 「我的」；表单复用 Sheet / xj-input / xj-chip / xj-field。
+   ============================================================ */
+
+/* 摊位栏顶部通栏按钮：与下面的提示条隔 12 */
+.xj-stall-open { margin-bottom: 12px; }
+.xj-stall-full-note { margin: -4px 0 12px; }
+
+/* 我的摊位卡：结构同 D 稿无封面卡，白卡内边距自己给（不留「去换」） */
+.xj-stall-mine { padding: 20px 20px 20px 24px; overflow: hidden; }
+.xj-stall-mine .xj-exchange-trade__title-row { align-items: flex-start; }
+
+/* 弹层表单：字段之间 20；价格框右侧单位「稻米」贴在框里 */
+.xj-stall-form { display: grid; gap: 20px; }
+.xj-stall-submit { display: grid; gap: 12px; }
+.xj-stall-price { display: flex; align-items: center; gap: 12px; }
+.xj-stall-price__wrap { position: relative; }
+.xj-stall-price .xj-input { width: 200px; padding-right: 64px; }
+.xj-stall-price .xj-input:disabled { background: var(--xj-surface-soft); color: var(--xj-muted); }
+.xj-stall-price__unit { position: absolute; right: 16px; top: 50%; translate: 0 -50%; font-size: var(--xj-font-small); color: var(--xj-muted); pointer-events: none; }
+
+/* M2「摆上」：整卡 360ms 落下 + 520–1300ms 底色由浅绿退回白；价格签 280ms 后盖印 */
+.xj-stall-mine[data-placed] { animation: xj-stall-drop 360ms var(--xj-ease-spring) both, xj-stall-glow 780ms var(--xj-ease-in-out) 520ms both; }
+.xj-stall-mine[data-placed] .xj-price-tag { animation: xj-stall-stamp 240ms var(--xj-ease-out) 280ms both; }
+@keyframes xj-stall-drop { from { opacity: 0; transform: translateY(-28px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+@keyframes xj-stall-stamp { from { opacity: 0; transform: scale(1.35) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes xj-stall-glow { from { background: var(--xj-tint-strong); } to { background: var(--xj-surface); } }
+
+/* 减少动态：只淡入，价格签不盖印（M2 降级） */
+@media (prefers-reduced-motion: reduce) {
+  .xj-stall-mine[data-placed] { animation: xj-fade-in var(--xj-dur-state) var(--xj-ease-out) both; }
+  .xj-stall-mine[data-placed] .xj-price-tag { animation: none; }
+}
