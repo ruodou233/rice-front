@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>微信需求助手</title>
+<title>乡建助手</title>
 <style>
 :root {
   --xj-bg: #F5F3EC; --xj-surface: #FFFEFA; --xj-surface-soft: #ECECE6; --xj-surface-tint: #EEF3DF;
   --xj-text: #173D2F; --xj-text-soft: #52675E; --xj-muted: #63776B; --xj-accent: #1F5B43;
   --xj-line: #E2E2DA; --xj-line-strong: #CFD5CC; --xj-error: #A63E3E;
-  --xj-grain: #B87D2B; --xj-grain-bg: #FBF4E6; --xj-tint-strong: #DBE9CC;
-  --xj-grain-deep: #8A5A17; --xj-accent-press: #184A36;
-  --xj-font-caption: 16px; --xj-font-small: 17px; --xj-font-body: 20px; --xj-font-lead: 22px; --xj-font-heading: 26px;
+  --xj-grain: #B87D2B; --xj-grain-bg: #FBF4E6; --xj-tint-strong: #DBE9CC; --xj-grain-deep: #8A5A17; --xj-accent-press: #184A36;
+  --xj-font-caption: 16px; --xj-font-small: 17px; --xj-font-body: 20px; --xj-font-lead: 22px; --xj-font-heading: 26px; --xj-font-display: 40px;
   --xj-radius-sm: 12px; --xj-radius-md: 16px; --xj-radius-pill: 999px;
   --xj-shadow-card: 0 1px 2px rgba(23,61,47,.05), 0 4px 16px rgba(23,61,47,.06);
   --xj-shadow-float: 0 2px 6px rgba(23,61,47,.06), 0 10px 28px rgba(23,61,47,.12);
   --xj-focus-ring: 0 0 0 2px var(--xj-bg), 0 0 0 5px var(--xj-accent);
   --xj-ease-out: cubic-bezier(.2,.8,.2,1); --xj-ease-in-out: cubic-bezier(.4,0,.2,1); --xj-ease-spring: cubic-bezier(.34,1.4,.64,1);
   --xj-dur-press: 120ms; --xj-dur-micro: 160ms; --xj-dur-state: 240ms;
-  --xj-section-gap: 32px; --xj-card-gap: 12px; --xj-card-pad: 20px; --xj-page-gutter: 16px; --xj-tap: 44px; --xj-btn-h: 52px; --xj-tap-primary: 60px;
+  --xj-tap: 44px; --xj-btn-h: 52px; --xj-tap-primary: 60px;
+  --xa-pad: 16px; --xa-gap: 10px; --xa-hour: 40px;
   color: var(--xj-text); background: var(--xj-bg);
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
 }
@@ -26,157 +26,316 @@
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--xj-bg); color: var(--xj-text); font-size: var(--xj-font-body); line-height: 1.65; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--xj-bg); color: var(--xj-text); font-size: var(--xj-font-body); line-height: 1.6; -webkit-text-size-adjust: 100%; }
 button { font: inherit; color: inherit; cursor: pointer; }
-h1, h2, h3, p { margin: 0; }
+h1, h2, h3, p, ol, ul { margin: 0; }
 :is(button, a, [tabindex]):focus-visible { outline: none; box-shadow: var(--xj-focus-ring); }
-.xj-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+svg.ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- 返回条 ---------- */
-.backbar { height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 var(--xj-page-gutter); background: #fff; color: var(--xj-accent); font-size: 17px; font-weight: 600; line-height: 1; text-decoration: none; border-bottom: 1px solid var(--xj-line); }
+.backbar { height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 16px; background: #fff; color: var(--xj-accent); font-size: 17px; font-weight: 600; line-height: 1; text-decoration: none; border-bottom: 1px solid var(--xj-line); }
 .backbar:is(:hover, :active) { text-decoration: underline; text-underline-offset: 4px; }
 
-/* ---------- A 稿公共类（照抄） ---------- */
+/* ---------- A 稿公共类 ---------- */
 .xj-btn { min-height: var(--xj-btn-h); padding: 0 24px; border: 0; border-radius: var(--xj-radius-pill); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: var(--xj-font-body); font-weight: 680; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
-  transition: background-color var(--xj-dur-micro) var(--xj-ease-in-out), color var(--xj-dur-micro) var(--xj-ease-in-out), box-shadow var(--xj-dur-micro) var(--xj-ease-in-out), transform var(--xj-dur-press) var(--xj-ease-out);
-  -webkit-tap-highlight-color: transparent; }
+  font-size: var(--xj-font-body); font-weight: 680; line-height: 1; white-space: nowrap; text-decoration: none;
+  transition: background-color var(--xj-dur-micro) var(--xj-ease-in-out), color var(--xj-dur-micro) var(--xj-ease-in-out), transform var(--xj-dur-press) var(--xj-ease-out); -webkit-tap-highlight-color: transparent; }
 .xj-btn:active:not(:disabled) { transform: scale(.98); }
 .xj-btn--lg { min-height: var(--xj-tap-primary); }
-.xj-btn--sm { min-height: var(--xj-tap); padding: 0 18px; }
+.xj-btn--sm { min-height: var(--xj-tap); padding: 0 18px; font-size: var(--xj-font-small); }
 .xj-btn--block { width: 100%; }
 .xj-btn--primary { background: var(--xj-accent); color: #fff; }
 .xj-btn--primary:is(:hover, :active):not(:disabled) { background: var(--xj-accent-press); }
 .xj-btn--secondary { background: var(--xj-surface); color: var(--xj-accent); box-shadow: inset 0 0 0 1px var(--xj-line-strong); }
 .xj-btn--secondary:is(:hover, :active):not(:disabled) { background: var(--xj-surface-tint); }
-.xj-btn--text { min-height: var(--xj-tap); min-width: var(--xj-tap); padding: 0 8px; background: transparent; color: var(--xj-accent); font-weight: 600; }
+.xj-btn--text { min-height: var(--xj-tap); min-width: var(--xj-tap); padding: 0 8px; background: transparent; color: var(--xj-accent); font-weight: 600; font-size: var(--xj-font-small); }
 .xj-btn--text:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
 .xj-btn:disabled { background: var(--xj-surface-soft); color: var(--xj-muted); box-shadow: none; cursor: not-allowed; }
-.xj-btn--text:disabled { background: transparent; }
-
 .xj-badge, .xj-sample-tag { flex: none; height: 28px; padding: 0 10px; border-radius: var(--xj-radius-pill); display: inline-flex; align-items: center; gap: 4px;
-  font-size: var(--xj-font-caption); font-weight: 600; line-height: 1; white-space: nowrap; cursor: default; user-select: none; }
+  font-size: var(--xj-font-caption); font-weight: 600; line-height: 1; white-space: nowrap; user-select: none; }
 .xj-badge--neutral { background: var(--xj-surface-soft); color: var(--xj-text-soft); }
 .xj-badge--grain { background: var(--xj-grain-bg); color: var(--xj-grain-deep); }
 .xj-badge--tint { background: var(--xj-surface-tint); color: var(--xj-accent); }
-.xj-badge--hot { background: transparent; color: var(--xj-error); box-shadow: inset 0 0 0 1px var(--xj-error); }   /* 本页新增：催过 / 到期 */
+.xj-badge--hot { background: transparent; color: var(--xj-error); box-shadow: inset 0 0 0 1px var(--xj-error); }
 .xj-sample-tag { background: transparent; color: var(--xj-text-soft); box-shadow: inset 0 0 0 1px var(--xj-line-strong); }
-
-.xj-chip { flex: none; min-height: var(--xj-tap); padding: 0 18px; border: 0; border-radius: var(--xj-radius-pill); display: inline-flex; align-items: center; gap: 6px;
-  background: var(--xj-surface); color: var(--xj-text); box-shadow: inset 0 0 0 1px var(--xj-line-strong); font-size: var(--xj-font-body); font-weight: 600; line-height: 1; white-space: nowrap;
-  transition: background-color var(--xj-dur-micro) var(--xj-ease-in-out), color var(--xj-dur-micro) var(--xj-ease-in-out), transform var(--xj-dur-press) var(--xj-ease-out); }
-.xj-chip:hover { background: var(--xj-surface-tint); }
-.xj-chip:active { transform: scale(.96); background: var(--xj-tint-strong); }
-.xj-chip[aria-current="page"] { background: var(--xj-accent); color: #fff; box-shadow: none; }
-
-.xj-card { position: relative; min-width: 0; padding: var(--xj-card-pad); border-radius: var(--xj-radius-md); background: var(--xj-surface); box-shadow: var(--xj-shadow-card); }
+.xj-card { position: relative; min-width: 0; padding: var(--xa-pad); border-radius: var(--xj-radius-md); background: var(--xj-surface); box-shadow: var(--xj-shadow-card); }
 .xj-card--tint { background: var(--xj-surface-tint); box-shadow: none; }
-.xj-section-title { margin: var(--xj-section-gap) 0 12px; min-height: var(--xj-tap); display: flex; align-items: center; gap: 8px; }
+.xj-section-title { margin: 28px 0 10px; min-height: var(--xj-tap); display: flex; align-items: center; gap: 8px; }
 .xj-section-title h2 { flex: 1; min-width: 0; font-size: var(--xj-font-lead); font-weight: 720; line-height: 1.3; }
 .xj-section-title .n { font-size: var(--xj-font-small); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
-.xj-link { color: var(--xj-accent); font-weight: 600; text-decoration: none; text-underline-offset: 4px; }
+.xj-link { color: var(--xj-accent); font-weight: 600; font-size: var(--xj-font-small); text-decoration: none; text-underline-offset: 4px; min-height: var(--xj-tap); display: inline-flex; align-items: center; background: none; border: 0; padding: 0 4px; }
 .xj-link:is(:hover, :active) { text-decoration: underline; }
-
 @keyframes xj-rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .xj-rise-in { animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) both; }
-
-.xj-toast { position: fixed; z-index: 80; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: min(360px, calc(100% - 32px)); min-height: 52px; padding: 0 20px;
-  border-radius: var(--xj-radius-pill); display: flex; align-items: center; gap: 10px; background: var(--xj-text); color: var(--xj-surface); box-shadow: var(--xj-shadow-float);
-  font-size: var(--xj-font-small); font-weight: 500; transform: translateX(-50%); animation: xj-toast-in var(--xj-dur-state) var(--xj-ease-out) both; }
+.xj-toast { position: fixed; z-index: 80; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); max-width: min(360px, calc(100% - 32px)); min-height: 52px; padding: 0 20px;
+  border-radius: var(--xj-radius-pill); display: flex; align-items: center; background: var(--xj-text); color: var(--xj-surface); box-shadow: var(--xj-shadow-float);
+  font-size: var(--xj-font-small); transform: translateX(-50%); animation: xj-toast-in var(--xj-dur-state) var(--xj-ease-out) both; }
 .xj-toast--error { background: var(--xj-error); }
 @keyframes xj-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
-
 .xj-copy-btn[data-copied] { background: var(--xj-tint-strong); color: var(--xj-accent); }
-.xj-copy-btn[data-copied]:is(:hover, :active) { background: var(--xj-tint-strong); }
 .xj-copy-btn__check { animation: xj-check-in var(--xj-dur-state) var(--xj-ease-spring) both; }
 @keyframes xj-check-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.xj-ledger-line { display: block; height: 4px; margin-top: 14px; border-top: 1px solid var(--xj-grain); border-bottom: 1px solid var(--xj-grain); opacity: .55; transform-origin: left center; }
 
-/* ---------- 布局 ---------- */
+/* ---------- 布局：手机 ---------- */
 .app { min-height: 100vh; }
-.side { padding: 12px var(--xj-page-gutter) 0; }
-.brand { display: flex; align-items: center; gap: 8px; min-height: var(--xj-tap); font-size: var(--xj-font-lead); font-weight: 720; }
-.brand .logo { width: 32px; height: 32px; border-radius: 10px; background: var(--xj-accent); color: var(--xj-bg); display: grid; place-items: center; }
+.side { padding: 10px 16px 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: var(--xj-font-lead); font-weight: 720; }
+.brand .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--xj-accent); color: var(--xj-bg); display: grid; place-items: center; }
 .brand .logo svg { width: 20px; height: 20px; }
 .brand .xj-badge { margin-left: auto; }
+.side .nav, .side .owner { display: none; }
 .demo-note { font-size: var(--xj-font-caption); color: var(--xj-muted); }
-.nav { display: flex; gap: 8px; margin: 10px 0 4px; overflow-x: auto; scrollbar-width: none; }
-.main { padding: 8px var(--xj-page-gutter) 40px; min-width: 0; }
-.aside { padding: 0 var(--xj-page-gutter) 48px; min-width: 0; }
-.aside .xj-section-title:first-child { margin-top: 8px; }
+.main { padding: 4px 16px calc(112px + env(safe-area-inset-bottom)); min-width: 0; }
+.tabbar { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); min-height: 68px; padding: 6px; border-radius: var(--xj-radius-pill);
+  display: grid; grid-template-columns: repeat(5, 1fr); background: var(--xj-surface); box-shadow: var(--xj-shadow-float); }
+.tab { min-height: 56px; border: 0; background: transparent; border-radius: var(--xj-radius-pill); display: grid; place-items: center; align-content: center; gap: 2px;
+  color: var(--xj-text-soft); font-size: 15px; font-weight: 500; line-height: 1.1; transition: background-color 160ms var(--xj-ease-in-out), color 160ms var(--xj-ease-in-out), transform var(--xj-dur-press) var(--xj-ease-out); }
+.tab:active { transform: scale(.96); }
+.tab[aria-current="page"] { background: var(--xj-surface-tint); color: var(--xj-accent); font-weight: 720; }
 
+/* ---------- 布局：平板 / 桌面 ---------- */
+@media (min-width: 768px) {
+  .app { display: grid; grid-template-columns: 88px minmax(0, 1fr); }
+  .tabbar { display: none; }
+  .side { position: sticky; top: 0; height: 100vh; padding: 16px 8px; border-right: 1px solid var(--xj-line); display: flex; flex-direction: column; gap: 8px; }
+  .brand { justify-content: center; padding-right: 0; } .brand .name, .brand .xj-badge { display: none; }
+  .side .demo-note { display: none; }
+  .side .nav { display: grid; gap: 4px; }
+  .navi { min-height: 64px; border: 0; background: transparent; border-radius: var(--xj-radius-md); display: grid; place-items: center; align-content: center; gap: 2px; color: var(--xj-text-soft); font-size: 15px; font-weight: 500;
+    transition: background-color 160ms var(--xj-ease-in-out), color 160ms var(--xj-ease-in-out); }
+  .navi:hover { background: var(--xj-surface-soft); }
+  .navi[aria-current="page"] { background: var(--xj-surface-tint); color: var(--xj-accent); font-weight: 720; }
+  .navi .cnt { display: none; }
+  .main { padding: 24px 24px 48px; }
+  .xj-toast { bottom: 32px; }
+}
+@media (min-width: 1100px) {
+  .app { grid-template-columns: 232px minmax(0, 1fr); }
+  .side { padding: 20px 16px; }
+  .brand { justify-content: flex-start; } .brand .name, .brand .xj-badge { display: inline-flex; }
+  .navi { min-height: 48px; display: flex; justify-content: flex-start; gap: 12px; padding: 0 14px; border-radius: var(--xj-radius-pill); font-size: var(--xj-font-small); }
+  .navi .cnt { display: inline; margin-left: auto; font-size: var(--xj-font-caption); color: var(--xj-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .side .owner { display: block; margin-top: auto; padding: 14px; font-size: var(--xj-font-caption); color: var(--xj-text-soft); line-height: 1.5; }
+  .side .owner b { display: block; color: var(--xj-text); font-size: var(--xj-font-small); }
+  .side .demo-note { display: block; font-size: var(--xj-font-caption); color: var(--xj-muted); padding: 0 4px; }
+  .main { padding: 28px 32px 56px; max-width: 1104px; }
+}
 /* ---------- 页头 ---------- */
-.date { font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.date { font-size: var(--xj-font-small); color: var(--xj-text-soft); font-variant-numeric: tabular-nums; }
 .headline { font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .headline em { font-style: normal; color: var(--xj-accent); }
 .subline { font-size: var(--xj-font-small); color: var(--xj-muted); }
 .subline.soft { color: var(--xj-text-soft); }
-.headrow { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
-.headrow > div { flex: 1; min-width: 220px; }
-/* ---------- 整理前：消息流 ---------- */
-.wx-stream { margin-top: 16px; padding: 4px 0; position: relative; }
-.wx-stream__body { max-height: min(62vh, 560px); overflow-y: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 64px), transparent); mask-image: linear-gradient(#000 calc(100% - 64px), transparent); }
-.wx-stream__more { text-align: center; font-size: var(--xj-font-caption); color: var(--xj-muted); padding: 4px 0 8px; }
-.wx-msg { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; padding: 12px 16px; border-top: 1px solid var(--xj-line);
-  transition: opacity 240ms var(--xj-ease-in-out), background-color 240ms var(--xj-ease-out); transition-delay: calc(min(var(--i, 0), 12) * 25ms); }
-.wx-msg:first-child { border-top: 0; }
-.av { width: 36px; height: 36px; border-radius: 50%; background: var(--xj-surface-soft); color: var(--xj-text-soft); display: grid; place-items: center; font-size: var(--xj-font-caption); font-weight: 600; }
+.headrow { display: flex; align-items: flex-start; gap: 8px; }
+.headrow > div { flex: 1; min-width: 0; }
+.vhead { margin-bottom: 4px; }
+
+/* ---------- 整理前 ---------- */
+.xa-stream { margin-top: 14px; padding: 4px 0; }
+.xa-stream__body { max-height: min(60vh, 540px); overflow-y: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 64px), transparent); mask-image: linear-gradient(#000 calc(100% - 64px), transparent); }
+.xa-stream__more { text-align: center; font-size: var(--xj-font-caption); color: var(--xj-muted); padding: 4px 16px 10px; }
+.xa-msgwrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 360ms var(--xj-ease-in-out) 120ms, opacity 360ms var(--xj-ease-in-out) 120ms; }
+.xa-msgwrap > .xa-msg { overflow: hidden; min-height: 0; }
+.xa-msg { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding: 11px 16px; border-top: 1px solid var(--xj-line); position: relative; }
+.xa-msgwrap:first-child .xa-msg { border-top: 0; }
+.av { width: 36px; height: 36px; border-radius: 50%; background: var(--xj-surface-soft); color: var(--xj-text-soft); display: grid; place-items: center; font-size: var(--xj-font-caption); font-weight: 600; flex: none; }
+.av.lg { width: 40px; height: 40px; font-size: var(--xj-font-small); }
 .av.grp { border-radius: 10px; }
-.wx-msg__who { font-size: var(--xj-font-caption); color: var(--xj-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wx-msg__who b { color: var(--xj-text-soft); font-weight: 600; }
-.wx-msg__text { font-size: var(--xj-font-small); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.wx-msg__time { font-size: var(--xj-font-caption); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
-.is-sorting .wx-msg[data-noise] { opacity: .28; }
-.is-sorting .wx-msg:not([data-noise]) { background-color: var(--xj-tint-strong); }
-@keyframes wx-stream-out { to { opacity: 0; transform: translateY(-8px) scale(.98); } }
-.is-sorting.wx-stream { animation: wx-stream-out 240ms var(--xj-ease-in-out) 480ms both; }
-.sortbar { position: sticky; bottom: 0; padding: 16px 0 calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(245,243,236,0), var(--xj-bg) 30%); }
+.xa-msg__who { font-size: var(--xj-font-caption); color: var(--xj-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xa-msg__who b { color: var(--xj-text-soft); font-weight: 600; }
+.xa-msg__text { font-size: var(--xj-font-small); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.xa-msg__side { display: grid; justify-items: end; gap: 4px; }
+.xa-msg__time { font-size: var(--xj-font-caption); color: var(--xj-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xa-stamp { height: 28px; padding: 0 8px; border: 1.5px solid currentColor; border-radius: 6px; display: inline-flex; align-items: center; font-size: var(--xj-font-caption); font-weight: 700; line-height: 1; white-space: nowrap;
+  opacity: 0; transform: scale(1.6) rotate(-12deg); }
+.xa-msg[data-to="todo"] { --xa-to-bg: var(--xj-surface-tint); } .xa-msg[data-to="todo"] .xa-stamp { color: var(--xj-accent); }
+.xa-msg[data-to="progress"] { --xa-to-bg: var(--xj-grain-bg); } .xa-msg[data-to="progress"] .xa-stamp { color: var(--xj-grain-deep); }
+.xa-msg[data-to="calendar"] { --xa-to-bg: var(--xj-surface-tint); } .xa-msg[data-to="calendar"] .xa-stamp { color: var(--xj-text); }
+.xa-msg[data-to="people"] { --xa-to-bg: var(--xj-surface-tint); } .xa-msg[data-to="people"] .xa-stamp { color: var(--xj-text-soft); }
+.is-sorting .xa-stamp { opacity: 1; transform: scale(1) rotate(-4deg); transition: opacity 200ms var(--xj-ease-out), transform 280ms var(--xj-ease-spring); transition-delay: calc(min(var(--i), 12) * 40ms); }
+.is-sorting .xa-msg[data-to] { background: var(--xa-to-bg); transition: background-color 240ms var(--xj-ease-out) calc(min(var(--i), 12) * 40ms); }
+.is-sorting .xa-msgwrap.is-noise { grid-template-rows: 0fr; opacity: 0; }
+.is-sorting .xa-msgwrap.is-noise > .xa-msg { padding-block: 0; border-color: transparent; transition: padding 360ms var(--xj-ease-in-out) 120ms; }
+@keyframes xa-stream-out { to { opacity: 0; transform: translateY(-12px) scale(.97); } }
+.xa-stream.is-sorting { animation: xa-stream-out 240ms var(--xj-ease-in-out) 900ms both; }
+.sortbar { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); padding: 14px 0 4px; background: linear-gradient(rgba(245,243,236,0), var(--xj-bg) 30%); z-index: 5; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--xj-font-caption); color: var(--xj-text-soft); margin-top: 10px; }
+@media (min-width: 768px) { .sortbar { bottom: 0; padding-bottom: 20px; } }
 
-/* ---------- 整理后：节与卡片 ---------- */
-.wx-sec { animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) both; animation-delay: calc(var(--s, 0) * 60ms); }
-.cards { display: grid; gap: var(--xj-card-gap); }
-.wx-card { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; transition: opacity var(--xj-dur-micro) var(--xj-ease-in-out); }
-.wx-card__top { display: flex; align-items: flex-start; gap: 8px; }
-.wx-card__title { flex: 1; min-width: 0; font-size: var(--xj-font-body); font-weight: 680; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.wx-card__ev { margin-top: 4px; font-size: var(--xj-font-small); color: var(--xj-text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wx-card__meta { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: var(--xj-font-caption); color: var(--xj-muted); }
-.wx-card__from { font-size: var(--xj-font-caption); color: var(--xj-muted); }
-.wx-card__acts { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.wx-card__acts .xj-btn--secondary { margin-right: 4px; }
-.wx-card.is-done { opacity: .55; }
-.wx-card.is-done .wx-card__title { text-decoration: line-through; text-decoration-thickness: 1.5px; }
-.wx-card .evid { grid-column: 1 / -1; margin-top: 12px; border-radius: var(--xj-radius-sm); background: var(--xj-bg); padding: 4px 0; }
-.wx-card .evid .wx-msg { padding: 10px 12px; }
-.empty-line { font-size: var(--xj-font-small); color: var(--xj-muted); padding: 4px 0; }
+/* ---------- 简报 ---------- */
+.xa-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--xa-gap); margin-top: 16px; }
+.xa-tile { text-align: left; border: 0; display: grid; gap: 2px; padding: 14px 16px; min-height: 120px; align-content: start; transition: transform var(--xj-dur-press) var(--xj-ease-out), box-shadow var(--xj-dur-micro) var(--xj-ease-in-out); }
+.xa-tile:hover { box-shadow: var(--xj-shadow-float); }
+.xa-tile:active { transform: scale(.98); }
+.xa-tile__label { font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-text-soft); display: flex; align-items: center; gap: 6px; }
+.xa-tile__label svg { width: 18px; height: 18px; }
+.xa-tile__n { font-size: var(--xj-font-display); font-weight: 720; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; display: inline-block; transform-origin: left bottom; }
+.xa-tile__sub { font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.xa-tile__sub b { color: var(--xj-error); font-weight: 600; }
+@keyframes xa-drop { from { opacity: 0; transform: translateY(-16px); } }
+@keyframes xa-pop { from { transform: scale(.7); } }
+@keyframes xa-line-in { from { transform: scaleX(0); } }
+.is-fresh .xa-tile { animation: xa-drop 280ms var(--xj-ease-spring) both; animation-delay: calc(var(--k) * 70ms); }
+.is-fresh .xa-tile__n { animation: xa-pop 240ms var(--xj-ease-spring) both; animation-delay: calc(var(--k) * 70ms + 120ms); }
+.is-fresh .xj-ledger-line { animation: xa-line-in 360ms var(--xj-ease-out) 160ms both; }
+.is-fresh .xa-sec { animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) both; animation-delay: calc(var(--s, 0) * 60ms + 260ms); }
+.brief-grid { display: grid; gap: 0 24px; }
+.brief-grid > * { min-width: 0; }
+@media (min-width: 1100px) {
+  .xa-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .brief-grid { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+.more { font-size: var(--xj-font-small); color: var(--xj-accent); font-weight: 600; background: none; border: 0; min-height: var(--xj-tap); padding: 0 4px; }
 
-/* 紧凑行（知道就行、等对方） */
-.crow { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--xj-line); }
+/* 紧凑行 */
+.list-card { padding: 4px 16px; }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 0; border-top: 1px solid var(--xj-line); }
 .crow:first-child { border-top: 0; }
 .crow .ct { flex: 1; min-width: 0; }
 .crow .ctt { font-size: var(--xj-font-small); font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crow .csub { font-size: var(--xj-font-caption); color: var(--xj-muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.list-card { padding: 8px 20px; }
+.crow .csub.hot { color: var(--xj-error); }
+.crow .badges { display: flex; gap: 6px; flex: none; }
+button.crow { width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-bottom: 0; font: inherit; }
+.quiet { margin-top: 14px; font-size: var(--xj-font-caption); color: var(--xj-muted); }
 
-/* 要发的货：账本行 */
-.wx-ledger { width: 100%; border-collapse: collapse; font-size: var(--xj-font-small); }
-.wx-ledger td { padding: 12px 4px; border-top: 1px dashed var(--xj-line-strong); vertical-align: middle; }
-.wx-ledger tr:first-child td { border-top: 0; }
-.wx-ledger .item { font-weight: 600; }
-.wx-ledger .item small { display: block; font-size: var(--xj-font-caption); font-weight: 400; color: var(--xj-muted); }
-.wx-ledger .qty { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--xj-text-soft); }
-.wx-ledger .st { text-align: right; }
+/* ---------- 待办 ---------- */
+.cards { display: grid; gap: var(--xa-gap); }
+@media (min-width: 1100px) { .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.td { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; transition: opacity var(--xj-dur-micro) var(--xj-ease-in-out); }
+.td__top { display: flex; align-items: flex-start; gap: 8px; }
+.td__title { flex: 1; min-width: 0; font-size: 19px; font-weight: 680; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.td__badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.td__ev { margin-top: 4px; font-size: var(--xj-font-small); color: var(--xj-text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.td__meta { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.xa-act { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--xj-surface-tint); font-size: var(--xj-font-small); line-height: 1.5; color: var(--xj-text); }
+.xa-act::before { content: "→ "; color: var(--xj-accent); font-weight: 700; }
+.td__acts { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.td.is-done { opacity: .55; }
+.td.is-done .td__title { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.td .evid { grid-column: 1 / -1; margin-top: 10px; border-radius: var(--xj-radius-sm); background: var(--xj-bg); padding: 2px 0; }
+.td .evid .xa-msg { padding: 9px 12px; grid-template-columns: 36px minmax(0, 1fr) auto; }
+.td .evid .xa-msg:first-child { border-top: 0; }
+@media (max-width: 767px) { .td__top { flex-direction: column-reverse; gap: 6px; } .td__badges { flex-direction: row; flex-wrap: wrap; align-items: center; } }
+.fyi .td__title { font-size: var(--xj-font-small); }
+.empty-line { font-size: var(--xj-font-small); color: var(--xj-muted); padding: 4px 0; }
+/* ---------- 推进 ---------- */
+.pg__head { display: flex; align-items: flex-start; gap: 8px; }
+.pg__title { flex: 1; min-width: 0; font-size: 19px; font-weight: 680; line-height: 1.4; }
+.pg__from { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.xa-meter { margin-top: 12px; }
+.xa-meter__txt { font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xa-meter__txt b { font-size: var(--xj-font-body); font-weight: 720; color: var(--xj-text); font-variant-numeric: tabular-nums; }
+.xa-meter__txt b.grain { color: var(--xj-grain-deep); }
+.xa-meter__bar { margin-top: 6px; height: 8px; border-radius: 999px; background: var(--xj-surface-soft); overflow: hidden; }
+.xa-meter__fill { height: 100%; width: 100%; border-radius: inherit; background: var(--xj-accent); transform-origin: left center; transform: scaleX(var(--p)); animation: xa-fill 700ms var(--xj-ease-out) both; }
+.xa-meter__fill.grain { background: var(--xj-grain); }
+@keyframes xa-fill { from { transform: scaleX(0); } }
+.xa-line { list-style: none; padding: 0; margin-top: 14px; }
+.xa-step { position: relative; display: grid; grid-template-columns: 28px 84px minmax(0, 1fr); column-gap: 8px; align-items: start; padding-bottom: 14px;
+  animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) both; animation-delay: calc(min(var(--j), 6) * 50ms); }
+.xa-step:last-child { padding-bottom: 0; }
+.xa-step::before { content: ""; position: absolute; left: 13px; top: 18px; bottom: -4px; width: 2px; background: var(--xj-accent); }
+.xa-step:last-child::before { display: none; }
+.xa-step[data-state="stuck"]::before, .xa-step[data-state="next"]::before, .xa-step[data-state="todo"]::before { background: repeating-linear-gradient(to bottom, var(--xj-line-strong) 0 4px, transparent 4px 8px); }
+.xa-dot { justify-self: center; margin-top: 6px; width: 12px; height: 12px; border-radius: 50%; position: relative; z-index: 1; }
+.xa-step[data-state="done"] .xa-dot { background: var(--xj-accent); }
+.xa-step[data-state="stuck"] .xa-dot { width: 16px; height: 16px; margin-top: 4px; background: var(--xj-surface); box-shadow: inset 0 0 0 2.5px var(--xj-error); animation: xa-ring 1200ms var(--xj-ease-out) 400ms 2; }
+.xa-step[data-state="next"] .xa-dot { width: 14px; height: 14px; margin-top: 5px; background: var(--xj-surface); box-shadow: inset 0 0 0 2px var(--xj-accent); }
+.xa-step[data-state="todo"] .xa-dot { background: var(--xj-surface); box-shadow: inset 0 0 0 1.5px var(--xj-line-strong); }
+@keyframes xa-ring { 0% { box-shadow: inset 0 0 0 2.5px var(--xj-error), 0 0 0 0 rgba(166,62,62,.35); } 100% { box-shadow: inset 0 0 0 2.5px var(--xj-error), 0 0 0 9px rgba(166,62,62,0); } }
+.xa-step__date { font-size: var(--xj-font-caption); color: var(--xj-muted); font-variant-numeric: tabular-nums; line-height: 1.6; padding-top: 1px; }
+.xa-step__text { font-size: var(--xj-font-small); line-height: 1.55; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.xa-step[data-state="done"] .xa-step__text { color: var(--xj-text-soft); }
+.xa-step[data-state="stuck"] .xa-step__text { color: var(--xj-error); font-weight: 600; }
+.xa-step[data-state="stuck"] .xa-step__date { color: var(--xj-error); font-weight: 600; }
+.xa-step[data-state="next"] .xa-step__text { font-weight: 600; }
+.xa-step[data-state="todo"] .xa-step__text { color: var(--xj-text-soft); }
+.xa-step .xj-badge { height: 26px; }
 
-/* ---------- 起草回复弹层 ---------- */
+/* ---------- 日程 ---------- */
+.xa-week { display: none; }
+.daychips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 0; padding: 2px 16px 6px; }
+.daychip { flex: none; width: 54px; min-height: 64px; border: 0; border-radius: 16px; background: var(--xj-surface); box-shadow: inset 0 0 0 1px var(--xj-line-strong); display: grid; place-items: center; align-content: center; gap: 0; position: relative; }
+.daychip .w { font-size: 15px; color: var(--xj-text-soft); line-height: 1.2; }
+.daychip .d { font-size: var(--xj-font-body); font-weight: 720; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.daychip.today { background: var(--xj-accent); box-shadow: none; } .daychip.today .w, .daychip.today .d { color: #fff; }
+.daychip.clash::after { content: ""; position: absolute; bottom: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--xj-error); }
+.daychip.today.clash::after { background: #fff; }
+.xa-agenda { margin-top: 8px; }
+.agday { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--xj-line); scroll-margin-top: 16px; }
+.agday:first-child { border-top: 0; }
+.agday__stamp { text-align: center; padding-top: 2px; }
+.agday__stamp .d { font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.agday__stamp .w { font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.agday__stamp .xj-badge { margin-top: 4px; height: 24px; padding: 0 8px; }
+.agday.today .agday__stamp .d { color: var(--xj-accent); }
+.agrows { display: grid; gap: 6px; min-width: 0; }
+.agrow { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 10px; padding: 8px 10px 8px 12px; border-radius: 10px; background: var(--xj-surface); box-shadow: inset 3px 0 0 var(--kc, var(--xj-line-strong)), var(--xj-shadow-card); }
+.agrow__t { font-size: var(--xj-font-small); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agrow__title { font-size: var(--xj-font-small); line-height: 1.45; min-width: 0; }
+.agrow__meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.agrow__meta .xj-badge, .agrow__meta .xj-sample-tag { height: 24px; padding: 0 8px; }
+.clashbox { border-radius: 12px; padding: 6px; box-shadow: inset 0 0 0 1.5px var(--xj-error); display: grid; gap: 6px; }
+.clashbox .xa-act { margin-top: 0; background: transparent; padding: 2px 6px 4px; }
+.clashbox__label { display: flex; align-items: center; gap: 6px; padding: 2px 4px 0; font-size: var(--xj-font-caption); color: var(--xj-error); font-weight: 600; }
+.k-活动 { --kc: var(--xj-accent); } .k-会议 { --kc: var(--xj-text-soft); } .k-发货, .k-上新 { --kc: var(--xj-grain); } .k-截止 { --kc: var(--xj-error); } .k-通知, .k-出行 { --kc: var(--xj-line-strong); }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: var(--xj-font-caption); color: var(--xj-text-soft); }
+.kinds span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: var(--kc); vertical-align: -1px; }
+@media (min-width: 1100px) {
+  .daychips { display: none; }
+  .xa-week { display: grid; grid-template-columns: 48px repeat(7, minmax(0, 1fr)); margin-top: 14px; padding: 12px 12px 14px 4px; }
+  .wk__head { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 4px 2px 8px; min-height: 76px; border-radius: 12px 12px 0 0; }
+  .wk__head .w { font-size: var(--xj-font-caption); color: var(--xj-text-soft); }
+  .wk__head .d { font-size: var(--xj-font-lead); font-weight: 720; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .wk__head .xj-badge { height: 22px; padding: 0 8px; font-size: 14px; }
+  .wk__head.today, .wk__col.today { background: var(--xj-surface-tint); }
+  .wk__allday { grid-column: 1 / -1; display: grid; grid-template-columns: 48px repeat(7, minmax(0, 1fr)); min-height: 34px; border-bottom: 1px solid var(--xj-line); }
+  .wk__allday > div { padding: 3px; }
+  .wk__allday .lbl, .wk__hours .lbl { font-size: 14px; color: var(--xj-muted); text-align: right; padding-right: 8px; font-variant-numeric: tabular-nums; }
+  .wk__hours { position: relative; height: calc(var(--xa-hour) * 11); }
+  .wk__hours .lbl { position: absolute; right: 0; transform: translateY(-50%); }
+  .wk__col { position: relative; height: calc(var(--xa-hour) * 11); border-left: 1px solid var(--xj-line); background-image: repeating-linear-gradient(to bottom, var(--xj-line) 0 1px, transparent 1px var(--xa-hour)); }
+  .wk__col.today { border-radius: 0 0 12px 12px; }
+  .xa-ev { position: absolute; left: 3px; right: 3px; top: calc(var(--t) * var(--xa-hour)); height: max(28px, calc(var(--h) * var(--xa-hour) - 2px)); padding: 3px 6px 3px 8px; border-radius: 8px;
+    background: var(--xj-surface); box-shadow: inset 3px 0 0 var(--kc), 0 1px 3px rgba(23,61,47,.12); font-size: 14px; font-weight: 600; line-height: 1.3; overflow: hidden; }
+  .xa-ev span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .xa-ev small { display: block; font-size: 13px; font-weight: 500; color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+  .xa-ev.pt { height: 28px; display: flex; align-items: center; gap: 4px; } .xa-ev.pt small { display: none; } .xa-ev.pt span { -webkit-line-clamp: 1; }
+  .xa-ev.l { right: calc(50% + 1px); } .xa-ev.r { left: calc(50% + 1px); }
+  .xa-ev.clash { box-shadow: inset 3px 0 0 var(--kc), inset 0 0 0 1.5px var(--xj-error); z-index: 2; animation: xa-ring-box 1200ms var(--xj-ease-out) 300ms 2; }
+  .xa-ev.allday { position: static; height: 28px; display: flex; align-items: center; }
+  @keyframes xa-ring-box { 0% { box-shadow: inset 3px 0 0 var(--kc), inset 0 0 0 1.5px var(--xj-error), 0 0 0 0 rgba(166,62,62,.3); } 100% { box-shadow: inset 3px 0 0 var(--kc), inset 0 0 0 1.5px var(--xj-error), 0 0 0 8px rgba(166,62,62,0); } }
+  .cal-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .xa-agenda { columns: 2; column-gap: 24px; }
+  .agday { break-inside: avoid; }
+}
+
+/* ---------- 人 ---------- */
+.ps { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; }
+.ps__top { display: flex; align-items: flex-start; gap: 8px; }
+.ps__name { flex: 1; min-width: 0; font-size: 19px; font-weight: 680; line-height: 1.35; }
+.ps__role { font-size: var(--xj-font-caption); color: var(--xj-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+.ps__role .xj-badge { height: 24px; padding: 0 8px; }
+.ps__rel { margin-top: 8px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.ps__recent { margin-top: 2px; font-size: var(--xj-font-small); }
+.ps__recent i { font-style: normal; color: var(--xj-muted); }
+.ps__acts { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ps__acts .xj-sample-tag, .ps__acts .xj-badge { margin-left: auto; }
+.noise td { padding: 12px 4px; border-top: 1px dashed var(--xj-line-strong); font-size: var(--xj-font-small); vertical-align: middle; }
+.noise tr:first-child td { border-top: 0; }
+.noise { width: 100%; border-collapse: collapse; }
+.noise .num { font-variant-numeric: tabular-nums; color: var(--xj-text-soft); white-space: nowrap; }
+.noise .st { text-align: right; }
+
+/* ---------- 起草回复 ---------- */
 .scrim { position: fixed; inset: 0; z-index: 60; background: rgba(23,61,47,.32); display: flex; align-items: flex-end; justify-content: center; animation: fade-in var(--xj-dur-state) var(--xj-ease-out) both; }
 @keyframes fade-in { from { opacity: 0; } }
-.sheet { width: 100%; max-height: 92vh; overflow-y: auto; background: var(--xj-bg); border-radius: 20px 20px 0 0; padding: 20px var(--xj-page-gutter) calc(20px + env(safe-area-inset-bottom));
-  box-shadow: var(--xj-shadow-float); animation: sheet-in var(--xj-dur-state) var(--xj-ease-out) both; }
+.sheet { width: 100%; max-height: 92vh; overflow-y: auto; background: var(--xj-bg); border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: var(--xj-shadow-float); animation: sheet-in var(--xj-dur-state) var(--xj-ease-out) both; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } }
-@media (min-width: 768px) {
-  .scrim { align-items: center; }
-  .sheet { width: 480px; border-radius: var(--xj-radius-md); padding: 24px; animation-name: dialog-in; }
-  @keyframes dialog-in { from { opacity: 0; transform: scale(.96); } }
-}
+@keyframes dialog-in { from { opacity: 0; transform: scale(.96); } }
+@media (min-width: 768px) { .scrim { align-items: center; } .sheet { width: 480px; border-radius: var(--xj-radius-md); padding: 24px; animation-name: dialog-in; } }
 .sheet__head { display: flex; align-items: center; gap: 8px; }
 .sheet__head h3 { flex: 1; font-size: var(--xj-font-lead); font-weight: 720; }
 .sheet__sub { font-size: var(--xj-font-small); color: var(--xj-muted); margin-bottom: 12px; }
@@ -186,234 +345,366 @@ svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor
 .xj-copy-preview[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--xj-accent); }
 .sheet .xj-btn + .xj-btn { margin-top: 10px; }
 .sheet__hint { margin-top: 10px; font-size: var(--xj-font-caption); color: var(--xj-muted); }
-.later { margin-top: 16px; padding: 14px 16px; font-size: var(--xj-font-caption); color: var(--xj-text-soft); }
-.later b { display: block; color: var(--xj-accent); font-size: var(--xj-font-small); margin-bottom: 2px; }
+.view { animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) both; }
 </style>
 </head>
 <body>
 <a class="backbar" href="/alliance/baishitong?tab=tools">← 回乡建工具箱</a>
-<div class="app" id="app" data-view="raw">
+<div class="app" id="app">
   <aside class="side">
-    <div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5z"/><path d="M8.5 10.5l2.2 2.2 4.8-4.7"/></svg></span><span>微信需求助手</span><span class="xj-badge xj-badge--tint">演示</span></div>
-    <nav class="nav" aria-label="视图">
-      <button class="xj-chip" aria-current="page">今天</button>
-    </nav>
-    <p class="demo-note">演示数据 · 不连接任何微信账号</p>
+    <div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5z"/><path d="M8.5 10.5l2.2 2.2 4.8-4.7"/></svg></span><span class="name">乡建助手</span><span class="xj-badge xj-badge--tint">示例</span></div>
+    <p class="demo-note" id="demoNote"></p>
+    <nav class="nav" id="sideNav" aria-label="视图"></nav>
+    <div class="owner xj-card xj-card--tint" id="owner"></div>
   </aside>
   <main class="main" id="main"></main>
-  <aside class="aside" id="aside"></aside>
 </div>
+<nav class="tabbar" id="tabbar" aria-label="视图"></nav>
 <div id="layer"></div>
 <div id="toastHost" aria-live="polite"></div>
 <script>
 'use strict';
-const WHEAT = '<svg class="ic" viewBox="0 0 24 24"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/></svg>';
-const COPY = '<svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/></svg>';
-const CHECK = '<svg class="ic xj-copy-btn__check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-
-/* 演示数据。src: sample 示例 / real 群里原话 */
-const HACK = '第二届乡建黑客松参赛者群';
-const DEMO = {
-  date: '11 月 27 日 周五',
-  messages: [
-    { id: 'm31', chat: '私聊', who: '周先生', time: '昨天 20:31', text: '元旦想订两间房住两晚，还有吗？', to: 'b1' },
-    { id: 'm1',  chat: '蜂蜜老客户群', who: '小芳', time: '08:02', text: '早上好[玫瑰]', noise: true },
-    { id: 'm3',  chat: '冬至包饺子接龙', who: '老王', time: '08:16', text: '13. 老王 +1', noise: true },
-    { id: 'm4',  chat: '私聊', who: '王姐', time: '09:12', text: '上次说周三发的，今天能发吗？', to: 'a1' },
-    { id: 'm5',  chat: '私聊', who: '李老师', time: '09:20', text: '12 月 6 号想带 30 个孩子来研学，一天，能做吗？大概多少钱一个人', to: 'a3' },
-    { id: 'm6',  chat: '山里人家社员群', who: '小赵', time: '09:31', text: '收到', noise: true },
-    { id: 'm8',  chat: '私聊', who: '陈会计', time: '10:05', text: '11 月的账今天下班前要对完，还差 3 笔转账没有备注', to: 'a2' },
-    { id: 'm12', chat: '私聊', who: '王姐', time: '11:40', text: '我妈等着喝呢，你看看', to: 'a1' },
-    { id: 'm14', chat: '蜂蜜老客户群', who: '张阿姨', time: '13:15', text: '新米还有吗？要 2 袋 5 斤的，寄到昆明', to: 'b2' },
-    { id: 'm19', chat: HACK, who: 'Qijin', time: '15:05', text: '提醒一下：我们住宿提供的是1号退房，大家有30号走的提前说一声哦！', to: 'c1' },
-    { id: 'm20', chat: HACK, who: 'CFCZ-YD Trinlé Chödron', time: '15:07', text: '哇～谢谢提醒… 机票买错了[捂脸]', to: 'c1' },
-    { id: 'm25', chat: HACK, who: '云树', time: '16:31', text: '可以', noise: true },
-    { id: 'm27', chat: HACK, who: 'Hui', time: '17:59', text: '想问一下 https://rice.xjdao.net/ 是咋们的网页吗？好像有点问题，点击 github 好像跳转到另一个项目去了', to: 'c2' },
-    { id: 'm29', chat: HACK, who: '群里', time: '19:05', text: '还没有签到的朋友们，可以直接去自己的酒店，然后明天上午10点前来大理玩场签到领物资。', to: 'c3' },
-    { id: 'm32', chat: HACK, who: '群里', time: '21:10', text: '提醒📣：明天10点大理玩场集合！ 10:30正式开始，大家早点到哦～～～', to: 'c3' },
-  ],
-  sections: [['now', '现在处理'], ['reply', '今天回'], ['ship', '要发的货'], ['xj', '乡建群里']],
-  cards: [
-    { id: 'a1', sec: 'now', title: '老客户催蜂蜜发货', who: '王姐', chat: '私聊', cat: '订单', reason: ['催过', true], src: 'sample', ev: ['m4', 'm12'],
-      drafts: ['王姐，不好意思让您久等了！蜂蜜今天下午 4 点前发出，发了把单号给您。', '王姐，今天一定发，走顺丰，明后天能到，阿姨等急了吧。', '王姐抱歉拖了两天，今天发出，这次给阿姨多放一小瓶槐花蜜。'] },
-    { id: 'a2', sec: 'now', title: '11 月对账，还差 3 笔没备注', who: '陈会计', chat: '私聊', cat: '对账', reason: ['今天 17:00 截止', true], src: 'sample', ev: ['m8'],
-      drafts: ['陈姐，那 3 笔是蜂蜜老客户的货款，我 5 点前把名单和金额发你。', '收到，下午 4 点前补完备注。'] },
-    { id: 'a3', sec: 'now', title: '30 个孩子研学，要报价', who: '李老师', chat: '私聊', cat: '预订', reason: ['要你拍板', false], src: 'sample', ev: ['m5'],
-      drafts: ['李老师好，12 月 6 号可以。一天的研学含午饭和采摘，每人 128 元，30 个孩子我们安排 3 位老师带。今晚把行程单发您。', '李老师，可以做。想先确认一下孩子年级和是否需要接送，我好报准价格。'] },
-    { id: 'b1', sec: 'reply', title: '元旦两间房住两晚', who: '周先生', chat: '私聊', cat: '预订', reason: ['等了 1 天', false], src: 'sample', ev: ['m31'],
-      drafts: ['周先生您好，元旦两间房还有，两晚一共 960 元，含早饭。需要的话我先给您留着。', '还有的，您几位入住？我把房间照片发您看看。'] },
-    { id: 'b2', sec: 'reply', title: '新米 2 袋寄昆明', who: '张阿姨', chat: '蜂蜜老客户群', cat: '订单', reason: ['群里问你', false], src: 'sample', ev: ['m14'],
-      drafts: ['张阿姨，新米有的，2 袋 5 斤装寄昆明一共 136 元含运费，您转好我明天发。'] },
-    { id: 'c1', sec: 'xj', title: 'Qijin 提醒大家 1 号退房 → 一张谢谢卡', who: 'Qijin', chat: HACK, cat: '乡建', src: 'real', ev: ['m19', 'm20'], link: ['在官网看谢谢卡', '/thanks'] },
-    { id: 'c2', sec: 'xj', title: 'rice.xjdao.net 的链接跳错了 → 一个求助任务', who: 'Hui', chat: HACK, cat: '乡建', src: 'real', ev: ['m27'], link: ['在官网看这个求助', '/tasks?tab=help'],
-      drafts: ['@Hui 我们看了一下，链接确实跳错了，已经记成任务，修好回你。'] },
-    { id: 'c3', sec: 'xj', title: '明天 10 点大理玩场集合 → 进了今天的日报', who: '群里', chat: HACK, cat: '乡建', src: 'real', ev: ['m29', 'm32'], link: ['在官网看 11-27 日报', '/daily/2026-11-27'] },
-  ],
-  ledger: [
-    { item: '百花蜜 2 斤装', who: '王姐', qty: '× 3', to: '杭州', st: ['待发', 'neutral'] },
-    { item: '新米 5 斤装', who: '张阿姨', qty: '× 2', to: '昆明', st: ['待付', 'neutral'] },
-  ],
-  waiting: [
-    { who: '顺丰张师傅', text: '我问：明天上门取件能到几点？', days: '等了 1 天' },
-    { who: '印刷厂', text: '我问：礼盒样品寄出了吗？', days: '该催了', hot: true },
-  ],
-};
+const DEMO = {"meta": {"title": "乡建助手", "owner": "阿禾", "org": "云岭禾田合作社（示例）", "orgDesc": "大理苍山脚下，12 户社员；卖有机菜箱（大理、昆明会员）、红米、菌子，帮邻村代卖蜂蜜，接研学；乡建 DAO 节点，也在第二届乡建黑客松参赛者群里", "date": "2026-11-30", "dateLabel": "11 月 30 日 周一", "builtAt": "08:10", "note": "演示数据 · 不连接任何微信账号", "stats": {"messages": 128, "shown": 40, "groups": 17, "dms": 6, "since": "11-17"}, "labels": {"real": "来自群里", "sample": "示例"}}, "brief": {"hello": "早上好，阿禾", "headline": "128 条消息 → 20 件待办", "subline": "2 件今天到期 · 6 件在推进，3 件卡住 · 今天 4 个日程，1 处撞了 · 6 个人在等你回", "tiles": [{"view": "todo", "label": "待办", "n": 20, "sub": "今天到期 2"}, {"view": "progress", "label": "推进", "n": 6, "sub": "卡住 3"}, {"view": "calendar", "label": "日程", "n": 15, "sub": "今天 4 · 撞了 2 处"}, {"view": "people", "label": "人", "n": 12, "sub": "6 人在等你"}], "groups": [{"chat": "第二届乡建黑客松参赛者群", "text": "今天 11:00 交作品、13:00 Demo Day；Hui 反馈官网链接跳错", "flag": "点名你 1 次", "src": "real"}, {"chat": "大雪礼盒接龙群", "text": "接龙到 31 份，2 人问洱海东边能不能送", "src": "sample"}, {"chat": "昆明菜箱会员群", "text": "周六菜箱草莓压烂，2 位会员反馈", "flag": "催过", "src": "sample"}, {"chat": "乡建节点协作群", "text": "拼冷链跑昆明，还差一家", "src": "sample"}], "waiting": [{"who": "县检测站", "text": "我问：蔬菜加急送检要几天？", "days": "等了 2 天", "src": "sample"}, {"who": "冷链李师傅", "text": "我问：周三能不能多带 10 箱到昆明？", "days": "等了 1 天", "src": "sample"}, {"who": "古城印刷店", "text": "我问：冬集宣传页样稿什么时候出？", "days": "该催了", "hot": true, "src": "sample"}], "quiet": "已读无事 8 个群 · 建议静音 3 个群（苍山徒步群 46 条 → 0 件事）"}, "messages": [{"id": "m01", "time": "11-17 21:15", "chat": "乡建黑客松参赛者群", "who": "水木星河", "text": "想请教一下  稻米机制未来有没有和有机农场及其农产品接轨的计划 [嘿哈][嘿哈]", "to": "todo", "ref": "t05", "src": "real"}, {"id": "m02", "time": "11-17 21:16", "chat": "乡建黑客松参赛者群", "who": "枫丝语", "text": "应该是可以谈的doge", "to": "progress", "ref": "p6", "src": "real"}, {"id": "m03", "time": "11-27 15:05", "chat": "第二届乡建黑客松参赛者群", "who": "Qijin", "text": "提醒一下：我们住宿提供的是1号退房，大家有30号走的提前说一声哦！", "to": "calendar", "ref": "c06", "src": "real"}, {"id": "m04", "time": "11-27 15:07", "chat": "第二届乡建黑客松参赛者群", "who": "CFCZ-YD Trinlé Chödron", "text": "哇～谢谢提醒… 机票买错了[捂脸]", "to": "todo", "ref": "t16", "src": "real"}, {"id": "m05", "time": "11-27 17:59", "chat": "第二届乡建黑客松参赛者群", "who": "Hui", "text": "想问一下 https://rice.xjdao.net/ 是咋们的网页吗？好像有点问题，点击 github 好像跳转到另一个项目去了", "to": "todo", "ref": "t03", "src": "real"}, {"id": "m06", "time": "11-28 09:40", "chat": "第二届乡建黑客松参赛者群", "who": "Angie", "text": "这个比赛是几个人组队的呀？好像没看到写", "to": "todo", "ref": "t18", "src": "real"}, {"id": "m07", "time": "11-28 09:41", "chat": "第二届乡建黑客松参赛者群", "who": "Qijin", "text": "一个人只能加入一个队伍，一个队伍只能提交一个项目", "to": "todo", "ref": "t18", "src": "real"}, {"id": "m08", "time": "11-28 20:12", "chat": "私聊", "who": "老杨", "text": "蜂蜜还压着 300 多斤，你那菜箱能不能帮着带一点", "to": "todo", "ref": "t09", "src": "sample"}, {"id": "m09", "time": "11-29 12:30", "chat": "第二届乡建黑客松参赛者群", "who": "鱼·丸", "text": "昆明到大理其实还有大巴，性价比很高~", "to": "todo", "ref": "t17", "src": "real"}, {"id": "m10", "time": "11-29 12:31", "chat": "第二届乡建黑客松参赛者群", "who": "鱼·丸", "text": "在滴滴平台，搜滴滴巴士", "to": "todo", "ref": "t17", "src": "real"}, {"id": "m11", "time": "11-29 12:33", "chat": "第二届乡建黑客松参赛者群", "who": "Swen", "text": "谢谢", "to": null, "src": "real"}, {"id": "m12", "time": "11-29 18:02", "chat": "大雪礼盒接龙群", "who": "小周", "text": "29. 小周 礼盒 1 份 洱海东", "to": "progress", "ref": "p3", "src": "sample"}, {"id": "m13", "time": "11-29 18:05", "chat": "苍山徒步群", "who": "阿明", "text": "[图片]", "to": null, "src": "sample"}, {"id": "m14", "time": "11-29 18:10", "chat": "大理菜箱会员群", "who": "阿珍", "text": "[表情]", "to": null, "src": "sample"}, {"id": "m15", "time": "11-29 18:20", "chat": "昆明菜箱会员群", "who": "李姐", "text": "周六的菜箱到了，草莓压烂了 3 盒，盒子都湿了[图片]", "to": "todo", "ref": "t01", "src": "sample"}, {"id": "m16", "time": "11-29 18:21", "chat": "昆明菜箱会员群", "who": "小雨", "text": "我家的也有一盒软了", "to": "todo", "ref": "t01", "src": "sample"}, {"id": "m17", "time": "11-29 18:40", "chat": "云岭禾田社员群", "who": "赵叔", "text": "豌豆尖前天夜里霜打了，周三那批出不来", "to": "todo", "ref": "t06", "src": "sample"}, {"id": "m18", "time": "11-29 18:41", "chat": "云岭禾田社员群", "who": "李阿婆", "text": "[语音] 0:23", "to": null, "src": "sample"}, {"id": "m19", "time": "11-29 18:43", "chat": "云岭禾田社员群", "who": "小敏", "text": "阿婆说她那 6 份菜接不上龙，让你帮她填一下", "to": "todo", "ref": "t20", "src": "sample"}, {"id": "m20", "time": "11-29 19:02", "chat": "第二届乡建黑客松参赛者群", "who": "群里", "text": "晚上 8 点三楼会议室分享，各队把开源仓库链接发群里", "to": "progress", "ref": "p1", "src": "real"}, {"id": "m21", "time": "11-29 19:10", "chat": "第二届乡建黑客松参赛者群", "who": "云树", "text": "可以", "to": null, "src": "real"}, {"id": "m22", "time": "11-29 19:35", "chat": "私聊", "who": "小敏", "text": "10 月分账我算了一下，我家少了 86 块，是不是漏了那批萝卜", "to": "todo", "ref": "t10", "src": "sample"}, {"id": "m23", "time": "11-29 19:50", "chat": "苍山徒步群", "who": "小叶", "text": "哈哈哈哈", "to": null, "src": "sample"}, {"id": "m24", "time": "11-29 20:30", "chat": "大雪礼盒接龙群", "who": "阿琳", "text": "30. 阿琳 礼盒 2 份", "to": "progress", "ref": "p3", "src": "sample"}, {"id": "m25", "time": "11-29 20:31", "chat": "大雪礼盒接龙群", "who": "阿琳", "text": "洱海东边能送吗？", "to": "todo", "ref": "t08", "src": "sample"}, {"id": "m26", "time": "11-29 20:45", "chat": "苍山徒步群", "who": "阿明", "text": "下周日有人去花甸坝吗", "to": null, "src": "sample"}, {"id": "m27", "time": "11-29 21:03", "chat": "私聊", "who": "王科长", "text": "明天下午一点半我们来基地看看，大概一个小时", "to": "calendar", "ref": "c04", "src": "sample"}, {"id": "m28", "time": "11-29 21:10", "chat": "乡建节点协作群", "who": "阿峰", "text": "冷链车的事，我们可以拼，还差一家，昆明那头谁能接货？", "to": "progress", "ref": "p5", "src": "sample"}, {"id": "m29", "time": "11-29 21:20", "chat": "大理冬集筹备群", "who": "冬集筹备组", "text": "12 月 6 号冬集，摊位周三截止报名，节点摊位费可以用稻米抵", "to": "todo", "ref": "t15", "src": "sample"}, {"id": "m30", "time": "11-29 21:42", "chat": "私聊", "who": "周经理", "text": "下周起每周要 30 斤菜，但老板要看检测报告，周三前能给吗", "to": "people", "ref": "h2", "src": "sample"}, {"id": "m31", "time": "11-29 22:05", "chat": "村里通知群", "who": "村委会", "text": "明早 8 点起停电检修，到中午 12 点", "to": "calendar", "ref": "c01", "src": "sample"}, {"id": "m32", "time": "11-29 22:30", "chat": "大雪礼盒接龙群", "who": "小美", "text": "31. 小美 礼盒 1 份", "to": "progress", "ref": "p3", "src": "sample"}, {"id": "m33", "time": "11-29 22:40", "chat": "村里通知群", "who": "村委会", "text": "[链接] 冬季防火倡议书", "to": null, "src": "sample"}, {"id": "m34", "time": "07:02", "chat": "大理菜箱会员群", "who": "阿珍", "text": "早上好[太阳]", "to": null, "src": "sample"}, {"id": "m35", "time": "07:20", "chat": "私聊", "who": "陈会计", "text": "11 月会员款有 3 笔对不上，你周五前看一下", "to": "todo", "ref": "t12", "src": "sample"}, {"id": "m36", "time": "07:31", "chat": "第二届乡建黑客松参赛者群", "who": "群里", "text": "今天 11 点前提交作品，13 点 Demo Day 路演，每队 5 分钟", "to": "todo", "ref": "t02", "src": "real"}, {"id": "m37", "time": "07:40", "chat": "昆明菜箱会员群", "who": "李姐", "text": "@阿禾 看到回我一下", "to": "todo", "ref": "t01", "src": "sample"}, {"id": "m38", "time": "07:45", "chat": "大雪礼盒接龙群", "who": "老许", "text": "+1", "to": null, "src": "sample"}, {"id": "m39", "time": "07:52", "chat": "云岭禾田社员群", "who": "赵叔", "text": "收到", "to": null, "src": "sample"}, {"id": "m40", "time": "08:03", "chat": "大理菜箱会员群", "who": "小林", "text": "我的会员好像到期了，还要续吗？", "to": "todo", "ref": "t07", "src": "sample"}, {"id": "x01", "stream": false, "time": "11-26 16:00", "chat": "节点传播群", "who": "小鹿", "text": "上周那篇菜箱推文阅读 80，转发 3 个，这周还写吗", "src": "sample"}, {"id": "x02", "stream": false, "time": "11-29 09:12", "chat": "私聊", "who": "老杨", "text": "年前卖不掉，明年买蜂箱的钱就不够了", "src": "sample"}, {"id": "x03", "stream": false, "time": "11-28 21:30", "chat": "大理菜箱会员群", "who": "老许", "text": "12 月我回老家，会员先停一个月", "src": "sample"}], "todoSections": [{"key": "now", "label": "现在处理"}, {"key": "today", "label": "今天回"}, {"key": "week", "label": "这周"}, {"key": "fyi", "label": "知道就行"}], "todos": [{"id": "t01", "sec": "now", "title": "昆明会员的草莓压烂了 3 盒，要赔", "who": "李姐", "chat": "昆明菜箱会员群", "cat": "售后", "reason": {"text": "催过", "hot": true}, "due": "等了 14 小时", "action": "先道歉；退 3 盒的钱或下周补发，让她选；下周起草莓改用硬盒", "ev": ["m15", "m16", "m37"], "src": "sample", "drafts": ["李姐，真不好意思！压烂的 3 盒草莓钱今天退给您，小雨家那盒也一起退。下周起草莓单独装硬盒。", "李姐，对不起让您糟心了。您看是退 3 盒的钱，还是下周菜箱给您补 3 盒？您定。"]}, {"id": "t02", "sec": "now", "title": "黑客松作品 11:00 前提交", "who": "群里", "chat": "第二届乡建黑客松参赛者群", "cat": "黑客松", "reason": {"text": "今天 11:00 截止", "hot": true}, "action": "仓库链接 + 一页说明 + 演示视频，填进提交表；一个队只交一个项目", "ev": ["m36", "m07"], "src": "real"}, {"id": "t03", "sec": "now", "title": "Hui 说官网 github 链接跳错了", "who": "Hui", "chat": "第二届乡建黑客松参赛者群", "cat": "黑客松", "reason": {"text": "今天 12:00 截止", "hot": true}, "action": "复现一次，说清跳到了哪，12:00 前回群里（已记成求助任务，50 稻米）", "ev": ["m05"], "src": "real", "link": ["在官网看这个求助", "/tasks?tab=help"], "drafts": ["@Hui 我们看了，rice.xjdao.net 的 github 链接确实跳到了别的项目，已经记成任务，中午前改好回你。"]}, {"id": "t04", "sec": "now", "title": "王科长下午来看基地，和 Demo Day 撞了", "who": "王科长", "chat": "私聊", "cat": "对接", "reason": {"text": "撞了", "hot": true}, "due": "今天 13:30", "action": "改到明天上午，或请赵叔先接待", "ev": ["m27"], "src": "sample", "drafts": ["王科长好，今天下午一点到五点我在黑客松路演，走不开。改到明天上午十点您看行吗？基地我让赵叔先准备好。", "王科长，下午我在外面，赵叔在基地可以带您看，我五点后给您打电话汇报。"]}, {"id": "t05", "sec": "today", "title": "水木星河问稻米能不能接有机农场", "who": "水木星河", "chat": "乡建黑客松参赛者群", "cat": "节点", "reason": {"text": "你最对口", "hot": false}, "due": "13 天没人正式回", "action": "你就是有机农场：回他菜箱收稻米的做法，顺手认领这个求助", "ev": ["m01", "m02"], "src": "real", "link": ["在官网看这个求助", "/tasks?tab=help"], "drafts": ["@水木星河 我们是大理一家做有机菜箱的合作社，正在试菜箱收稻米：会员能用稻米抵一部分菜钱，节点之间拼货也用稻米结。可以拉个小群细聊。"]}, {"id": "t06", "sec": "today", "title": "豌豆尖霜打了，周三 40 份菜箱缺一样", "who": "赵叔", "chat": "云岭禾田社员群", "cat": "菜箱", "reason": {"text": "今天定", "hot": false}, "action": "换成菠菜，在两个会员群发通知", "ev": ["m17"], "src": "sample", "drafts": ["赵叔，周三菜箱豌豆尖换成菠菜，40 份都换。会员群我来说。", "（发会员群）各位会员：前天夜里霜冻，豌豆尖没长好，周三菜箱换成菠菜，份量不变。"]}, {"id": "t07", "sec": "today", "title": "3 位会员到期还没续订", "who": "小林", "chat": "大理菜箱会员群", "cat": "会员", "reason": {"text": "到期 2 天", "hot": false}, "action": "发续订提醒，老会员续 3 个月打 9 折；老许停一个月，记下 1 月再问", "ev": ["m40", "x03"], "src": "sample", "drafts": ["小林，你的会员 11 月底到期了，续 3 个月 9 折，每周一箱 6 样菜。要续的话我把链接发你。"]}, {"id": "t08", "sec": "today", "title": "礼盒接龙 31 份，有人问洱海东能不能送", "who": "阿琳", "chat": "大雪礼盒接龙群", "cat": "预售", "reason": {"text": "群里问你", "hot": false}, "due": "明天 15:00 截单", "action": "统一回：东边周六送一趟、每份加 5 元；截单前核对地址", "ev": ["m25", "m12"], "src": "sample", "drafts": ["@阿琳 洱海东边可以送，周六统一送一趟，每份加 5 元运费。接了龙的朋友截单前把地址再发我一下。"]}, {"id": "t09", "sec": "today", "title": "老杨的蜂蜜压了 300 多斤，想放进菜箱", "who": "老杨", "chat": "私聊", "cat": "代卖", "reason": {"text": "等了 2 天", "hot": false}, "action": "先放 20 瓶进大雪礼盒试卖；请他周三带检测报告", "ev": ["m08", "x02"], "src": "sample", "drafts": ["杨叔，大雪礼盒我先放 20 瓶您的蜂蜜试试，卖得好再加。周三能把检测报告带来吗？餐厅那边要看。"]}, {"id": "t10", "sec": "today", "title": "小敏说 10 月分账少了 86 元", "who": "小敏", "chat": "私聊", "cat": "分账", "reason": {"text": "催过", "hot": true}, "action": "查 11 月 8 号那批萝卜，补账、今天转给她", "ev": ["m22"], "src": "sample", "drafts": ["小敏，我查了，是 11 月 8 号那批萝卜 43 斤没记上，86 块今天转你，账本我也补上。"]}, {"id": "t20", "sec": "today", "title": "李阿婆的 6 份菜接不上龙，帮她填", "who": "小敏", "chat": "云岭禾田社员群", "cat": "社员", "reason": {"text": "代办", "hot": false}, "action": "代填 6 份；下次去她家教她用语音报数", "ev": ["m19", "m18"], "src": "sample", "drafts": ["好，阿婆那 6 份我来填，过两天我去她家教她用语音报。"]}, {"id": "t11", "sec": "week", "title": "绿荫餐厅要检测报告，才肯每周订 30 斤", "who": "周经理", "chat": "私聊", "cat": "大客户", "reason": {"text": "周三截止", "hot": false}, "action": "先发红米 9 月的报告；蔬菜周三送县检测站加急", "ev": ["m30"], "src": "sample", "drafts": ["周经理，红米有今年 9 月的检测报告，先发您；蔬菜我们周三送检，出了马上给您。"]}, {"id": "t12", "sec": "week", "title": "11 月会员款 3 笔对不上", "who": "陈会计", "chat": "私聊", "cat": "对账", "reason": {"text": "周五截止", "hot": false}, "action": "多半是会员用稻米抵的部分没记，周四前把明细发她", "ev": ["m35"], "src": "sample", "drafts": ["陈姐，那 3 笔应该是会员用稻米抵的部分，我周四前把明细发你。"]}, {"id": "t13", "sec": "week", "title": "拼冷链跑昆明，还差一家", "who": "阿峰", "chat": "乡建节点协作群", "cat": "节点", "reason": {"text": "周二例会", "hot": false}, "action": "例会上提；问昆明会员里有没有能当接货点的", "ev": ["m28"], "src": "sample", "drafts": ["阿峰，昆明那头我问问会员里有没有能接货的点，周二例会上定。"]}, {"id": "t14", "sec": "week", "title": "推文没人看，大雪上新换个做法", "who": "小鹿", "chat": "节点传播群", "cat": "传播", "reason": {"text": "周五发", "hot": false}, "action": "不写长文，拍赵叔挖冬笋 30 秒，周五发", "ev": ["x01"], "src": "sample", "drafts": ["这周不写长文了，拍赵叔挖冬笋，30 秒，周五发。"]}, {"id": "t15", "sec": "week", "title": "大理冬集摊位周三截止报名", "who": "冬集筹备组", "chat": "大理冬集筹备群", "cat": "市集", "reason": {"text": "周三截止", "hot": false}, "action": "报 1 个摊位卖菜箱和红米，摊位费用稻米抵", "ev": ["m29"], "src": "sample", "link": ["在官网看冬集共创", "/events/coop"], "drafts": ["云岭禾田报一个摊位，卖菜箱和红米，摊位费用稻米抵。"]}, {"id": "t16", "sec": "fyi", "title": "明天 1 号退房，30 号走的要提前说", "who": "Qijin", "chat": "第二届乡建黑客松参赛者群", "cat": "黑客松", "ev": ["m03", "m04"], "src": "real", "link": ["这条已经变成谢谢卡", "/thanks"]}, {"id": "t17", "sec": "fyi", "title": "回昆明可以坐滴滴巴士，59 元", "who": "鱼·丸", "chat": "第二届乡建黑客松参赛者群", "cat": "出行", "ev": ["m09", "m10"], "src": "real"}, {"id": "t18", "sec": "fyi", "title": "一人只进一个队，一队只交一个项目", "who": "Qijin", "chat": "第二届乡建黑客松参赛者群", "cat": "黑客松", "ev": ["m06", "m07"], "src": "real"}, {"id": "t19", "sec": "fyi", "title": "今早 8–12 点停电，冷库别开门", "who": "村委会", "chat": "村里通知群", "cat": "通知", "ev": ["m31"], "src": "sample"}], "progress": [{"id": "p1", "title": "第二届乡建黑客松：交作品、上台", "src": "real", "stage": "今天交", "stageTone": "hot", "chat": "第二届乡建黑客松参赛者群", "steps": [{"state": "done", "date": "11-27", "text": "到大理古城报到"}, {"state": "done", "date": "11-28", "text": "10:00 大理玩场集合，10:30 正式开始"}, {"state": "done", "date": "11-29", "text": "晚上三楼会议室分享，各队贴开源仓库链接"}, {"state": "stuck", "date": "现在", "text": "Hui 发现官网 github 链接跳错，还没改"}, {"state": "next", "date": "11:00", "who": "你", "text": "交作品：仓库 + 一页说明 + 演示视频"}, {"state": "todo", "date": "13:00", "who": "你", "text": "Demo Day 路演 5 分钟"}]}, {"id": "p2", "title": "三个节点凑稻米办大理冬集", "src": "sample", "stage": "卡住", "stageTone": "hot", "chat": "大理冬集筹备群", "meter": {"done": 800, "total": 3000, "unit": "稻米", "label": "已到账"}, "link": ["在官网看冬集共创", "/events/coop"], "steps": [{"state": "done", "date": "11-20", "text": "云丰耕乡发起 12-06 大理冬集，目标 3000 稻米"}, {"state": "done", "date": "11-26", "text": "三个节点认领齐 3000 稻米"}, {"state": "stuck", "date": "现在", "text": "到账 800，另外 2200 还在路上"}, {"state": "next", "date": "周三", "who": "你", "text": "报摊位时在筹备群提醒一句"}, {"state": "todo", "date": "12-06", "text": "才村摆摊"}]}, {"id": "p3", "title": "大雪礼盒预售（红米 + 冬笋 + 菌子 + 蜂蜜）", "src": "sample", "stage": "进行中", "stageTone": "tint", "chat": "大雪礼盒接龙群", "meter": {"done": 31, "total": 60, "unit": "份", "label": "已接龙"}, "steps": [{"state": "done", "date": "11-24", "text": "发预售推文，开接龙"}, {"state": "done", "date": "11-29", "text": "接龙到 31 份，24 份已付"}, {"state": "stuck", "date": "现在", "text": "7 人接了没付，4 人地址不清"}, {"state": "next", "date": "明天 15:00", "who": "你", "text": "截单前私信催付、核对地址"}, {"state": "todo", "date": "12-03", "who": "社员 6 人", "text": "分拣打包，冷链发昆明"}]}, {"id": "p4", "title": "帮邻村老杨代卖蜂蜜", "src": "sample", "stage": "卡住", "stageTone": "hot", "chat": "私聊 · 老杨", "meter": {"done": 40, "total": 300, "unit": "斤", "label": "已卖出"}, "steps": [{"state": "done", "date": "11-20", "text": "老杨来问能不能帮着卖"}, {"state": "done", "date": "11-25", "text": "拍产品照、写了一段介绍"}, {"state": "done", "date": "11-27", "text": "会员群试卖，卖出 40 斤"}, {"state": "stuck", "date": "现在", "text": "没有检测报告，餐厅不收"}, {"state": "next", "date": "周三", "who": "老杨", "text": "送样去县检测站"}]}, {"id": "p5", "title": "和节点拼冷链跑昆明", "src": "sample", "stage": "卡住", "stageTone": "hot", "chat": "乡建节点协作群", "meter": {"done": 2, "total": 3, "unit": "家", "label": "已拼"}, "steps": [{"state": "done", "date": "11-22", "text": "在节点协作群问谁有冷链"}, {"state": "done", "date": "11-29", "text": "苍洱生态农场（示例）阿峰说可以拼"}, {"state": "stuck", "date": "现在", "text": "还差一家分摊，昆明那头没人接货"}, {"state": "next", "date": "周二 14:00", "who": "你", "text": "节点例会上定"}]}, {"id": "p6", "title": "稻米和有机农场接上", "src": "real", "stage": "等你回", "stageTone": "grain", "chat": "乡建黑客松参赛者群", "link": ["在官网看这个求助", "/tasks?tab=help"], "steps": [{"state": "done", "date": "11-17", "text": "水木星河在群里问稻米能不能接有机农场"}, {"state": "done", "date": "11-17", "text": "枫丝语回：应该是可以谈的"}, {"state": "done", "date": "11-27", "text": "官网记成求助任务，50 稻米"}, {"state": "stuck", "date": "现在", "text": "还没人正式答复他"}, {"state": "next", "date": "今天", "who": "你", "text": "回他菜箱收稻米的做法"}]}], "calendar": [{"id": "c01", "day": "11-30", "start": "08:00", "end": "12:00", "title": "村里停电检修，冷库别开门", "kind": "通知", "where": "基地", "src": "sample"}, {"id": "c02", "day": "11-30", "start": "11:00", "title": "黑客松作品提交截止", "kind": "截止", "src": "real"}, {"id": "c03", "day": "11-30", "start": "13:00", "end": "17:00", "title": "Demo Day 路演和评奖", "kind": "活动", "where": "大理玩场", "src": "real", "clash": "c04", "clashTip": "王科长改到明天上午，或请赵叔先接待"}, {"id": "c04", "day": "11-30", "start": "13:30", "end": "14:30", "title": "王科长来基地看看", "kind": "会议", "where": "基地", "src": "sample", "clash": "c03"}, {"id": "c06", "day": "12-01", "start": "上午", "title": "住宿退房", "kind": "出行", "where": "大理古城", "src": "real"}, {"id": "c07", "day": "12-01", "start": "14:00", "end": "15:00", "title": "节点例会：拼冷链跑昆明", "kind": "会议", "where": "线上", "src": "sample"}, {"id": "c08", "day": "12-01", "start": "15:00", "title": "大雪礼盒预售截单", "kind": "截止", "src": "sample"}, {"id": "c09", "day": "12-02", "start": "09:00", "title": "蔬菜和蜂蜜送县检测站", "kind": "出行", "where": "县城", "src": "sample"}, {"id": "c10", "day": "12-02", "start": "14:00", "title": "冬集摊位报名截止", "kind": "截止", "src": "sample"}, {"id": "c11", "day": "12-03", "start": "07:30", "end": "11:30", "title": "大雪礼盒分拣打包（社员 6 人）", "kind": "发货", "where": "基地", "src": "sample"}, {"id": "c12", "day": "12-03", "start": "16:00", "title": "冷链车发昆明 31 份", "kind": "发货", "src": "sample"}, {"id": "c13", "day": "12-04", "start": "09:00", "end": "16:00", "title": "研学：昆明一所小学 30 个孩子", "kind": "活动", "where": "基地", "src": "sample", "clash": "c14", "clashTip": "分账会挪到晚上 7 点；研学下午请赵叔带孩子挖萝卜"}, {"id": "c14", "day": "12-04", "start": "14:00", "end": "16:00", "title": "合作社 11 月分账会", "kind": "会议", "where": "村活动室", "src": "sample", "clash": "c13"}, {"id": "c15", "day": "12-05", "start": "全天", "title": "大雪：冬笋、白萝卜上菜箱，发短视频", "kind": "上新", "src": "sample"}, {"id": "c16", "day": "12-06", "start": "10:00", "end": "17:00", "title": "大理冬集摆摊", "kind": "活动", "where": "才村", "src": "sample"}], "days": [{"day": "11-30", "week": "周一", "today": true}, {"day": "12-01", "week": "周二"}, {"day": "12-02", "week": "周三"}, {"day": "12-03", "week": "周四"}, {"day": "12-04", "week": "周五"}, {"day": "12-05", "week": "周六", "term": "大雪"}, {"day": "12-06", "week": "周日"}], "people": [{"id": "h1", "name": "李姐", "kind": "person", "role": "昆明会员", "tier": "重要", "relation": "订菜箱第 3 年，常帮忙拉新会员", "recent": "周六菜箱草莓压烂了 3 盒", "wait": {"text": "催过 · 等你 14 小时", "hot": true}, "follow": "今天回赔付方案", "todo": "t01", "src": "sample"}, {"id": "h2", "name": "周经理", "kind": "person", "role": "绿荫餐厅采购", "tier": "重要", "relation": "新客户，谈成每周 30 斤菜", "recent": "老板要看检测报告", "wait": {"text": "等你 10 小时", "hot": false}, "follow": "周三前发检测报告", "todo": "t11", "src": "sample"}, {"id": "h3", "name": "小敏", "kind": "person", "role": "社员 · 管账", "tier": "常联系", "relation": "合作社的账都是她记", "recent": "10 月分账少了 86 元", "wait": {"text": "催过", "hot": true}, "follow": "今天补账转账", "todo": "t10", "src": "sample"}, {"id": "h4", "name": "老杨", "kind": "person", "role": "邻村蜂农", "tier": "普通", "relation": "托你代卖蜂蜜，第一次合作", "recent": "300 多斤蜂蜜压在家里", "wait": {"text": "等了 2 天", "hot": false}, "follow": "先放 20 瓶进礼盒", "todo": "t09", "src": "sample"}, {"id": "h5", "name": "王科长", "kind": "person", "role": "县农业农村局", "tier": "重要", "relation": "管合作社示范点评选", "recent": "今天 13:30 来看基地", "wait": {"text": "和路演撞了", "hot": true}, "follow": "改到明天上午", "todo": "t04", "src": "sample"}, {"id": "h6", "name": "陈会计", "kind": "person", "role": "代账会计", "tier": "常联系", "relation": "每月对一次账", "recent": "11 月会员款 3 笔对不上", "wait": {"text": "周五前", "hot": false}, "follow": "周四前发明细", "todo": "t12", "src": "sample"}, {"id": "h7", "name": "阿峰", "kind": "person", "role": "苍洱生态农场（示例节点）", "tier": "常联系", "relation": "节点伙伴，常一起拼货", "recent": "拼冷链还差一家", "wait": null, "follow": "周二例会上定", "todo": "t13", "src": "sample"}, {"id": "h8", "name": "Qijin", "kind": "person", "role": "黑客松组织方", "tier": "常联系", "relation": "提醒退房、讲组队规则，帮过大家好几次", "recent": "1 号退房，30 号走的提前说", "wait": null, "follow": "送一张谢谢卡", "src": "real", "link": ["去谢谢卡", "/thanks"]}, {"id": "h9", "name": "Hui", "kind": "person", "role": "黑客松参赛者", "tier": "普通", "relation": "帮忙发现官网的问题", "recent": "官网 github 链接跳错了", "wait": {"text": "等了 3 天", "hot": true}, "follow": "12:00 前回他结论", "todo": "t03", "src": "real"}, {"id": "h10", "name": "水木星河", "kind": "person", "role": "黑客松参赛者", "tier": "普通", "relation": "关心稻米和有机农场", "recent": "稻米能不能接有机农场", "wait": {"text": "13 天没人正式回", "hot": true}, "follow": "回他菜箱收稻米的做法", "todo": "t05", "src": "real"}, {"id": "h11", "name": "第二届乡建黑客松参赛者群", "kind": "group", "role": "群", "tier": "重要", "relation": "今天交作品、路演", "recent": "今天 38 条 → 5 件事", "wait": {"text": "点名你 1 次", "hot": false}, "follow": "11:00 前交作品", "src": "real"}, {"id": "h12", "name": "大雪礼盒接龙群", "kind": "group", "role": "群 · 156 人", "tier": "重要", "relation": "预售都在这里接龙", "recent": "今天 27 条 → 2 件事", "wait": null, "follow": "明天 15:00 截单", "src": "sample"}], "noise": [{"chat": "苍山徒步群", "msgs": 46, "things": 0, "advice": "建议静音", "src": "sample"}, {"chat": "大理菜箱会员群", "msgs": 19, "things": 1, "advice": "保留", "src": "sample"}, {"chat": "村里通知群", "msgs": 12, "things": 1, "advice": "保留", "src": "sample"}]};
 </script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const app = $('#app'), main = $('#main'), aside = $('#aside');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const main = $('#main');
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MSG = Object.fromEntries(DEMO.messages.map(m => [m.id, m]));
-const CARDS = DEMO.cards;
+const TODO = Object.fromEntries(DEMO.todos.map(t => [t.id, t]));
 const done = new Set();
-const groupCount = new Set(DEMO.messages.filter(m => m.chat !== '私聊').map(m => m.chat)).size;
-const dmCount = new Set(DEMO.messages.filter(m => m.chat === '私聊').map(m => m.who)).size;
+let sorted = false;
 
-const avatar = (name, grp) => `<span class="av ${grp ? 'grp' : ''}" aria-hidden="true">${esc(grp ? '群' : [...name][0])}</span>`;
-const msgRow = (m, i) => `<div class="wx-msg" ${m.noise ? 'data-noise' : ''} style="--i:${i}">
-  ${avatar(m.who)}
-  <div><div class="wx-msg__who"><b>${esc(m.who)}</b> · ${esc(m.chat)}</div><div class="wx-msg__text">${esc(m.text)}</div></div>
-  <span class="wx-msg__time">${esc(m.time)}</span></div>`;
-const srcTag = c => c.src === 'sample' ? '<span class="xj-sample-tag">示例</span>'
-  : '<span class="xj-badge xj-badge--tint">群里原话</span>';
+const IC = {
+  brief: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  todo: '<svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.3l2.8 2.8L16.5 9"/></svg>',
+  progress: '<svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><path d="M6 8v8"/><path d="M11 5.5h9M11 12h9M11 18.5h6"/><circle cx="6" cy="12" r="1.2"/></svg>',
+  calendar: '<svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  people: '<svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.3 3.3-5 6.5-5s5.7 1.7 6.5 5"/><path d="M15.5 5.3a3.3 3.3 0 0 1 0 6.4M18 14.8c1.8.7 3 2.3 3.5 4.7"/></svg>',
+};
+const COPY = '<svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/></svg>';
+const CHECK = '<svg class="ic xj-copy-btn__check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const VIEWS = [['brief', '简报'], ['todo', '待办'], ['progress', '推进'], ['calendar', '日程'], ['people', '人']];
+const TO_LABEL = { todo: '待办', progress: '推进', calendar: '日程', people: '人' };
 
-/* ---------- 整理前 ---------- */
+const left = () => DEMO.todos.filter(t => !done.has(t.id));
+const counts = () => ({ brief: '', todo: left().length, progress: DEMO.progress.length, calendar: DEMO.calendar.length, people: DEMO.people.length });
+const avatar = (name, grp, lg) => `<span class="av ${grp ? 'grp' : ''} ${lg ? 'lg' : ''}" aria-hidden="true">${esc(grp ? '群' : [...name][0])}</span>`;
+const isGroupChat = c => c !== '私聊';
+const srcTag = src => src === 'real' ? `<span class="xj-badge xj-badge--tint">${DEMO.meta.labels.real}</span>` : `<span class="xj-sample-tag">${DEMO.meta.labels.sample}</span>`;
+const badge = (b, cls) => b ? `<span class="xj-badge ${b.hot ? 'xj-badge--hot' : (cls || 'xj-badge--neutral')}">${esc(b.text)}</span>` : '';
+const msgRow = (m, i) => `<div class="xa-msg" ${m.to ? `data-to="${m.to}"` : ''} style="--i:${i}">
+  ${avatar(m.who, m.who === '群里')}
+  <div><div class="xa-msg__who"><b>${esc(m.who)}</b> · ${esc(m.chat)}</div><div class="xa-msg__text">${esc(m.text)}</div></div>
+  <div class="xa-msg__side"><span class="xa-msg__time">${esc(m.time)}</span>${m.to ? `<span class="xa-stamp">${TO_LABEL[m.to]}</span>` : ''}</div></div>`;
+
+/* ---------- 导航 ---------- */
+function renderNav(cur) {
+  const c = counts();
+  $('#sideNav').innerHTML = VIEWS.map(([k, l]) => `<button class="navi" data-go="${k}" ${k === cur ? 'aria-current="page"' : ''}>${IC[k]}<span>${l}</span><span class="cnt">${c[k]}</span></button>`).join('');
+  $('#tabbar').innerHTML = VIEWS.map(([k, l]) => `<button class="tab" data-go="${k}" ${k === cur ? 'aria-current="page"' : ''}>${IC[k]}<span>${l}</span></button>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if (b) { e.preventDefault(); go(b.dataset.go, b.dataset.focus); }
+});
+function go(view, focus) {
+  const h = '#' + view;
+  if (location.hash !== h) history.pushState(null, '', h);
+  route(focus);
+}
+function route(focus) {
+  const raw = location.hash.slice(1) || 'brief';
+  const [view, q] = raw.split('?');
+  const v = VIEWS.some(x => x[0] === view) ? view : 'brief';
+  if (q && q.includes('sorted=1')) sorted = true;
+  if (v !== 'brief') sorted = true;
+  renderNav(v);
+  ({ brief: () => sorted ? renderBrief(false) : renderRaw(), todo: renderTodo, progress: renderProgress, calendar: renderCalendar, people: renderPeople })[v]();
+  if (focus) { const el = document.getElementById(focus); if (el) { el.scrollIntoView({ block: 'center' }); } }
+  else window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', () => route());
+/* ---------- 简报 · 整理前 ---------- */
 function renderRaw() {
-  app.dataset.view = 'raw';
-  main.innerHTML = `
-    <p class="date">${DEMO.date}</p>
-    <h1 class="headline">今天收到 ${DEMO.messages.length} 条消息</h1>
-    <p class="subline">来自 ${groupCount} 个群、${dmCount} 个私聊</p>
-    <div class="xj-card wx-stream" id="stream" style="padding:4px 0">
-      <div class="wx-stream__body">${DEMO.messages.map(msgRow).join('')}</div>
-      <div class="wx-stream__more">订单、预订、对账、接龙、闲聊混在一起</div>
+  const st = DEMO.meta.stats;
+  const shown = DEMO.messages.filter(m => m.stream !== false).reverse();   // 新的在上，和微信一样先看到今天早上的
+  let k = 0;
+  main.innerHTML = `<div class="view">
+    <p class="date">${DEMO.meta.dateLabel} · ${DEMO.meta.builtAt}</p>
+    <h1 class="headline">${esc(DEMO.meta.owner)}，今天早上有 ${st.messages} 条消息</h1>
+    <p class="subline">${st.groups} 个群、${st.dms} 个私聊 · 这里显示 ${shown.length} 条</p>
+    <div class="xj-card xa-stream" id="stream" style="padding:4px 0">
+      <div class="xa-stream__body" id="streamBody">${shown.map(m => `<div class="xa-msgwrap ${m.to ? '' : 'is-noise'}">${msgRow(m, m.to ? Math.min(k++, 12) : 0)}</div>`).join('')}</div>
+      <div class="xa-stream__more">会员、接龙、社员、黑客松、闲聊混在一起</div>
     </div>
-    <div class="sortbar"><button class="xj-btn xj-btn--lg xj-btn--primary xj-btn--block" id="sortBtn">帮我整理</button></div>`;
-  aside.innerHTML = `<div class="xj-section-title"><h2>这是谁的微信</h2></div>
-    <div class="xj-card xj-card--tint" style="font-size:var(--xj-font-small);color:var(--xj-text-soft)">
-      一个合作社负责人周五一天的微信：卖蜂蜜和新米，接研学和民宿，还在乡建黑客松群里。<br>
-      <span class="xj-sample-tag" style="margin-top:8px">示例</span> 小店主的日常是编写的；
-      <span class="xj-badge xj-badge--tint" style="margin-top:8px">群里原话</span> 来自黑客松参赛者群，已登记同意。</div>`;
+    <div class="sortbar"><button class="xj-btn xj-btn--lg xj-btn--primary xj-btn--block" id="sortBtn">帮我整理</button></div>
+    <div class="legend"><span>${esc(DEMO.meta.owner)}的微信 · ${esc(DEMO.meta.org)}</span>${srcTag('real')}<span>黑客松参赛者群，已登记同意</span>${srcTag('sample')}<span>编写的</span></div>
+  </div>`;
   const stream = $('#stream');
   $('#sortBtn').onclick = () => {
-    if (reduce()) return renderSorted();
+    if (reduce()) { sorted = true; return renderBrief(true); }
     const b = $('#sortBtn'); b.disabled = true; b.textContent = '正在整理…';
+    $('#streamBody').scrollTop = 0;
     stream.classList.add('is-sorting');
   };
-  stream.addEventListener('animationend', e => { if (e.animationName === 'wx-stream-out') renderSorted(); });
+  stream.addEventListener('animationend', e => { if (e.animationName === 'xa-stream-out') { sorted = true; renderBrief(true); } });
 }
 
-/* ---------- 整理后 ---------- */
-function cardHtml(c) {
-  const ev = c.ev.map(id => MSG[id]);
-  const last = c.src === 'real' ? ev[0] : ev[ev.length - 1];   // 示例卡引最新一句（催的那句），真实卡引发起的那句
-  const reason = c.reason ? `<span class="xj-badge ${c.reason[1] ? 'xj-badge--hot' : 'xj-badge--neutral'}">${esc(c.reason[0])}</span>` : '';
-  const isDone = done.has(c.id);
-  return `<div class="xj-card wx-card ${isDone ? 'is-done' : ''}" id="card-${c.id}">
-    ${avatar(c.who)}
-    <div>
-      <div class="wx-card__top"><h3 class="wx-card__title">${esc(c.title)}</h3>${reason}</div>
-      <p class="wx-card__ev">「${esc(last.text)}」</p>
-      <div class="wx-card__meta"><span>${esc(c.who)} · ${esc(c.chat === '私聊' ? '私聊' : c.chat)} · ${esc(c.cat)}</span>${srcTag(c)}
-        <span class="wx-card__from">来自 ${ev.length} 条消息</span></div>
-      <div class="wx-card__acts">
-        ${c.drafts && !isDone ? `<button class="xj-btn xj-btn--secondary xj-btn--sm" onclick="openDraft('${c.id}')">起草回复</button>` : ''}
-        ${c.link ? `<a class="xj-link" style="min-height:44px;display:inline-flex;align-items:center" href="${c.link[1]}">${esc(c.link[0])} ›</a>` : ''}
-        <button class="xj-btn xj-btn--text" onclick="toggleEv('${c.id}', this)" aria-expanded="false">看原话</button>
-        <button class="xj-btn xj-btn--text" onclick="toggleDone('${c.id}')">${isDone ? '撤回' : '已办'}</button>
-      </div>
-    </div>
-    <div class="evid xj-rise-in" id="ev-${c.id}" hidden>${ev.map(msgRow).join('')}</div>
-  </div>`;
+/* ---------- 简报 · 整理后 ---------- */
+function todoRow(t) {
+  return `<button class="crow" data-go="todo" data-focus="td-${t.id}">${avatar(t.who, t.who === '群里')}
+    <span class="ct"><span class="ctt">${esc(t.title)}</span><span class="csub">${esc(t.chat === '私聊' ? t.who + ' · 私聊' : t.chat)}</span></span>
+    <span class="badges">${badge(t.reason)}</span></button>`;
+}
+function agRow(c) {
+  return `<div class="agrow k-${c.kind}"><span class="agrow__t">${esc(c.start)}${c.end ? '–' + esc(c.end) : ''}</span><span class="agrow__title">${esc(c.title)}</span>
+    <span class="agrow__meta">${c.where ? `<span>${esc(c.where)}</span>` : ''}<span>${esc(c.kind)}</span>${srcTag(c.src)}</span></div>`;
+}
+function dayRows(day) {
+  const list = DEMO.calendar.filter(c => c.day === day);
+  const seen = new Set(); let html = '';
+  list.forEach(c => {
+    if (seen.has(c.id)) return;
+    if (c.clash) {
+      const o = DEMO.calendar.find(x => x.id === c.clash); seen.add(o.id);
+      html += `<div class="clashbox"><span class="clashbox__label">撞了</span>${agRow(c)}${agRow(o)}${c.clashTip ? `<p class="xa-act">${esc(c.clashTip)}</p>` : ''}</div>`;
+    } else html += agRow(c);
+    seen.add(c.id);
+  });
+  return html;
 }
 function headHtml() {
-  const left = CARDS.filter(c => !done.has(c.id));
-  const nowN = left.filter(c => c.sec === 'now').length;
-  const dueN = left.filter(c => c.reason && c.reason[1] && /截止|到期/.test(c.reason[0])).length;
-  return `<div class="headrow wx-sec" style="--s:0"><div>
-      <p class="date">${DEMO.date}</p>
-      <h1 class="headline">${DEMO.messages.length} 条消息 → <em>${left.length}</em> 件事</h1>
-      <p class="subline soft">${nowN} 件现在处理 · 今天到期 ${dueN} · ${DEMO.ledger.length} 单要发货</p></div>
-    <button class="xj-btn xj-btn--text" onclick="renderRaw()">重新演示 ↺</button></div>`;
+  const b = DEMO.brief, n = left().length, due = left().filter(t => t.reason && t.reason.hot && /截止/.test(t.reason.text)).length;
+  return `<div class="headrow xa-sec" style="--s:-4"><div>
+      <p class="date">${DEMO.meta.dateLabel} · ${esc(b.hello)}</p>
+      <h1 class="headline">${DEMO.meta.stats.messages} 条消息 → <em>${n}</em> 件待办</h1>
+      <p class="subline soft">${due} 件今天到期 · ${b.subline.split(' · ').slice(1).join(' · ')}</p></div>
+    <button class="xj-btn xj-btn--text" id="replay">重新演示 ↺</button></div>
+    <span class="xj-ledger-line" aria-hidden="true"></span>`;
 }
-function renderSorted() {
-  app.dataset.view = 'sorted';
-  let html = `<div id="head">${headHtml()}</div>`;
-  DEMO.sections.forEach(([k, label], i) => {
-    if (k === 'ship') {
-      html += `<section class="wx-sec" style="--s:${i + 1}"><div class="xj-section-title"><h2>${label}</h2><span class="n">${DEMO.ledger.length}</span></div>
-        <div class="xj-card list-card"><table class="wx-ledger">${DEMO.ledger.map(r => `<tr><td class="item">${esc(r.item)}<small>${esc(r.who)}</small></td>
-          <td class="qty">${esc(r.qty)}</td><td>${esc(r.to)}</td><td class="st"><span class="xj-badge xj-badge--${r.st[1]}">${esc(r.st[0])}</span></td></tr>`).join('')}</table></div></section>`;
-      return;
-    }
-    const list = DEMO.cards.filter(c => c.sec === k);
-    html += `<section class="wx-sec" style="--s:${i + 1}"><div class="xj-section-title"><h2>${label}</h2><span class="n">${list.length}</span></div>
-      <div class="cards">${list.map(cardHtml).join('')}</div>
-      ${k === 'xj' ? '<p class="subline" style="margin-top:12px">同一套整理，用在乡建群里：帮忙 → 谢谢卡，求助 → 任务，动态 → 日报。</p>' : ''}</section>`;
-  });
-  main.innerHTML = html;
-  aside.innerHTML = `<section class="wx-sec" style="--s:2"><div class="xj-section-title"><h2>等对方</h2><span class="n">${DEMO.waiting.length}</span></div>
-    <div class="xj-card list-card">${DEMO.waiting.map(w => `<div class="crow">${avatar(w.who)}<div class="ct"><span class="ctt">${esc(w.who)}</span><span class="csub">${esc(w.text)}</span></div>
-      <span class="xj-badge ${w.hot ? 'xj-badge--hot' : 'xj-badge--neutral'}">${esc(w.days)}</span></div>`).join('')}</div></section>
-    <section class="wx-sec" style="--s:3"><div class="xj-section-title"><h2>知道就行</h2><span class="n">1</span></div>
-    <div class="xj-card list-card"><div class="crow">${avatar('津')}<div class="ct"><span class="ctt">今晚有免费的生态和土地主题放映</span><span class="csub">津宝小废物 · 黑客松参赛者群</span></div>
-      <span class="xj-badge xj-badge--tint">群里原话</span></div></div></section>`;
-}
-function toggleEv(id, btn) {
-  const el = $('#ev-' + id); el.hidden = !el.hidden;
-  btn.textContent = el.hidden ? '看原话' : '收起原话'; btn.setAttribute('aria-expanded', String(!el.hidden));
-}
-function toggleDone(id) {
-  done.has(id) ? done.delete(id) : done.add(id);
-  const c = DEMO.cards.find(x => x.id === id);
-  const old = $('#card-' + id); const tmp = document.createElement('div'); tmp.innerHTML = cardHtml(c); old.replaceWith(tmp.firstElementChild);
-  const h = $('#head'); h.innerHTML = headHtml(); h.firstElementChild.style.animation = 'none';
-}
-
-/* ---------- 起草回复 → 复制 → 打开微信 ---------- */
-let pick = 0, copied = false, copyTimer = 0;
-function openDraft(id) {
-  const c = DEMO.cards.find(x => x.id === id); pick = 0; copied = false;
-  $('#layer').innerHTML = `<div class="scrim" onclick="if(event.target===this)closeDraft()">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
-      <div class="sheet__head"><h3 id="dTitle">回复 ${esc(c.who)}</h3><button class="xj-btn xj-btn--text" onclick="closeDraft()">关闭</button></div>
-      <p class="sheet__sub">${esc(c.title)} · 挑一条</p>
-      <div class="drafts">${c.drafts.map((d, i) => `<button class="xj-copy-preview" aria-pressed="${i === 0}" onclick="pickDraft(${i})">${esc(d)}</button>`).join('')}</div>
-      <button class="xj-btn xj-btn--lg xj-btn--primary xj-btn--block xj-copy-btn" id="copyBtn" onclick="copyDraft('${id}')">${COPY}复制这条</button>
-      <button class="xj-btn xj-btn--secondary xj-btn--block" id="wxBtn" disabled onclick="openWeixin()">打开微信，粘贴发给${esc(c.who.replace(/^@/, ''))}</button>
-      <p class="sheet__hint" id="wxHint">演示里不会真的发出。真实使用时由你在微信里粘贴、自己按发送。</p>
-      <div class="xj-card xj-card--tint later"><b>以后</b>乡建 DAO 认证企业微信后，任务指派、谢谢卡、日报可以直接推到成员的个人微信里，不用复制。</div>
+function renderBrief(fresh) {
+  const b = DEMO.brief;
+  const now = left().filter(t => t.sec === 'now');
+  const stuck = DEMO.progress.filter(p => p.stage === '卡住');
+  const c = counts();
+  const tiles = b.tiles.map((t, i) => {
+    const n = t.view === 'todo' ? c.todo : t.n;
+    const sub = esc(t.sub).replace(/(卡住 \d+|撞了 \d+ 处|今天到期 \d+)/, '<b>$1</b>');
+    return `<button class="xj-card xa-tile" style="--k:${i}" data-go="${t.view}"><span class="xa-tile__label">${IC[t.view]}${t.label}</span><span><span class="xa-tile__n">${n}</span></span><span class="xa-tile__sub">${sub}</span></button>`;
+  }).join('');
+  main.innerHTML = `<div class="view ${fresh ? 'is-fresh' : ''}">
+    ${headHtml()}
+    <div class="xa-tiles">${tiles}</div>
+    <div class="brief-grid">
+      <div>
+        <section class="xa-sec" style="--s:0"><div class="xj-section-title"><h2>现在处理</h2><button class="more" data-go="todo">${now.length} 件 ›</button></div>
+          <div class="xj-card list-card">${now.map(todoRow).join('') || '<p class="empty-line">这一节都办完了。</p>'}</div></section>
+        <section class="xa-sec" style="--s:1"><div class="xj-section-title"><h2>今天的日程</h2><button class="more" data-go="calendar">${DEMO.calendar.filter(x => x.day === DEMO.meta.date.slice(5)).length} 件 ›</button></div>
+          <div class="agrows">${dayRows(DEMO.meta.date.slice(5))}</div></section>
+        <section class="xa-sec" style="--s:2"><div class="xj-section-title"><h2>卡住的事</h2><button class="more" data-go="progress">${stuck.length} 件 ›</button></div>
+          <div class="xj-card list-card">${stuck.map(p => { const s = p.steps.find(x => x.state === 'stuck'); return `<button class="crow" data-go="progress" data-focus="pg-${p.id}"><span class="ct"><span class="ctt">${esc(p.title)}</span><span class="csub hot">卡在：${esc(s.text)}</span></span>${srcTag(p.src)}</button>`; }).join('')}</div></section>
+      </div>
+      <div>
+        <section class="xa-sec" style="--s:3"><div class="xj-section-title"><h2>群里</h2><span class="n">${b.groups.length}</span></div>
+          <div class="xj-card list-card">${b.groups.map(g => `<div class="crow">${avatar('', true)}<span class="ct"><span class="ctt">${esc(g.chat)}</span><span class="csub">${esc(g.text)}</span></span><span class="badges">${g.flag ? `<span class="xj-badge ${g.flag === '催过' ? 'xj-badge--hot' : 'xj-badge--neutral'}">${esc(g.flag)}</span>` : ''}</span></div>`).join('')}</div></section>
+        <section class="xa-sec" style="--s:4"><div class="xj-section-title"><h2>等对方</h2><span class="n">${b.waiting.length}</span></div>
+          <div class="xj-card list-card">${b.waiting.map(w => `<div class="crow">${avatar(w.who)}<span class="ct"><span class="ctt">${esc(w.who)}</span><span class="csub">${esc(w.text)}</span></span><span class="xj-badge ${w.hot ? 'xj-badge--hot' : 'xj-badge--neutral'}">${esc(w.days)}</span></div>`).join('')}</div>
+          <p class="quiet">${esc(b.quiet)}</p></section>
+      </div>
     </div></div>`;
-  $('#copyBtn').focus();
+  $('#replay').onclick = () => { sorted = false; done.clear(); renderNav('brief'); renderRaw(); window.scrollTo(0, 0); };
+  if (fresh) window.scrollTo(0, 0);
 }
-function closeDraft() { $('#layer').innerHTML = ''; clearTimeout(copyTimer); }
-function pickDraft(i) {
-  pick = i; document.querySelectorAll('.xj-copy-preview').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-}
-async function copyDraft(id) {
-  const text = DEMO.cards.find(x => x.id === id).drafts[pick];
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; }
-  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); }
-  if (!ok) return toast('没复制成功，长按文字手动复制', true);
-  const b = $('#copyBtn'); b.dataset.copied = ''; b.innerHTML = CHECK + '已复制，去微信粘贴';
-  $('#wxBtn').disabled = false;
-  clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => { const x = $('#copyBtn'); if (x) { delete x.dataset.copied; x.innerHTML = COPY + '复制这条'; } }, 2000);
-}
-function openWeixin() {
-  $('#wxHint').textContent = '没打开的话，手动切到微信粘贴即可。演示里不会真的发出。';
-  location.href = 'weixin://';
-}
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDraft(); });
 
-function toast(msg, err) {
-  const h = $('#toastHost'); h.innerHTML = `<div class="xj-toast ${err ? 'xj-toast--error' : ''}">${esc(msg)}</div>`;
-  clearTimeout(toast.t); toast.t = setTimeout(() => h.innerHTML = '', 2400);
+/* ---------- 待办 ---------- */
+function todoCard(t) {
+  const ev = t.ev.map(id => MSG[id]);
+  const quote = ev[ev.length - 1];
+  const isDone = done.has(t.id);
+  const fyi = t.sec === 'fyi';
+  return `<article class="xj-card td ${isDone ? 'is-done' : ''} ${fyi ? 'fyi' : ''}" id="td-${t.id}">
+    ${avatar(t.who, t.who === '群里')}
+    <div>
+      <div class="td__top"><h3 class="td__title">${esc(t.title)}</h3><span class="td__badges">${badge(t.reason)}${t.due ? `<span class="xj-badge xj-badge--neutral">${esc(t.due)}</span>` : ''}</span></div>
+      ${fyi ? '' : `<p class="td__ev">「${esc(quote.text)}」</p>`}
+      <div class="td__meta"><span>${esc(t.chat === '私聊' ? t.who + ' · 私聊' : (t.who === '群里' ? t.chat : t.who + ' · ' + t.chat))} · ${esc(t.cat)}</span>${srcTag(t.src)}</div>
+      ${t.action ? `<p class="xa-act">${esc(t.action)}</p>` : ''}
+      <div class="td__acts">
+        ${t.drafts && !isDone ? `<button class="xj-btn xj-btn--secondary xj-btn--sm" data-draft="${t.id}">生成回复</button>` : ''}
+        ${t.link ? `<a class="xj-link" href="${t.link[1]}">${esc(t.link[0])} ›</a>` : ''}
+        <button class="xj-btn xj-btn--text" data-ev="${t.id}" aria-expanded="false">看原话</button>
+        ${fyi ? '' : `<button class="xj-btn xj-btn--text" data-done="${t.id}">${isDone ? '撤回' : '已办'}</button>`}
+      </div>
+    </div>
+    <div class="evid xj-rise-in" id="ev-${t.id}" hidden>${ev.map(m => msgRow(m, 0)).join('')}</div>
+  </article>`;
 }
-/^#today\?sorted=1/.test(location.hash) ? renderSorted() : renderRaw();
+function renderTodo() {
+  const l = left(), due = l.filter(t => t.reason && t.reason.hot && /截止/.test(t.reason.text)).length;
+  main.innerHTML = `<div class="view">
+    <div class="vhead"><p class="date">${DEMO.meta.dateLabel}</p><h1 class="headline">${l.length} 件待办</h1>
+    <p class="subline soft">今天到期 ${due} 件 · 来自 ${DEMO.meta.stats.groups} 个群、${DEMO.meta.stats.dms} 个私聊</p></div>
+    ${DEMO.todoSections.map(s => { const list = DEMO.todos.filter(t => t.sec === s.key); const n = list.filter(t => !done.has(t.id)).length;
+      return `<section><div class="xj-section-title"><h2>${s.label}</h2><span class="n">${n} 件</span></div>
+        <div class="cards two">${list.map(todoCard).join('')}</div>${n === 0 ? '<p class="empty-line">这一节都办完了。</p>' : ''}</section>`; }).join('')}
+  </div>`;
+}
+main.addEventListener('click', e => {
+  const d = e.target.closest('[data-done]'), v = e.target.closest('[data-ev]'), r = e.target.closest('[data-draft]');
+  if (d) {
+    const id = d.dataset.done; done.has(id) ? done.delete(id) : done.add(id);
+    const card = $('#td-' + id); card.outerHTML = todoCard(TODO[id]);
+    renderNav('todo');
+    const l = left(); $('.vhead .headline').textContent = l.length + ' 件待办';
+    toast(done.has(id) ? '已办，划掉了' : '已撤回');
+  }
+  if (v) { const el = $('#ev-' + v.dataset.ev); el.hidden = !el.hidden; v.setAttribute('aria-expanded', String(!el.hidden)); v.textContent = el.hidden ? '看原话' : '收起原话'; }
+  if (r) openDraft(r.dataset.draft);
+});
+/* ---------- 推进 ---------- */
+function progressCard(p) {
+  const tone = { hot: 'xj-badge--hot', tint: 'xj-badge--tint', grain: 'xj-badge--grain' }[p.stageTone] || 'xj-badge--neutral';
+  const m = p.meter;
+  const grain = m && m.unit === '稻米';
+  const meter = m ? `<div class="xa-meter"><p class="xa-meter__txt">${esc(m.label)} <b class="${grain ? 'grain' : ''}">${m.done}</b> / ${m.total} ${esc(m.unit)}</p>
+    <div class="xa-meter__bar"><div class="xa-meter__fill ${grain ? 'grain' : ''}" style="--p:${(m.done / m.total).toFixed(3)}"></div></div></div>` : '';
+  const steps = p.steps.map((s, j) => `<li class="xa-step" data-state="${s.state}" style="--j:${j}"><span class="xa-dot" aria-hidden="true"></span>
+    <span class="xa-step__date">${esc(s.date)}</span>
+    <span class="xa-step__text"><span>${esc(s.text)}</span>${s.state === 'stuck' ? '<span class="xj-badge xj-badge--hot">卡在这</span>' : ''}${s.who ? `<span class="xj-badge xj-badge--grain">→ ${esc(s.who)}</span>` : ''}</span></li>`).join('');
+  return `<article class="xj-card" id="pg-${p.id}">
+    <div class="pg__head"><h3 class="pg__title">${esc(p.title)}</h3><span class="xj-badge ${tone}">${esc(p.stage)}</span></div>
+    <div class="pg__from"><span>${esc(p.chat)}</span>${srcTag(p.src)}</div>
+    ${meter}<ol class="xa-line">${steps}</ol>
+    ${p.link ? `<a class="xj-link" style="margin-top:6px" href="${p.link[1]}">${esc(p.link[0])} ›</a>` : ''}
+  </article>`;
+}
+function renderProgress() {
+  const stuck = DEMO.progress.filter(p => p.stage === '卡住').length;
+  const mine = DEMO.progress.filter(p => p.steps.some(s => s.state === 'next' && s.who === '你')).length;
+  main.innerHTML = `<div class="view">
+    <div class="vhead"><p class="date">${DEMO.meta.dateLabel}</p><h1 class="headline">${DEMO.progress.length} 件事在推进</h1>
+    <p class="subline soft">${stuck} 件卡住 · 下一步在你手上的 ${mine} 件</p></div>
+    <div class="cards two" style="margin-top:16px">${DEMO.progress.map(progressCard).join('')}</div></div>`;
+}
+
+/* ---------- 日程 ---------- */
+const hm = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] + m[2] / 60 : null; };
+function weekGrid() {
+  const H0 = 7, H1 = 18;
+  const heads = DEMO.days.map(d => {
+    const clash = DEMO.calendar.some(c => c.day === d.day && c.clash);
+    return `<div class="wk__head ${d.today ? 'today' : ''}"><span class="w">${d.week}</span><span class="d">${d.day.slice(3)}</span>
+      ${d.today ? '<span class="xj-badge xj-badge--tint">今天</span>' : ''}${d.term ? `<span class="xj-badge xj-badge--grain">${d.term}</span>` : ''}${clash ? '<span class="xj-badge xj-badge--hot">撞了</span>' : ''}</div>`;
+  }).join('');
+  const allday = DEMO.days.map(d => `<div>${DEMO.calendar.filter(c => c.day === d.day && hm(c.start) === null).map(c => `<div class="xa-ev allday k-${c.kind}"><span>${esc(c.title.split('：')[0])}</span></div>`).join('')}</div>`).join('');
+  const hours = Array.from({ length: H1 - H0 + 1 }, (_, i) => i % 2 === 1 || i === 0 ? '' : `<span class="lbl" style="top:calc(${i} * var(--xa-hour))">${String(H0 + i).padStart(2, '0')}</span>`).join('');
+  const cols = DEMO.days.map(d => {
+    const evs = DEMO.calendar.filter(c => c.day === d.day && hm(c.start) !== null);
+    return `<div class="wk__col ${d.today ? 'today' : ''}">${evs.map(c => {
+      const s = hm(c.start), e = hm(c.end), pt = e === null;
+      const side = c.clash ? (hm(c.start) <= hm(DEMO.calendar.find(x => x.id === c.clash).start) ? 'l' : 'r') : '';
+      return `<div class="xa-ev k-${c.kind} ${pt ? 'pt' : ''} ${c.clash ? 'clash ' + side : ''}" style="--t:${(s - H0).toFixed(2)};--h:${pt ? 0 : (e - s).toFixed(2)}" title="${esc(c.start + ' ' + c.title)}">
+        ${pt ? '◆' : ''}<span>${esc(c.title)}</span><small>${esc(c.start)}${c.end ? '–' + esc(c.end) : ''}</small></div>`;
+    }).join('')}</div>`;
+  }).join('');
+  return `<div class="xj-card xa-week"><div></div>${heads}
+    <div class="wk__allday"><span class="lbl">全天</span>${allday}</div>
+    <div class="wk__hours">${hours}</div>${cols}</div>`;
+}
+function renderCalendar() {
+  const clashes = DEMO.calendar.filter(c => c.clash).length / 2;
+  const kinds = ['活动', '会议', '发货', '截止', '出行'];
+  main.innerHTML = `<div class="view">
+    <div class="vhead"><p class="date">${DEMO.days[0].day} – ${DEMO.days[6].day}</p><h1 class="headline">未来 7 天 ${DEMO.calendar.length} 个日程</h1>
+    <p class="subline soft">撞了 ${clashes} 处 · 周六大雪</p>
+    <div class="kinds">${kinds.map(k => `<span class="k-${k}">${k === '发货' ? '发货 / 上新' : k === '出行' ? '出行 / 通知' : k}</span>`).join('')}</div></div>
+    <div class="daychips">${DEMO.days.map(d => `<button class="daychip ${d.today ? 'today' : ''} ${DEMO.calendar.some(c => c.day === d.day && c.clash) ? 'clash' : ''}" data-day="${d.day}"><span class="w">${d.today ? '今天' : d.week}</span><span class="d">${+d.day.slice(3)}</span></button>`).join('')}</div>
+    ${weekGrid()}
+    <div class="xj-section-title"><h2>逐日</h2></div>
+    <div class="xa-agenda">${DEMO.days.map(d => `<div class="agday ${d.today ? 'today' : ''}" id="day-${d.day}">
+      <div class="agday__stamp"><div class="d">${+d.day.slice(3)}</div><div class="w">${d.today ? '今天' : d.week}</div>${d.term ? `<span class="xj-badge xj-badge--grain">${d.term}</span>` : ''}</div>
+      <div class="agrows">${dayRows(d.day) || '<p class="empty-line">没有安排</p>'}</div></div>`).join('')}</div>
+  </div>`;
+  main.querySelectorAll('[data-day]').forEach(b => b.onclick = () => document.getElementById('day-' + b.dataset.day).scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }));
+}
+
+/* ---------- 人 ---------- */
+function personCard(h) {
+  const t = h.todo && TODO[h.todo];
+  return `<article class="xj-card ps">
+    ${avatar(h.name, h.kind === 'group', true)}
+    <div>
+      <div class="ps__top"><h3 class="ps__name">${esc(h.name)}</h3>${h.wait ? badge(h.wait) : ''}</div>
+      <div class="ps__role"><span>${esc(h.role)}</span><span class="xj-badge xj-badge--neutral">${esc(h.tier)}</span></div>
+      <p class="ps__rel">${esc(h.relation)}</p>
+      <p class="ps__recent"><i>最近：</i>${esc(h.recent)}</p>
+      <p class="xa-act">${esc(h.follow)}</p>
+      <div class="ps__acts">
+        ${t && t.drafts ? `<button class="xj-btn xj-btn--secondary xj-btn--sm" data-draft="${t.id}">生成回复</button>` : ''}
+        ${t ? `<button class="xj-link" data-go="todo" data-focus="td-${t.id}">去待办 ›</button>` : ''}
+        ${h.link ? `<a class="xj-link" href="${h.link[1]}">${esc(h.link[0])} ›</a>` : ''}
+        ${srcTag(h.src)}
+      </div>
+    </div></article>`;
+}
+function renderPeople() {
+  const waiting = DEMO.people.filter(h => h.wait && h.wait.hot).length;
+  main.innerHTML = `<div class="view">
+    <div class="vhead"><p class="date">近 14 天常打交道的</p><h1 class="headline">${DEMO.people.length} 个人和群</h1>
+    <p class="subline soft">${waiting} 个该今天跟进 · 按要紧程度排</p></div>
+    <div class="cards two" style="margin-top:16px">${DEMO.people.map(personCard).join('')}</div>
+    <div class="xj-section-title"><h2>群的噪音账本</h2><span class="n">今天</span></div>
+    <div class="xj-card list-card"><table class="noise">${DEMO.noise.map(n => `<tr><td>${esc(n.chat)}</td><td class="num">${n.msgs} 条 → ${n.things} 件事</td>
+      <td class="st"><span class="xj-badge ${n.advice === '建议静音' ? 'xj-badge--grain' : 'xj-badge--neutral'}">${esc(n.advice)}</span></td></tr>`).join('')}</table></div>
+  </div>`;
+}
+
+/* ---------- 生成回复 ---------- */
+function openDraft(id) {
+  const t = TODO[id]; let pick = 0;
+  const layer = $('#layer');
+  layer.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dt">
+    <div class="sheet__head"><h3 id="dt">回复 ${esc(t.who === '群里' ? t.chat : t.who)}</h3><button class="xj-btn xj-btn--text" id="dClose">关闭</button></div>
+    <p class="sheet__sub">${esc(t.title)}</p>
+    <div class="drafts">${t.drafts.map((d, i) => `<button class="xj-copy-preview" data-pick="${i}" aria-pressed="${i === 0}">${esc(d)}</button>`).join('')}</div>
+    <button class="xj-btn xj-btn--lg xj-btn--primary xj-btn--block xj-copy-btn" id="dCopy">${COPY}复制这条</button>
+    <button class="xj-btn xj-btn--secondary xj-btn--block" id="dWx" disabled>打开微信，粘贴发出</button>
+    <p class="sheet__hint" id="dHint">演示里不会真的发出。真实使用时由你在微信里粘贴、自己按发送。</p>
+  </div></div>`;
+  const close = () => { layer.innerHTML = ''; };
+  $('#dClose').onclick = close;
+  $('#scrim').onclick = e => { if (e.target.id === 'scrim') close(); };
+  layer.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+    pick = +b.dataset.pick; layer.querySelectorAll('[data-pick]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const c = $('#dCopy'); c.removeAttribute('data-copied'); c.innerHTML = COPY + '复制这条';
+  });
+  $('#dCopy').onclick = async () => {
+    const text = t.drafts[pick];
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } ta.remove();
+    }
+    if (!ok) return toast('没复制成功，长按文字手动复制', true);
+    const c = $('#dCopy'); c.dataset.copied = ''; c.innerHTML = CHECK + '已复制';
+    $('#dWx').disabled = false; toast('已复制，去微信粘贴发送');
+  };
+  $('#dWx').onclick = () => { location.href = 'weixin://'; $('#dHint').textContent = '没打开的话，手动切到微信粘贴即可。'; };
+}
+let toastTimer;
+function toast(text, err) {
+  clearTimeout(toastTimer);
+  $('#toastHost').innerHTML = `<div class="xj-toast ${err ? 'xj-toast--error' : ''}">${esc(text)}</div>`;
+  toastTimer = setTimeout(() => { $('#toastHost').innerHTML = ''; }, 2200);
+}
+
+/* ---------- 启动 ---------- */
+$('#demoNote').textContent = DEMO.meta.note;
+$('#owner').innerHTML = `<b>${esc(DEMO.meta.owner)} · ${esc(DEMO.meta.org)}</b>${esc(DEMO.meta.orgDesc)}`;
+route();
 </script>
 </body>
 </html>
