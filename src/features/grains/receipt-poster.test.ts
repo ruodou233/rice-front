@@ -1,4 +1,18 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+
+import { getBadge } from '~/features/badges/catalog'
+
+// 记录图的徽章静图靠 loadImage 拉，这里用假的，记下它收到的地址（同 daily/poster.test.ts 的假画布思路）
+const hoisted = vi.hoisted(() => ({ loaded: [] as string[] }))
+vi.mock('./qr-export', () => ({
+  loadImage: async (src: string) => {
+    hoisted.loaded.push(src)
+    return { src, width: 100, height: 100 }
+  },
+  loadAvatar: async () => null,
+  svgDataUrl: () => 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
+  canvasToBlob: async () => new Blob(),
+}))
 
 import {
   paintReceiptPoster,
@@ -12,6 +26,7 @@ import {
   receiptPosterFileName,
   receiptPosterUrl,
   receiptTime,
+  renderReceiptPoster,
 } from './receipt-poster'
 
 // 单测不跑真 canvas：measure 用「每个字符 1 宽」的假函数（同 daily/poster.test.ts）。
@@ -116,4 +131,38 @@ it('底部那句话缩字号排成一行，不折行、不留孤字', () => {
   // 域名仍在原来的「第二行」位置，独立一行、不被这句话挤掉
   const domain = drawn.find((call) => call.text === 'xjdao.xyz')!
   expect(domain.y).toBeGreaterThan(calls[0].y)
+})
+
+it('记录图画的是选中徽章的静图（wukong 传入就画孙悟空那枚）', async () => {
+  expect(getBadge('wukong').still).toBe('/badges/wukong-badge.png')
+  // 假画布：只记 drawImage 收到的图片地址
+  const drawn: string[] = []
+  let size = 16
+  const ctx = {
+    textAlign: 'left', textBaseline: 'top', fillStyle: '', letterSpacing: '',
+    fillRect() {}, beginPath() {}, closePath() {}, arc() {}, moveTo() {}, lineTo() {}, arcTo() {},
+    clip() {}, fill() {}, save() {}, restore() {},
+    drawImage(image: { src?: string }) { if (image?.src) drawn.push(image.src) },
+    set font(value: string) {
+      const match = /(\d+)px/.exec(value)
+      if (match) size = Number(match[1])
+    },
+    get font() { return `${size}px` },
+    measureText: (text: string) => ({ width: Array.from(text).length * size }),
+    fillText() {},
+  }
+  const canvas = { width: 0, height: 0, getContext: () => ctx, toDataURL: () => 'data:image/png;base64,' }
+  vi.stubGlobal('document', { createElement: () => canvas })
+  try {
+    const base = { senderName: '辛凯歌', recipientName: '阿禾', amount: 12 }
+    await renderReceiptPoster({ ...base, badgeId: 'wukong' }, {} as Element)
+    expect(hoisted.loaded).toContain('/badges/wukong-badge.png')
+    expect(hoisted.loaded).not.toContain('/badges/blackcat-static.png')
+    expect(drawn).toContain('/badges/wukong-badge.png')
+    // 不传 badgeId 时还是默认黑猫的静图
+    await renderReceiptPoster(base, {} as Element)
+    expect(drawn).toContain('/badges/blackcat-static.png')
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

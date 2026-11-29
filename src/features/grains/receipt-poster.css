@@ -51,3 +51,58 @@
   .xj-receipt-poster .xj-poster-spin { animation: none; }
   .xj-poster-thumb { display: none; }
 }
+
+/* ---------- 18 批 A：送稻米页「附上徽章」 ---------- */
+/* 浅底细描边的小卡片，里面两行：专属徽章单选、随行官方勋章多选；一行放不下就横滚。 */
+.xj-badge-picker {
+  display: grid; gap: 2px; padding: 14px 14px 12px;
+  border: 1px solid var(--xj-line); border-radius: var(--xj-radius-md);
+  background: var(--xj-surface-tint);
+}
+.xj-badge-picker > .xj-field-label { margin-bottom: 2px; }
+.xj-badge-picker__hint { margin-left: 8px; font-size: var(--xj-font-caption); font-weight: 400; color: var(--xj-muted); }
+.xj-badge-picker__official { margin-top: 8px; }
+/* 负边距把滚动条推到卡片边缘，滑起来整排贴边不裁圆角 */
+.xj-badge-picker__scroll {
+  margin-inline: -14px; padding: 6px 14px;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.xj-badge-picker__scroll::-webkit-scrollbar { display: none; }
+.xj-badge-picker__row { display: flex; align-items: flex-start; gap: 8px; width: max-content; }
+
+/* 圆形徽章按钮：固定 60，flex 0 0 auto 保证横滚时不挤压变形 */
+.xj-badge-pick {
+  flex: 0 0 auto; width: 70px; padding: 0;
+  display: grid; justify-items: center; gap: 6px;
+  border: 0; background: none; color: var(--xj-text); font: inherit; cursor: pointer;
+}
+.xj-badge-pick:disabled { cursor: default; opacity: .5; }
+.xj-badge-pick__face {
+  box-sizing: border-box; width: 60px; height: 60px; padding: 3px;
+  border-radius: 50%; border: 2px solid transparent;
+  display: grid; place-items: center; background: var(--xj-surface);
+  box-shadow: var(--xj-shadow-card);
+  transition: transform var(--xj-dur-micro) var(--xj-ease-spring), border-color var(--xj-dur-micro) var(--xj-ease-in-out), box-shadow var(--xj-dur-micro) var(--xj-ease-in-out);
+}
+.xj-badge-pick__face > img { width: 100%; height: 100%; display: block; border-radius: 50%; background: var(--xj-surface-soft); object-fit: cover; }
+.xj-badge-pick__name {
+  max-width: 100%; font-size: var(--xj-font-caption); line-height: 1.2;
+  text-align: center; color: var(--xj-text-soft); overflow-wrap: anywhere;
+}
+/* 选中态：稻米金描边 + 向外一圈浅金 + 稍微放大 */
+.xj-badge-pick[data-selected] .xj-badge-pick__face {
+  border-color: var(--xj-grain); transform: scale(1.08);
+  box-shadow: 0 0 0 4px var(--xj-grain-bg), var(--xj-shadow-card);
+}
+.xj-badge-pick[data-selected] .xj-badge-pick__name { color: var(--xj-grain-deep); font-weight: 700; }
+
+/* 官方勋章一排：只看图，不加名字（名字在 aria-label / title 里） */
+.xj-badge-picker__official .xj-badge-picker__row { gap: 10px; }
+.xj-badge-pick--official { width: 52px; }
+.xj-badge-pick--official .xj-badge-pick__face { width: 48px; height: 48px; font-size: var(--xj-font-small); font-weight: 720; color: var(--xj-accent); }
+.xj-badge-pick--official .xj-badge-pick__face > img { background: var(--xj-surface-tint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .xj-badge-pick__face { transition: none; }
+}

@@ -26,6 +26,7 @@ import { ReceiptPosterButton } from './ReceiptPosterButton'
 import { getUserBadges } from '../profile/api'
 import type { Badge } from '../profile/BadgeWall'
 import { ExclusiveBadge } from '~/features/badges/ExclusiveBadge'
+import { BADGE_CATALOG, DEFAULT_BADGE_ID } from '~/features/badges/catalog'
 import { errorMessage, requestIdFor, sendErrorMessage } from '~/lib/util'
 
 const QR_SAVE_FAILED = '没能生成图片。长按二维码也可以保存。'
@@ -143,27 +144,21 @@ export function appendMemo(current: string, text: string): string {
 
 const RECEIPT_BADGES_MAX = 3
 
+/** 官方勋章最多附 3 枚（和回执上能显示的枚数一致）。 */
+const OFFICIAL_BADGES_MAX = 3
+
 /**
- * 回执「随稻米附上」：专属徽章 + 送出人已获得的最多 3 枚官方勋章（小圆点样式同勋章墙）。
- * 接口失败或一枚都没有时只显示专属徽章，不报错、不留空白行。
+ * 回执「随稻米附上」：送出时选的那枚专属徽章 + 勾选的官方勋章（最多 3 枚，小圆点样式同勋章墙）。
+ * 没勾选、接口失败或一枚都没获得时只剩专属徽章，不报错、不留空白行。
  */
-function ReceiptBadges({ identifier }: { identifier: string }) {
-  const [badges, setBadges] = useState<Badge[]>([])
+function ReceiptBadges({ badgeId, badges }: { badgeId: string; badges: Badge[] }) {
   const [failed, setFailed] = useState<string[]>([])
-  useEffect(() => {
-    if (!identifier) return
-    let active = true
-    void getUserBadges({ data: { identifier } })
-      .then((list) => { if (active) setBadges(list) })
-      .catch(() => { if (active) setBadges([]) })
-    return () => { active = false }
-  }, [identifier])
-  const owned = badges.filter((badge) => badge.awardedAt).slice(0, RECEIPT_BADGES_MAX)
+  const picked = badges.slice(0, RECEIPT_BADGES_MAX)
   return <div className="xj-receipt-badges">
     <span className="xj-receipt-badges__label">随稻米附上</span>
     <span className="xj-receipt-badges__list">
-      <ExclusiveBadge size={40} />
-      {owned.map((badge) => {
+      <ExclusiveBadge size={40} badgeId={badgeId} />
+      {picked.map((badge) => {
         const imageUrl = badge.imageUrl && !failed.includes(badge.id) ? badge.imageUrl : ''
         return <span className="badge-dot" key={badge.id} role="img" aria-label={badge.name} title={badge.name}>
           <span>{imageUrl
@@ -172,6 +167,79 @@ function ReceiptBadges({ identifier }: { identifier: string }) {
         </span>
       })}
     </span>
+  </div>
+}
+
+type BadgePickerProps = {
+  badgeId: string
+  onBadgeId: (id: string) => void
+  /** 已获得的官方勋章（awardedAt 非空） */
+  owned: Badge[]
+  /** 已勾选的官方勋章 id（≤ 3） */
+  picked: string[]
+  onToggleOfficial: (id: string) => void
+  disabled: boolean
+}
+
+/**
+ * 送稻米页的「附上徽章」：专属徽章单选（默认黑猫），官方勋章多选（默认前 3 枚、最多 3 枚）。
+ * 官方勋章一枚都没获得时整行不显示；一行放不下就横向滚动，不挤压变形。
+ */
+function BadgePicker({ badgeId, onBadgeId, owned, picked, onToggleOfficial, disabled }: BadgePickerProps) {
+  const [failed, setFailed] = useState<string[]>([])
+  const full = picked.length >= OFFICIAL_BADGES_MAX
+  return <div className="xj-badge-picker">
+    <p className="xj-field-label" id="xj-badge-pick-label">附上徽章</p>
+    <div className="xj-badge-picker__scroll">
+      <div className="xj-badge-picker__row" role="radiogroup" aria-labelledby="xj-badge-pick-label">
+        {BADGE_CATALOG.map((badge) => {
+          const selected = badge.id === badgeId
+          return <button
+            type="button"
+            key={badge.id}
+            role="radio"
+            aria-checked={selected}
+            aria-label={badge.name}
+            className="xj-badge-pick"
+            data-selected={selected || undefined}
+            disabled={disabled}
+            onClick={() => onBadgeId(badge.id)}
+          >
+            <span className="xj-badge-pick__face"><img src={badge.anim} alt="" /></span>
+            <span className="xj-badge-pick__name">{badge.name}</span>
+          </button>
+        })}
+      </div>
+    </div>
+    {owned.length ? <div className="xj-badge-picker__official">
+      <p className="xj-field-label">随行勋章<span className="xj-badge-picker__hint">最多 {OFFICIAL_BADGES_MAX} 枚</span></p>
+      <div className="xj-badge-picker__scroll">
+        <div className="xj-badge-picker__row" role="group" aria-label="随行勋章">
+          {owned.map((badge) => {
+            const selected = picked.includes(badge.id)
+            const capped = full && !selected
+            const imageUrl = badge.imageUrl && !failed.includes(badge.id) ? badge.imageUrl : ''
+            return <button
+              type="button"
+              key={badge.id}
+              aria-pressed={selected}
+              aria-label={`${badge.name}${selected ? '，已附上' : capped ? `，最多 ${OFFICIAL_BADGES_MAX} 枚` : ''}`}
+              title={badge.name}
+              className="xj-badge-pick xj-badge-pick--official"
+              data-selected={selected || undefined}
+              disabled={disabled || capped}
+              onClick={() => onToggleOfficial(badge.id)}
+            >
+              <span className="xj-badge-pick__face">
+                {imageUrl
+                  ? <img src={imageUrl} alt="" onError={() => setFailed([...failed, badge.id])} />
+                  : Array.from(badge.name.trim())[0] ?? '勋'}
+              </span>
+            </button>
+          })}
+        </div>
+      </div>
+    </div> : null}
   </div>
 }
 
@@ -210,6 +278,10 @@ function SendGrainForm({ session, to, nodeId, card, memo: initialMemo }: { sessi
   const [burstOrigin, setBurstOrigin] = useState<BurstOrigin | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // 18 批 A：送稻米时选徽章。专属徽章单选（默认黑猫），官方勋章多选（默认前 3 枚、最多 3 枚）
+  const [selectedBadgeId, setSelectedBadgeId] = useState(DEFAULT_BADGE_ID)
+  const [pickedOfficialIds, setPickedOfficialIds] = useState<string[] | null>(null)
+  const [ownedBadges, setOwnedBadges] = useState<Badge[]>([])
   const [copied, setCopied] = useState(false)
   const copyTimer = useRef<number | null>(null)
   const recipientInput = useRef<HTMLInputElement>(null)
@@ -224,11 +296,28 @@ function SendGrainForm({ session, to, nodeId, card, memo: initialMemo }: { sessi
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   // 回执出现时滚到顶，数额和入账动效才在视口里（12-A §4.2）
   useEffect(() => { if (receipt) window.scrollTo({ top: 0 }) }, [receipt])
+  // 官方勋章只拉一次：送出人已获得的那些，失败就当没有，整行不显示、不影响送稻米
+  const badgeIdentifier = session.user.handle || session.pds.did
+  useEffect(() => {
+    if (!badgeIdentifier) return
+    let active = true
+    void getUserBadges({ data: { identifier: badgeIdentifier } })
+      .then((list) => { if (active) setOwnedBadges(list.filter((badge) => badge.awardedAt)) })
+      .catch(() => { if (active) setOwnedBadges([]) })
+    return () => { active = false }
+  }, [badgeIdentifier])
   const current = () => mounted.current && readStoredSession()?.token === session.token
   const amountError = amount ? integerInputError(amount, '稻米数量', 1) : null
   // 填了且合法才是有效数额：按钮文案、胶囊选中都看它
   const amountValue = amount && !amountError ? Number(amount) : null
   const sendLabel = amountValue ? `送出 ${amountValue.toLocaleString('zh-CN')} 稻米` : '送出'
+  // 18 批 A：默认附前 3 枚已获得的官方勋章；用户点过之后按用户选的走，最多 3 枚
+  const pickedOfficial = pickedOfficialIds ?? ownedBadges.slice(0, OFFICIAL_BADGES_MAX).map((badge) => badge.id)
+  const pickedBadges = ownedBadges.filter((badge) => pickedOfficial.includes(badge.id)).slice(0, OFFICIAL_BADGES_MAX)
+  const toggleOfficial = (badgeId: string) => {
+    if (pickedOfficial.includes(badgeId)) { setPickedOfficialIds(pickedOfficial.filter((id) => id !== badgeId)); return }
+    if (pickedOfficial.length < OFFICIAL_BADGES_MAX) setPickedOfficialIds([...pickedOfficial, badgeId])
+  }
   // 个人转账的回执可以复制一句感谢发回微信群；节点发放不涉及「我送的」，不提供
   const thanks = receipt && !nodeId ? thanksText({
     recipientName: receipt.to.nickname || receipt.to.handle,
@@ -341,7 +430,7 @@ function SendGrainForm({ session, to, nodeId, card, memo: initialMemo }: { sessi
       {receipt ? <>
         <section className="xj-receipt xj-rise-in" role="status">
           <div className="xj-receipt__to"><Avatar name={recipientName || receipt.to.handle} src={recipient?.avatar?.url} />{nodeId ? '已发放给 ' : '已送给 '}{receipt.to.nickname || receipt.to.handle}</div>
-          <ReceiptBadges identifier={session.user.handle || session.pds.did} />
+          <ReceiptBadges badgeId={selectedBadgeId} badges={pickedBadges} />
           <GrainBurst amount={receipt.amount} origin={burstOrigin} />
           <p className="xj-receipt__meta xj-rise-in">{nodeId ? '已从节点账户支出' : '已记在 TA 的账上'}{receiptTime(receipt.inserted_at) ? ` · ${receiptTime(receipt.inserted_at)}` : ''}</p>
         </section>
@@ -362,6 +451,7 @@ function SendGrainForm({ session, to, nodeId, card, memo: initialMemo }: { sessi
               amount: receipt.amount,
               memo,
               time: receipt.inserted_at,
+              badgeId: selectedBadgeId,
             }} />
           </div>
           <span className="xj-sr-only" aria-live="polite">{copied ? '已复制' : ''}</span>
@@ -415,6 +505,14 @@ function SendGrainForm({ session, to, nodeId, card, memo: initialMemo }: { sessi
           <TextArea label="留言" rows={3} value={memo} onChange={setMemo} isDisabled={busy || confirming} width="100%" isOptional />
           <p className="xj-field-note">这句话会显示在 TA 的主页。</p>
         </div>
+        <BadgePicker
+          badgeId={selectedBadgeId}
+          onBadgeId={setSelectedBadgeId}
+          owned={ownedBadges}
+          picked={pickedOfficial}
+          onToggleOfficial={toggleOfficial}
+          disabled={busy || confirming}
+        />
         {!confirming && <button type="button" className="xj-btn xj-btn--lg xj-btn--primary xj-btn--block" disabled={busy || !identifier.trim() || !amountValue} onClick={() => run()}>{sendLabel}</button>}
       </>}
     {confirming && recipient && !receipt && <DetailDialog title="确认送稻米" className="post-dialog business-dialog compose-close-dialog" onClose={cancelConfirmation}>

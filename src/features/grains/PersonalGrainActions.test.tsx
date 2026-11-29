@@ -49,6 +49,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { GrainBurst } from '~/components/GrainBurst'
 import { Copy } from 'lucide-react'
 import { Route } from '~/routes/profile.$actor.index'
+import { BADGE_CATALOG, DEFAULT_BADGE_ID, getBadge } from '~/features/badges/catalog'
 
 const session = {
   token: 'rice-alice', user: { id: 'alice-id', handle: 'alice.example' },
@@ -93,6 +94,19 @@ const quickChips = () => render().filter((node) => node.props.className === 'xj-
 const recipientCard = () => render().find((node) => node.props.className === 'xj-recipient xj-rise-in')
 const recipientHandle = () => { const children = elements(recipientCard()?.props.children as ReactNode).find((node) => node.props.className === 'xj-recipient__handle')?.props.children; return Array.isArray(children) ? children.join('') : children }
 const receiptCard = () => render().find((node) => node.props.className === 'xj-receipt xj-rise-in')
+// 18 批 A：送稻米页的徽章选择（专属徽章单选 / 官方勋章多选）。
+// 徽章选择器和回执徽章都是组件内部渲染的，SSR 断言时手动跑一遍拿到它们的元素。
+function componentView(name: string) {
+  const node = render().find((item) => typeof item.type === 'function' && (item.type as { name?: string }).name === name)
+  return node ? elements((node.type as (props: Record<string, unknown>) => ReactNode)(node.props)) : []
+}
+const pickerViews = () => componentView('BadgePicker')
+const badgePicks = () => pickerViews().filter((node) => node.type === 'button' && node.props.role === 'radio')
+const officialPicks = () => pickerViews().filter((node) => node.props.className === 'xj-badge-pick xj-badge-pick--official')
+const pickBadge = (id: string) => (badgePicks().find((node) => node.props['aria-label'] === getBadge(id).name)!.props.onClick as () => void)()
+const pickOfficial = (index: number) => (officialPicks()[index].props.onClick as () => void)()
+const receiptBadgeViews = () => componentView('ReceiptBadges')
+const official = (n: number) => ({ id: `official-${n}`, name: `勋章${n}`, imageUrl: `/badges/official-${n}.jpg`, awardedAt: '2026-06-01T00:00:00Z' })
 async function confirmRecipient(identifier = '@bob.example') {
   change('送给谁', identifier); setAmount('12'); change('留言', '谢谢')
   await (send()!.props.onClick as () => Promise<void>)()
@@ -479,4 +493,61 @@ it('个人稻米账户上还是送稻米和接收稻米', () => {
   expect(html).toContain('/me/grains/send')
   expect(html).toContain('/me/grains/receive')
   expect(html).not.toContain('发放稻米')
+})
+
+// ---------- 18 批 A：送稻米时选徽章 ----------
+
+it('默认选中黑猫八爪鱼那枚专属徽章，列全部徽章', () => {
+  expect(BADGE_CATALOG[0].id).toBe(DEFAULT_BADGE_ID)
+  expect(badgePicks()).toHaveLength(BADGE_CATALOG.length)
+  // 选择器里画的是动图（静图只留给记录图）
+  expect(pickerViews().filter((node) => node.type === 'img').map((node) => node.props.src)).toEqual(BADGE_CATALOG.map((badge) => badge.anim))
+  const selected = badgePicks().filter((node) => node.props['aria-checked'] === true)
+  expect(selected).toHaveLength(1)
+  expect(selected[0].props['aria-label']).toBe(getBadge(DEFAULT_BADGE_ID).name)
+  // 没有已获得的官方勋章时整行不显示，不报错
+  expect(pickerViews().some((node) => node.props.className === 'xj-badge-picker__official')).toBe(false)
+})
+
+it('点孙悟空版后，回执和记录图都换成孙悟空版', async () => {
+  const wukong = getBadge('wukong')
+  expect(wukong.still).toBe('/badges/wukong-badge.png')
+  pickBadge('wukong')
+  const selected = badgePicks().filter((node) => node.props['aria-checked'] === true)
+  expect(selected).toHaveLength(1)
+  expect(selected[0].props['aria-label']).toBe(wukong.name)
+
+  await confirmRecipient()
+  mock.send.mockResolvedValueOnce(receipt)
+  await confirmSend()
+  const views = receiptBadgeViews()
+  const shown = views.find((node) => node.props.badgeId)
+  expect(shown?.props.badgeId).toBe('wukong')
+  expect(shown?.props.size).toBe(40)
+  expect(views.some((node) => node.props.className === 'badge-dot')).toBe(false)
+  // 保存图片的数据也带上选中的徽章
+  const poster = render().find((node) => typeof node.type === 'function' && (node.type as { name?: string }).name === 'ReceiptPosterButton')
+  expect((poster!.props.data as { badgeId?: string }).badgeId).toBe('wukong')
+})
+
+it('官方勋章默认附前 3 枚、最多 3 枚，回执只显示勾选的', async () => {
+  mock.badges.mockResolvedValue([1, 2, 3, 4].map(official))
+  render()
+  await vi.waitFor(() => expect(officialPicks()).toHaveLength(4))
+  expect(officialPicks().map((node) => node.props['aria-pressed'])).toEqual([true, true, true, false])
+  // 已经 3 枚，第 4 枚点不了
+  expect(officialPicks()[3].props.disabled).toBe(true)
+  // 取消一枚，第 4 枚就能点，总数仍然最多 3
+  pickOfficial(0)
+  expect(officialPicks().map((node) => node.props['aria-pressed'])).toEqual([false, true, true, false])
+  expect(officialPicks()[3].props.disabled).toBe(false)
+  pickOfficial(3)
+  expect(officialPicks().map((node) => node.props['aria-pressed'])).toEqual([false, true, true, true])
+  expect(officialPicks()[0].props.disabled).toBe(true)
+
+  await confirmRecipient()
+  mock.send.mockResolvedValueOnce(receipt)
+  await confirmSend()
+  const dots = receiptBadgeViews().filter((node) => node.props.className === 'badge-dot')
+  expect(dots.map((node) => node.props['aria-label'])).toEqual(['勋章2', '勋章3', '勋章4'])
 })

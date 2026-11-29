@@ -5,6 +5,7 @@
  */
 
 import { beijingDateTimeValue } from '~/lib/date-time'
+import { getBadge } from '~/features/badges/catalog'
 import type { Measure } from '../daily/poster'
 import { COLORS, clampLines, roundRectPath, setFont, wrapText } from '../daily/poster'
 import { canvasToBlob, loadAvatar, loadImage, svgDataUrl } from './qr-export'
@@ -21,8 +22,10 @@ const FOOTER_MAX_SIZE = 40
 const FOOTER_MIN_SIZE = 24
 const FOOTER_LINE = 58
 
-/** 画布上只用静态图：webp 动图在部分浏览器里 drawImage 会画空。 */
-const EXCLUSIVE_BADGE_SRC = '/badges/blackcat-static.png'
+/** 画布上只用静态图：动图 webp 在部分浏览器里 drawImage 会画空。按送稻米时选的徽章取静图。 */
+export function receiptBadgeStill(badgeId?: string | null): string {
+  return getBadge(badgeId).still
+}
 
 const MARGIN = 72
 const CONTENT = RECEIPT_POSTER_WIDTH - MARGIN * 2
@@ -55,6 +58,8 @@ export type ReceiptPosterData = {
   memo?: string | null
   /** 后端 inserted_at 或 ISO 串；解析不了就按现在 */
   time?: string
+  /** 送稻米时选的专属徽章 id；记录图画它的静图，不传就用默认黑猫 */
+  badgeId?: string | null
 }
 
 /** 二维码目标：收款人公开主页，有 handle 用 handle，没有用 did。固定正式站域名。 */
@@ -272,7 +277,7 @@ export async function renderReceiptPoster(data: ReceiptPosterData, qrSvg: Elemen
   const qr = await loadImage(svgDataUrl(qrSvg), false)
   const [avatar, badge] = await Promise.all([
     data.senderAvatarUrl ? loadAvatar(data.senderAvatarUrl) : Promise.resolve(null),
-    loadImage(EXCLUSIVE_BADGE_SRC, false).catch(() => null),
+    loadImage(receiptBadgeStill(data.badgeId), false).catch(() => null),
   ])
   const canvas = document.createElement('canvas')
   canvas.width = RECEIPT_POSTER_WIDTH
