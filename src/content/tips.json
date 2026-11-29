@@ -217,6 +217,116 @@
       "author": { "name": "示例用户", "handle": "sample-yisu" },
       "useful": 4,
       "created_at": "2026-11-24"
+    },
+    {
+      "id": "tip-lvzhou-study-weekend",
+      "sample": false,
+      "question": "怎么让城里家庭周末来农场玩半天",
+      "category": "研学",
+      "tags": ["研学", "亲子", "教学营地", "节气市集", "周末"],
+      "steps": [
+        "上午排亲子研学：认菜、摘菜、喂小动物，一小时一轮",
+        "中午就在自家有机餐厅吃，菜从地里现摘",
+        "赶节气市集那天来，摘完菜顺便逛摊",
+        "家长等孩子的时候有地方坐，别让人干站着"
+      ],
+      "fit": "有田、有餐厅、离城市一两小时车程的农场",
+      "node": { "id": "3mtluovwwqmr5", "name": "绿⼿指份额农园" },
+      "author": { "name": "绿手指份额农园", "handle": "greenfingers.web5.xjdao.xyz" },
+      "source": { "kind": "node_intro", "label": "节点介绍（教学营地、节气市集、亲子研学）" },
+      "useful": 6,
+      "created_at": "2026-11-29"
+    },
+    {
+      "id": "tip-lingnan-volunteer",
+      "sample": false,
+      "question": "怎么招到愿意常来的志愿者",
+      "category": "社群",
+      "tags": ["志愿者", "招募", "农耕课程", "社区", "读书会"],
+      "steps": [
+        "先从大学师生、校友和社区长者里找，别街上乱贴海报",
+        "按农时排班，一周固定一天，人来了就知道干什么",
+        "先上农耕课程，学会了再下地",
+        "每月办一次读书会、观影会，让人愿意留下来"
+      ],
+      "fit": "有学校或社区资源、靠人帮忙种地的项目",
+      "node": { "id": "3mtluovsukvr5", "name": "岭南彩园" },
+      "author": { "name": "岭南彩园", "handle": "lngardeners.web5.xjdao.xyz" },
+      "source": { "kind": "node_intro", "label": "节点介绍（志愿者项目、农耕课程、读书会观影会）" },
+      "useful": 5,
+      "created_at": "2026-11-29"
+    },
+    {
+      "id": "tip-gandehao-rice-sell",
+      "sample": false,
+      "question": "收了稻谷怎么卖上价",
+      "category": "稻米",
+      "tags": ["稻米", "大米", "紫米", "菜籽油", "卖粮"],
+      "steps": [
+        "把钟山大米当主推，新米、紫米分开装、分开标价",
+        "菜籽油、羊肚菌搭着装一箱卖，别单样零卖",
+        "收粮、打包请村里人做季节工，按天结钱"
+      ],
+      "fit": "有主打米、又凑得出几样山货的合作社",
+      "node": { "id": "3mtluowi6bvr5", "name": "仙游县干得好研究院" },
+      "author": { "name": "仙游县干得好研究院", "handle": "gandehao.web5.xjdao.xyz" },
+      "source": { "kind": "node_intro", "label": "节点介绍（钟山大米、紫米、菜籽油、羊肚菌）" },
+      "useful": 7,
+      "created_at": "2026-11-29"
+    },
+    {
+      "id": "tip-sample-fair-booth",
+      "sample": true,
+      "question": "头一回赶集摆摊要带啥",
+      "category": "市集",
+      "tags": ["摊位", "摆摊", "市集", "标价"],
+      "steps": [
+        "先问清摊位多大、几点进场、能不能开车进去卸货",
+        "带零钱、秤、遮阳棚和够用的袋子",
+        "价格写在牌子上，别等人问了才报价",
+        "收摊前记一笔卖了多少、剩多少，下次少带点"
+      ],
+      "fit": "第一次去赶集、摊位三米以内的",
+      "node": { "id": "3mxwcsq3fwdhg", "name": "乡建 DAO" },
+      "author": { "name": "示例用户", "handle": "sample-xjdao" },
+      "useful": 2,
+      "created_at": "2026-11-29"
+    },
+    {
+      "id": "tip-sample-veg-city",
+      "sample": true,
+      "question": "自家的菜怎么卖到城里去",
+      "category": "市集",
+      "tags": ["卖菜", "菜", "配送", "城里", "订菜"],
+      "steps": [
+        "先在熟人里凑够二十户固定订菜的",
+        "一周送两次，头天晚上在群里报菜单和价钱",
+        "菜装袋时塞一张地里现拍的照片",
+        "卖不完的腌起来、晒成干货，下回接着卖"
+      ],
+      "fit": "菜不多、还没有固定销路的小农户",
+      "node": { "id": "3mxwcsq3fwdhg", "name": "乡建 DAO" },
+      "author": { "name": "示例用户", "handle": "sample-xjdao" },
+      "useful": 3,
+      "created_at": "2026-11-29"
+    },
+    {
+      "id": "tip-sample-family-weekend",
+      "sample": true,
+      "question": "带城市家庭来村里过周末要准备啥",
+      "category": "研学",
+      "tags": ["研学", "周末", "家庭", "亲子", "住宿"],
+      "steps": [
+        "提前问清来几家人、孩子多大",
+        "半天干活、半天玩水或爬山，别把一天排满",
+        "住处自己先试住一晚，看看洗澡水热不热",
+        "留一个随时能接电话的人"
+      ],
+      "fit": "想接周末家庭、还没接过团的村子",
+      "node": { "id": "3mxwcsq3fwdhg", "name": "乡建 DAO" },
+      "author": { "name": "示例用户", "handle": "sample-xjdao" },
+      "useful": 1,
+      "created_at": "2026-11-29"
     }
   ]
 }
