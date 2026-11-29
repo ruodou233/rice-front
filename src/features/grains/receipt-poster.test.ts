@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 
 import {
   paintReceiptPoster,
+  RECEIPT_POSTER_FOOTER,
   RECEIPT_POSTER_HEIGHT,
   RECEIPT_POSTER_TITLE,
   RECEIPT_POSTER_WIDTH,
@@ -66,7 +67,7 @@ it('下载文件名带收款人名字，去掉路径分隔符', () => {
 
 // 用一个只记录 fillText 的假画布，检查留言那层的引号成对（左边「、右边」），不跑真 canvas。
 function drawnTexts(memo: string) {
-  const drawn: Array<{ text: string; x: number; y: number }> = []
+  const drawn: Array<{ text: string; x: number; y: number; size: number }> = []
   let size = 16
   const ctx = {
     textAlign: 'left', textBaseline: 'top', fillStyle: '', letterSpacing: '',
@@ -78,7 +79,7 @@ function drawnTexts(memo: string) {
     },
     get font() { return `${size}px` },
     measureText: (text: string) => ({ width: Array.from(text).length * size }),
-    fillText(text: string, x: number, y: number) { drawn.push({ text, x, y }) },
+    fillText(text: string, x: number, y: number) { drawn.push({ text, x, y, size }) },
   }
   paintReceiptPoster(ctx as unknown as CanvasRenderingContext2D, {
     senderName: '辛凯歌', recipientName: '阿禾', amount: 12, memo,
@@ -98,4 +99,21 @@ it('留言用成对的「」包起来：左引号在第一行前，右引号在�
 
   // 没有留言时两个引号都不画
   expect(drawnTexts('').filter((call) => call.text === '「' || call.text === '」')).toEqual([])
+})
+
+it('底部那句话缩字号排成一行，不折行、不留孤字', () => {
+  const drawn = drawnTexts('谢谢你帮了我')
+  // 只有一次 fillText，且画的是整句话（没有折成两行）
+  const calls = drawn.filter((call) => call.text.includes('主页和勋章'))
+  expect(calls).toHaveLength(1)
+  expect(calls[0].text).toBe(RECEIPT_POSTER_FOOTER)
+  // 假画布每个字宽 = 字号；可用宽度 1080 - MARGIN - (MARGIN + 二维码 240 + 44)
+  const available = 1080 - 72 - (72 + 240 + 44)
+  const width = Array.from(calls[0].text).length * calls[0].size
+  expect(width).toBeLessThanOrEqual(available)
+  expect(calls[0].size).toBeGreaterThanOrEqual(24)
+  expect(calls[0].size).toBeLessThanOrEqual(40)
+  // 域名仍在原来的「第二行」位置，独立一行、不被这句话挤掉
+  const domain = drawn.find((call) => call.text === 'xjdao.xyz')!
+  expect(domain.y).toBeGreaterThan(calls[0].y)
 })

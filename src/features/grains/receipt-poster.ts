@@ -13,6 +13,13 @@ export const RECEIPT_POSTER_WIDTH = 1080
 export const RECEIPT_POSTER_HEIGHT = 1440
 export const RECEIPT_POSTER_TITLE = '乡建 DAO · 送稻米记录'
 export const RECEIPT_POSTER_FAIL = '记录图没生成出来，再点一次试试'
+/** 底部那句话：必须排成一行（字号不够就缩，不留孤字）。 */
+export const RECEIPT_POSTER_FOOTER = '扫码去乡建 DAO 看 TA 的主页和勋章'
+/** 缩到下限仍放不下时的两行拆法：拆在「看 TA」前面，不拆字。 */
+const FOOTER_FALLBACK = ['扫码去乡建 DAO', '看 TA 的主页和勋章']
+const FOOTER_MAX_SIZE = 40
+const FOOTER_MIN_SIZE = 24
+const FOOTER_LINE = 58
 
 /** 画布上只用静态图：webp 动图在部分浏览器里 drawImage 会画空。 */
 const EXCLUSIVE_BADGE_SRC = '/badges/blackcat-static.png'
@@ -240,19 +247,24 @@ export function paintReceiptPoster(ctx: CanvasRenderingContext2D, data: ReceiptP
 
   const textX = MARGIN + FOOTER_QR + 44
   const textWidth = RECEIPT_POSTER_WIDTH - MARGIN - textX
-  setFont(ctx, 650, 40)
-  const footerLines = wrapText('扫码去乡建 DAO 看 TA 的主页和勋章', textWidth, measure)
-  ctx.fillStyle = COLORS.text
-  let footerY = FOOTER_QR_TOP + 24
-  for (const line of footerLines.slice(0, 3)) {
-    ctx.fillText(line, textX, footerY)
-    footerY += 58
+  // 这句话必须排成一行：40 号量出来超宽就一档档缩字号（下限 24），不折行留孤字。
+  let footerSize = FOOTER_MAX_SIZE
+  setFont(ctx, 650, footerSize)
+  while (ctx.measureText(RECEIPT_POSTER_FOOTER).width > textWidth && footerSize > FOOTER_MIN_SIZE) {
+    footerSize -= 2
+    setFont(ctx, 650, footerSize)
   }
+  // 缩到下限还放不下（这句话现在是固定文案，实际到不了这里）才拆成两行，拆在「看 TA」前面，不拆字。
+  const footerLines = ctx.measureText(RECEIPT_POSTER_FOOTER).width > textWidth ? FOOTER_FALLBACK : [RECEIPT_POSTER_FOOTER]
+  const footerY = FOOTER_QR_TOP + 24
+  ctx.fillStyle = COLORS.text
+  footerLines.forEach((line, index) => ctx.fillText(line, textX, footerY + index * FOOTER_LINE))
+  // 金色短线与域名仍占原来「第二行」的位置，不随这句话的行数上下跑
   ctx.fillStyle = COLORS.gold
-  ctx.fillRect(textX, footerY + 10, 48, 4)
+  ctx.fillRect(textX, footerY + FOOTER_LINE * 2 + 10, 48, 4)
   setFont(ctx, 720, 44)
   ctx.fillStyle = COLORS.accent
-  ctx.fillText('xjdao.xyz', textX, footerY + 34)
+  ctx.fillText('xjdao.xyz', textX, footerY + FOOTER_LINE * 2 + 34)
 }
 
 /** 生成记录图。二维码由调用方从页面里隐藏的 <QRCode> 取 <svg>。 */
