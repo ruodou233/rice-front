@@ -1,0 +1,47 @@
+/* 16 批 3：专属徽章（头像框、底部弹层）。公共类名与 CSS 变量复用 app.css，这里只写本批需要的。
+   本批不改 src/styles/app.css。 */
+
+/* ---------- 头像框 ---------- */
+.xj-exclusive-badge { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.xj-exclusive-badge__frame {
+  flex: none; display: inline-flex; box-sizing: content-box;
+  padding: 2px; border-radius: 50%;
+  border: 1px solid var(--xj-line-strong);
+  background: var(--xj-surface);
+  box-shadow: var(--xj-shadow-card);
+}
+.xj-exclusive-badge__frame > img { width: 100%; height: 100%; display: block; border-radius: 50%; background: var(--xj-surface-tint); object-fit: cover; }
+.xj-exclusive-badge__label { font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-text); white-space: nowrap; }
+
+/* ---------- 谢谢卡页的紧凑入口 ---------- */
+.xj-thanks-badges { display: flex; align-items: center; gap: 4px; margin: -10px 0 14px; }
+.xj-thanks-badges .xj-btn--text { min-height: 36px; min-width: 0; padding: 0 4px; font-size: var(--xj-font-small); font-weight: 600; }
+
+/* ---------- 弹层内容 ---------- */
+/* 一句说明：只这一段，不写长文。 */
+.xj-badge-sheet-lead { margin: 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+
+/* 三格展示：390 宽时每格约 110，正方形画框留白统一。 */
+.xj-badge-sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.xj-badge-sheet-cell { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.xj-badge-sheet-media {
+  position: relative; aspect-ratio: 1; width: 100%; overflow: hidden;
+  border-radius: var(--xj-radius-sm); border: 1px solid var(--xj-line);
+  background: var(--xj-surface-tint);
+  display: grid; place-items: center;
+}
+.xj-badge-sheet-media > img { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.14); }
+/* 16:9 的视频放进方框：黑猫都在画面中间，铺满只裁两侧留白。 */
+.xj-badge-sheet-media > video { width: 100%; height: 100%; display: block; object-fit: cover; background: var(--xj-surface-tint); }
+.xj-badge-sheet-caption { font-size: var(--xj-font-caption); line-height: 1.4; color: var(--xj-text-soft); text-align: center; }
+
+/* 官方勋章：一行「官方勋章」+ 最多 6 枚圆点。 */
+.xj-badge-sheet-official { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.xj-badge-sheet-official > h3 { margin: 0; flex: none; font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-text); }
+.xj-badge-sheet-dots { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.xj-badge-sheet-dots::-webkit-scrollbar { display: none; }
+/* 这里只看不点，去掉 BadgeWall 里按钮的点击光标。 */
+.xj-badge-sheet-dots .badge-dot { width: 40px; height: 40px; cursor: default; }
+.xj-badge-sheet-dots .badge-dot > span { width: 36px; height: 36px; }
+
+.xj-badge-sheet-note { margin: 0; font-size: var(--xj-font-caption); line-height: 1.6; color: var(--xj-muted); }
