@@ -66,9 +66,7 @@ XIANGJIAN_BACKEND_URL=https://xjdao.xyz pnpm dev
 
 ## 配套工具
 
-谢谢卡、日报、求助的数据由本机工具从微信群聊整理而来，数据只在本机处理：
-
-https://github.com/ruodou233/xjdao-hackathon-tools
+谢谢卡、日报、求助的数据由本机工具从微信群聊整理而来，数据只在本机处理。数据整理工具只在本机运行，读取微信聊天记录的部分不开源。
 
 ## 测试
 
